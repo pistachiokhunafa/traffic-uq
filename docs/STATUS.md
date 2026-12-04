@@ -56,4 +56,4 @@ Kaggle quota at 19:04 IST: **8.90 h used, 21.10 h left**, resets 05:30 IST Sat 5
 
 Kaggle quota at 19:47 IST: 9.67 h used, 20.33 h left.
 
-E3 code written (R18/R20 splits, finetune_nn.py, S8–S10 in sessions.json); test with cpu_tests v4 before use.
+E3 code written (R18/R20 splits, finetune_nn.py, S8–S10 in sessions.json); code dataset at 20ef6f3. cpu_tests v4 (E3 smoke) push refused (max 5 CPU sessions); push when a CPU session ends.
