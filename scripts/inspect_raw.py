@@ -5,7 +5,7 @@ Prints the HDF5 layout of each ca_his_raw_<year>.h5, then, for the San Diego sub
 value ranges, missing data and how the 5-min data would aggregate to 15 min.
 
 Usage: python -I scripts/inspect_raw.py <raw_dir> [years...]   (default: all present)
-Writes a JSON summary per year to outputs/inspection/raw_summary_<year>.json.
+Writes a JSON summary per year to results/data_inspection/raw_summary_<year>.json.
 """
 from __future__ import annotations
 
@@ -101,7 +101,7 @@ def main() -> None:
     raw = Path(sys.argv[1])
     years = sys.argv[2:] or sorted(p.stem.split("_")[-1] for p in raw.glob("ca_his_raw_*.h5"))
     meta = pd.read_csv(raw / "ca_meta.csv")
-    out_dir = raw.parents[1].parent / "outputs" / "inspection"
+    out_dir = raw.parents[1].parent / "results" / "data_inspection"
     for y in years:
         summarise(raw / f"ca_his_raw_{y}.h5", meta, out_dir)
 
