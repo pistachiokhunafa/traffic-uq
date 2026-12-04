@@ -1,0 +1,6 @@
+{
+  "_common": "--amp --epochs 50 --patience 10 --pred-parts val,calib,test --save-horizons 1,2,4,12",
+  "S4": {"jobs": ["0|gwnet_E4_s0|--model gwnet --split E4 --seed 0 --max-train-minutes 630",
+                  "1|gwnet_E4_s1|--model gwnet --split E4 --seed 1 --max-train-minutes 630"],
+         "estimate_h": 10.88}
+}

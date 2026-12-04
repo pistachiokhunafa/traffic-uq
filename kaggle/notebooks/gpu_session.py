@@ -1,0 +1,32 @@
+# %% [markdown]
+# ## GPU session (T4 x2): two independent training queues, one per GPU
+# Session name, jobs and settings are filled in from kaggle/sessions.json when the notebook is pushed.
+# Each run writes to /kaggle/working/runs/<run>/ (config, log, best/last checkpoint, predictions, summary).
+
+# %%
+SESSION = "{{SESSION}}"
+JOBS = {{JOBS}}          # "<gpu>|<run name>|<extra args>"; jobs on the same GPU run one after another
+COMMON = f"--data {DATA} {{COMMON}}"
+sh("nvidia-smi --query-gpu=index,name,memory.total --format=csv")
+T0 = time.time()
+args = " ".join(f'--job "{j}"' for j in JOBS)
+r = sh(f'cd {CODE} && {sys.executable} scripts/run_parallel.py --phase {SESSION} --out-root {OUT}/runs '
+       f'--common "{COMMON}" {args}')
+TOTAL = round(time.time() - T0, 1)
+
+# %%
+report = {"session": SESSION, "code_commit": COMMIT, "system": SYS, "jobs": JOBS, "common": COMMON,
+          "session_s": TOTAL, "returncode": r.returncode, "runs": {}, "files_gb": {}}
+for s in glob.glob(f"{OUT}/runs/*/summary.json"):
+    name = s.split("/")[-2]
+    j = json.load(open(s))
+    j["log"] = [json.loads(l) for l in open(os.path.join(os.path.dirname(s), "log.jsonl"))]
+    report["runs"][name] = j
+for p in glob.glob(f"{OUT}/runs/*/*"):
+    report["files_gb"][p.split("/runs/")[1]] = round(os.path.getsize(p) / 1e9, 3)
+json.dump(report, open(f"{OUT}/session_report.json", "w"), indent=1)
+for k, v in sorted(report["runs"].items()):
+    print(k, "epochs", v["epochs_run"], "best", v["best_epoch"], "stopped", v["stopped"], "train_h",
+          round(v["train_s"] / 3600, 2), "val_pinball", round(v["best_val_pinball"], 3))
+print("session", round(TOTAL / 3600, 2), "h; output", round(sum(report["files_gb"].values()), 1), "GB")
+assert r.returncode == 0
