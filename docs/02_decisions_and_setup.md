@@ -42,7 +42,9 @@ Date: 2026-12-04. These settle the blockers in section 6 of `01_research_and_pla
 | GPU type | "GPU T4 x2": 2 × NVIDIA T4, ~15–16 GB each; P100 retired | Kaggle CLI help (`--accelerator NvidiaTeslaT4` = T4 x2); third-party guides |
 | Quota counting on T4 x2 | reportedly 1 quota hour per session hour (not 2) | third-party guide; **to be measured** with `kaggle quota` before/after the timing run |
 | Session length | 12 h per GPU/CPU session | third-party guides (Kaggle docs page is JavaScript-only and could not be read) |
-| CPU / RAM / disk per session | recorded by every notebook in `system_info.json`; filled in below after the first runs | measured |
+| CPU session resources | 4 cores, 33.7 GB RAM, 20.9 GB free in `/kaggle/working` (output limit), large `/tmp`; Python 3.13, torch 2.11 | measured in K1 (`system_info.json`) |
+| GPU session resources | to be filled from K2 | measured |
+| Reading `/kaggle/input` | first read of the 0.5 GB flow file took ~4–5 min; notebooks copy data to `/tmp` once | measured in K1 |
 | Concurrent sessions | not stated in any source found | **plan: one GPU session at a time.** Parallel sessions would share the same weekly hours and only save wall time |
 
 Kaggle's own documentation (kaggle.com/docs/notebooks) renders only in a browser; the values above

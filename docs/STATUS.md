@@ -1,22 +1,26 @@
 # Status
 
-_Updated 2026-12-04_
+_Updated 2026-12-04 12:20 IST_
 
 **Done**
-- Plan agreed (`01_research_and_plan.md`); decisions in `02_decisions_and_setup.md`.
-- Mac set up (M2, 8 GB): repo on SSD, Python 3.11 venv, GitHub and Kaggle access.
-- D1: all LargeST raw files downloaded (36.8 GB) and inspected, 2017–2021. Main findings: raw data is 5-min;
-  missing data comes from whole sensors switching off (43 dark by 2021); COVID drop of −48% in Apr 2020;
-  633 sensors are clean in every year.
-- D2: San Diego 15-min dataset built (175,296 steps × 716 sensors, missing kept as NaN), identical to
-  LargeST's processing for 2019; loader and E1/E2/E4 splits in `src/trafficuq/data.py`; 10 tests pass.
+- Plan (`01_research_and_plan.md`); decisions in `02_decisions_and_setup.md` (revised: **all experiments on Kaggle**).
+- D1 raw-data inspection 2017–2021; D2 San Diego 15-min dataset + loader + E1/E2/E4 splits.
+- Kaggle setup: private datasets `trafficuq-sd-data` and `trafficuq-code` (commit `b88d3af`);
+  GWNet-quantile and STID-quantile models; one training script; parallel launcher (one process per GPU).
+- K1: Kaggle CPU notebook, tests 10/10 and smoke run of both models pass.
 
 **Running now**
-- Nothing.
+- K2: GPU timing run on **T4 x2** (`trafficuq-gpu-timing`, pushed 12:16 IST): GWNet and STID, 2 epochs,
+  single run vs two runs in parallel, AMP vs fp32.
 
 **Next**
-1. Metrics (masked MAE/RMSE, pinball/CRPS, coverage, width, Winkler) with tests.
-2. Seasonal-naive and LightGBM-quantile baselines on the Mac (E1 setup: train 2017 Jan–Oct, val Nov, calib Dec).
-3. Prepare the Kaggle Graph WaveNet notebook.
+1. Full GPU schedule (runs paired per session, GPU hours per experiment, weekly total vs 30 h) → **for your approval before launch**.
+2. CPU notebooks: metrics, seasonal-naive, LightGBM-quantile, conformal methods.
 
-**Kaggle GPU hours this week:** 0 h (of 30 h free quota)
+**GPU hours this week** (quota week ends Sat 2026-12-05 00:00 UTC = 05:30 IST)
+
+| run | accelerator | parallel runs | GPU hours |
+|---|---|---|---|
+| K1 cpu_tests | CPU | – | 0 |
+| K2 gpu_timing | T4 x2 | 1 and 2 | running |
+| **total used / quota** | | | **0.00 h / 30 h** (before K2) |
