@@ -1,6 +1,6 @@
 # Status
 
-_Updated 2026-12-04 15:23 IST_
+_Updated 2026-12-04 15:30 IST_
 
 **Done**
 - Plan (`01`), decisions and Kaggle limits (`02`); **all experiments run on Kaggle**.
@@ -41,5 +41,5 @@ _Updated 2026-12-04 15:23 IST_
 | S1 GWNet E1 s0, s1 | T4 x2 | 2 | queued (≤ 3.45) |
 | K3 cpu_tests v2 | CPU | – | 0 |
 | K4 cpu_tests v3 | CPU | – | 0 |
-| C1 seasonal-naive E1/E2/E4 | CPU | – | 0 (running) |
+| C1 seasonal-naive E1/E2/E4 | CPU | – | 0 (running, alongside S4) |
 | **total used / quota** | | | **1.21 h / 30 h** at 14:33 IST |
