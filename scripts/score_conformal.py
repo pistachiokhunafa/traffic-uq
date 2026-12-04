@@ -10,6 +10,9 @@ For each saved horizon h and nominal level (80%, 90%):
   dtaci_node   per-sensor DtACI (dynamic learning rate; CONTINA-style baseline, our approximation)
   qt_node      conformal quantile tracking (P-control) per sensor, delayed
   graph_aci    graph-pooled delay-aware ACI (our hypothesis), pooling weights tuned on validation
+Intervals are clipped to [0, training maximum of the sensor] before scoring (and before tuning), so an
+infinite ACI interval counts as the whole plausible range and an empty one as zero width; the shares of
+infinite and empty intervals are recorded in summary.json. Months/years refer to the target time.
 Tuning (graph pooling weights, QT step) uses only the validation month (scores) and calibration month
 (stream); the test period is never used for tuning. ACI gamma = 0.005 (Gibbs & Candès 2021).
 
@@ -36,14 +39,14 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / "src"))
 from trafficuq import conformal as cf  # noqa: E402
 from trafficuq import metrics as mt  # noqa: E402
-from trafficuq.data import load_sd  # noqa: E402
+from trafficuq.data import SPLITS, load_sd, period_bounds  # noqa: E402
 from trafficuq.runio import code_version, load_run, write_json  # noqa: E402
 
 ALL_METHODS = ["raw", "split_global", "split_node", "aci_global", "aci_node", "aci_node_immediate",
                "dtaci_node", "qt_node", "graph_aci"]
 GAMMA = 0.005
 GRAPH_GRID = [(ln, lg) for ln in (0.0, 0.25, 0.5, 0.75) for lg in (0.0, 0.1, 0.25) if ln + lg < 1]
-QT_GRID = (0.002, 0.005, 0.01, 0.02)
+QT_GRID = (0.005, 0.01, 0.02, 0.05, 0.1)
 
 
 def q_at(pred, levels, lv):
@@ -74,7 +77,8 @@ def run_method(name, alpha, h, cal, stream, P, tuned):
     raise ValueError(name)
 
 
-def winkler_mean(lo, hi, y, alpha):
+def winkler_mean(lo, hi, y, alpha, cap):
+    lo, hi, _, _ = cf.bound_intervals(lo, hi, cap)
     s = mt.interval_stats(lo, hi, y, alpha)
     return float(np.nanmean(s["winkler"])), float(np.nanmean(s["cov"]))
 
@@ -102,14 +106,19 @@ def main() -> None:
     methods = a.methods.split(",")
     alphas = [float(x) for x in a.alphas.split(",")]
     h_sel = [int(x) for x in a.horizons.split(",")] if a.horizons else hs
-    times = d.time[orig_t]
-    month = times.to_period("M").astype(str).values
-    year = times.year.values
-    month_ids = pd.unique(month)
+    sp = SPLITS[cfg["split"]]
+    ta, tb = period_bounds(d.time, *sp.train)
+    with np.errstate(all="ignore"):
+        cap = np.nanmax(flow[ta:tb], axis=0)
+    cap = np.where(np.isfinite(cap), cap, np.nanmax(flow[ta:tb])).astype(np.float32)
 
     rows_m, rows_h, rows_n, tuning, diag = [], [], [], {}, {}
     for h in h_sel:
         k = hs.index(h)
+        times = d.time[orig_t + h]                                   # target time
+        month = times.to_period("M").astype(str).values
+        year = times.year.values
+        month_ids = pd.unique(month)
         y_t = flow[orig_t + h]
         y_c = flow[orig_c + h]
         y_v = flow[orig_v + h]
@@ -127,12 +136,12 @@ def main() -> None:
             if "graph_aci" in methods:
                 for ln, lg in GRAPH_GRID:
                     lo, hi, _ = cf.graph_pooled_aci(*vcal, *vstream, alpha, P, ln=ln, lg=lg, gamma=GAMMA, delay=h)
-                    grid_g[f"{ln},{lg}"] = winkler_mean(lo, hi, vstream[2], alpha)
+                    grid_g[f"{ln},{lg}"] = winkler_mean(lo, hi, vstream[2], alpha, cap)
             grid_q = {}
             if "qt_node" in methods:
                 for lr in QT_GRID:
                     lo, hi, _ = cf.quantile_tracker(*vcal, *vstream, alpha, lr=lr, delay=h)
-                    grid_q[str(lr)] = winkler_mean(lo, hi, vstream[2], alpha)
+                    grid_q[str(lr)] = winkler_mean(lo, hi, vstream[2], alpha, cap)
             best_g = min(grid_g, key=lambda s: grid_g[s][0]) if grid_g else "0,0"
             best_q = min(grid_q, key=lambda s: grid_q[s][0]) if grid_q else "0.01"
             tuned = {"graph": tuple(float(x) for x in best_g.split(",")), "qt_lr": float(best_q)}
@@ -141,8 +150,11 @@ def main() -> None:
             for mname in methods:
                 tm = time.time()
                 lo, hi, info = run_method(mname, alpha, h, cal, stream, P, tuned)
-                diag[f"{mname}_h{h}_a{alpha}"] = {"seconds": round(time.time() - tm, 1),
-                                                  **{kk: vv for kk, vv in info.items() if np.ndim(vv) == 0}}
+                lo, hi, sh_inf, sh_empty = cf.bound_intervals(lo, hi, cap)
+                diag[f"{mname}_h{h}_a{alpha}"] = {"seconds": round(time.time() - tm, 1), "share_infinite": sh_inf,
+                                                  "share_empty": sh_empty,
+                                                  **{kk: vv for kk, vv in info.items()
+                                                     if np.ndim(vv) == 0 and kk != "share_infinite"}}
                 for mo in month_ids:
                     sel = month == mo
                     el = mt.elementwise(pt[sel], y_t[sel], levels, intervals=(alpha,),
@@ -186,6 +198,7 @@ def main() -> None:
     write_json(out / "tuning.json", tuning)
     write_json(out / "summary.json", {"run": str(run), "run_config": cfg, "code_commit": code_version(HERE),
                                       "methods": methods, "alphas": alphas, "horizons": h_sel, "gamma": GAMMA,
+                                      "interval_cap": "per-sensor training maximum; lower bound 0",
                                       "diagnostics": diag, "total_s": round(time.time() - t0, 1)})
     print("scoring done", round(time.time() - t0, 1), "s")
 

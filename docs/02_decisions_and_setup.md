@@ -45,7 +45,7 @@ Date: 2026-12-04. These settle the blockers in section 6 of `01_research_and_pla
 | CPU session resources | 4 cores, 33.7 GB RAM, 20.9 GB free in `/kaggle/working` (output limit), large `/tmp`; Python 3.13, torch 2.11 | measured in K1 (`system_info.json`) |
 | GPU session resources | 2 × Tesla T4 (15.6 GB each), 4 CPU cores, 33.7 GB RAM, 20.9 GB in `/kaggle/working`; torch 2.11+cu130 | measured in K2 |
 | Reading `/kaggle/input` | slow in the K1 CPU session (~4–5 min first read); 5.9 s copy in the K2 GPU session; notebooks copy data to `/tmp` once | measured in K1, K2 |
-| Concurrent sessions | **CPU + GPU at the same time: yes** (C1 CPU ran alongside S4 GPU, 2026-12-04 15:2x IST). **Two GPU sessions: apparently not** – S1 (T4 x2) stayed queued for >1 h while S4 ran (not yet proven: K2 also queued >1 h alone) | observed; plan: one GPU session at a time, CPU sessions in parallel with it |
+| Concurrent sessions | **Max 2 GPU sessions at once (hard limit).** S1 and S4 (T4 x2) ran together; pushing a third is refused outright, not queued: `Kernel push error: Maximum batch GPU session count of 2 reached.` (2026-12-04 19:04 IST). CPU + GPU at once: yes (C1 alongside S4) | observed; quota is one weekly pool, so parallel sessions save wall time, not hours. Launch the next GPU session only after one ends |
 
 Kaggle's own documentation (kaggle.com/docs/notebooks) renders only in a browser; the values above
 should be checked against it, or against the notebook settings panel, before buying compute.

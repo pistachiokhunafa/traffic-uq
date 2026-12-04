@@ -1,0 +1,24 @@
+{
+  "model": "seasonal_naive",
+  "split": "E1",
+  "seed": 0,
+  "code_commit": "10d13b77950aef137009ac202519d1143c385c83",
+  "save_horizons": "1,2,4,12",
+  "quantiles": [
+    0.05,
+    0.1,
+    0.25,
+    0.5,
+    0.75,
+    0.9,
+    0.95
+  ],
+  "residual_table": "per sensor x hour of day, training residuals vs one week earlier",
+  "fit_s": 3.9,
+  "total_s": 108.7,
+  "median_fallbacks": {
+    "val": 155349,
+    "calib": 145810,
+    "test": 13375968
+  }
+}

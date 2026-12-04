@@ -1,0 +1,65 @@
+{
+ "session": "C1",
+ "code_commit": "10d13b77950aef137009ac202519d1143c385c83",
+ "system": {
+  "code_commit": "10d13b77950aef137009ac202519d1143c385c83",
+  "data": "/kaggle/input/datasets/vishalkumar5459/trafficuq-sd-data",
+  "data_copy_s": 2.9,
+  "python": "3.13.18",
+  "torch": "2.11.0+cpu",
+  "cpu_count": 4,
+  "ram_gb": 33.7,
+  "disk_working_free_gb": 20.9,
+  "disk_tmp_free_gb": 2697.8,
+  "gpus": [],
+  "gpu_mem_gb": []
+ },
+ "steps": [
+  {
+   "cmd": "scripts/seasonal_naive.py --data /tmp/sd-data --split E1 --out /tmp/work/snaive_E1",
+   "returncode": 0,
+   "seconds": 110.7
+  },
+  {
+   "cmd": "mkdir -p /kaggle/working/runs/snaive_E1 && cp /tmp/work/snaive_E1/config.json /tmp/work/snaive_E1/summary.json /kaggle/working/runs/snaive_E1/",
+   "returncode": 0,
+   "seconds": 0.0
+  },
+  {
+   "cmd": "scripts/score_conformal.py --data /tmp/sd-data --run /tmp/work/snaive_E1 --out /kaggle/working/scores/snaive_E1",
+   "returncode": 0,
+   "seconds": 4422.1
+  },
+  {
+   "cmd": "scripts/seasonal_naive.py --data /tmp/sd-data --split E2 --out /tmp/work/snaive_E2",
+   "returncode": 0,
+   "seconds": 61.5
+  },
+  {
+   "cmd": "mkdir -p /kaggle/working/runs/snaive_E2 && cp /tmp/work/snaive_E2/config.json /tmp/work/snaive_E2/summary.json /kaggle/working/runs/snaive_E2/",
+   "returncode": 0,
+   "seconds": 0.1
+  },
+  {
+   "cmd": "scripts/score_conformal.py --data /tmp/sd-data --run /tmp/work/snaive_E2 --out /kaggle/working/scores/snaive_E2",
+   "returncode": 0,
+   "seconds": 2246.3
+  },
+  {
+   "cmd": "scripts/seasonal_naive.py --data /tmp/sd-data --split E4 --out /tmp/work/snaive_E4",
+   "returncode": 0,
+   "seconds": 67.9
+  },
+  {
+   "cmd": "mkdir -p /kaggle/working/runs/snaive_E4 && cp /tmp/work/snaive_E4/config.json /tmp/work/snaive_E4/summary.json /kaggle/working/runs/snaive_E4/",
+   "returncode": 0,
+   "seconds": 0.1
+  },
+  {
+   "cmd": "scripts/score_conformal.py --data /tmp/sd-data --run /tmp/work/snaive_E4 --out /kaggle/working/scores/snaive_E4",
+   "returncode": 0,
+   "seconds": 2274.1
+  }
+ ],
+ "session_s": 9182.9
+}

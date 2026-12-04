@@ -5,6 +5,33 @@ D = data steps, E1 forward decay, E2 COVID break, E3 repair strategies, E4 more 
 
 ---
 
+## 2026-12-04 · C1 (v1) · Seasonal-naive E1/E2/E4 + all conformal methods: ran, scoring flaw found
+- **Ran:** `trafficuq-cpu-c1` v1, code `10d13b7`, Kaggle CPU, 15:22–~17:55 IST, 2.55 h session (0 GPU hours).
+  It ran in parallel with GPU session S4. Seasonal-naive fit and predict: 62–111 s per split. Scoring: 74 min (E1, 4 test
+  years) and 37 min (E2, E4). Downloaded to `kaggle_outputs/cpu_C1/20261204-175855` on the SSD; small files in
+  `results/kaggle_runs/c1_snaive_v1/`.
+- **Valid numbers (seasonal-naive, 90% interval, all sensors):**
+  - Raw coverage: 0.87–0.89 (E1, 2018–21) and 0.90–0.91 (E2, E4, 2020–21).
+  - Point error: h=1 MAE 23.1 / 24.3 / 21.3 / 22.4 (2018 / 2019 / 2020 / 2021); CRPS 15.5 / 16.3 / 14.6 / 15.2.
+  - Split CQR over-covers in test: E1 0.92–0.93; E2, E4 0.96. December calibration residuals are wider than in later
+    months.
+  - Delay-aware ACI (global or per sensor) and quantile tracking hit 0.900 every year.
+  - DtACI with delayed feedback under-covers at h=4 (0.88–0.89).
+  - Sensors > 5 pp under target, E1 h=1: raw 8–15%, split 3–7%, global ACI 7–12%, per-sensor online methods < 1%.
+- **Flaw 1 – infinite intervals:** per-sensor ACI, DtACI and graph ACI produce infinite intervals 2–4% of the
+  time (alpha_t ≤ 0), plus empty ones (DtACI). Split CQR also gives an infinite interval for sensors with too few
+  calibration points. Mean width and Winkler score became inf/−inf, so efficiency cannot be compared.
+- **Flaw 2 – graph tuning was invalid:** every grid point scored inf, so the tuner picked the first entry (0, 0) by
+  default. The graph-pooled ACI results in v1 are therefore plain per-sensor ACI, and the hypothesis is untested.
+- **Other:** the quantile-tracker step was tuned at the top of its grid (0.02), so the grid was too narrow.
+- **Fix (score_conformal.py, conformal.py::bound_intervals):**
+  - Clip every interval to [0, the sensor's training maximum] before tuning and scoring: infinite counts as the
+    whole plausible range, empty as zero width. Shares of infinite and empty intervals are recorded.
+  - Group months and years by target time (v1 used the origin time, which put up to 12 origins into the previous
+    month).
+  - Widen the QT grid to 0.005–0.1.
+  - New unit test. C1 must be re-scored (v2).
+
 ## 2026-12-04 · K4 · Kaggle CPU tests v3: metrics, conformal methods, baseline + scoring pipeline
 - **Ran:** `trafficuq-cpu-tests` v3, code `1fb6133` (pushed 14:58 IST). pytest (data, metrics, conformal incl.
   synthetic drift), GWNet/STID smoke, job-queue test, and an end-to-end smoke pipeline on E1 (first 400
