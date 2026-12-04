@@ -1,6 +1,69 @@
 {
   "_common": "--amp --epochs 50 --patience 10 --pred-parts val,calib,test --save-horizons 1,2,4,12",
-  "S4": {"jobs": ["0|gwnet_E4_s0|--model gwnet --split E4 --seed 0 --max-train-minutes 630",
-                  "1|gwnet_E4_s1|--model gwnet --split E4 --seed 1 --max-train-minutes 630"],
-         "estimate_h": 10.88}
+  "S4": {
+    "jobs": [
+      "0|gwnet_E4_s0|--model gwnet --split E4 --seed 0 --max-train-minutes 630",
+      "1|gwnet_E4_s1|--model gwnet --split E4 --seed 1 --max-train-minutes 630"
+    ],
+    "estimate_h": 10.88
+  },
+  "S1": {
+    "jobs": [
+      "0|gwnet_E1_s0|--model gwnet --split E1 --seed 0",
+      "1|gwnet_E1_s1|--model gwnet --split E1 --seed 1"
+    ],
+    "estimate_h": 3.45
+  },
+  "S2": {
+    "jobs": [
+      "0|gwnet_E1_s2|--model gwnet --split E1 --seed 2",
+      "1|gwnet_E2_s0|--model gwnet --split E2 --seed 0"
+    ],
+    "estimate_h": 3.45
+  },
+  "S3": {
+    "jobs": [
+      "0|gwnet_E2_s1|--model gwnet --split E2 --seed 1",
+      "1|gwnet_E2_s2|--model gwnet --split E2 --seed 2"
+    ],
+    "estimate_h": 3.38
+  },
+  "S5": {
+    "jobs": [
+      "0|gwnet_E4_s2|--model gwnet --split E4 --seed 2 --max-train-minutes 630",
+      "1|stid_E4_s0|--model stid --split E4 --seed 0",
+      "1|stid_E4_s1|--model stid --split E4 --seed 1",
+      "1|stid_E4_s2|--model stid --split E4 --seed 2"
+    ],
+    "estimate_h": 10.88
+  },
+  "S6": {
+    "jobs": [
+      "0|stid_E1_s0|--model stid --split E1 --seed 0",
+      "0|stid_E1_s2|--model stid --split E1 --seed 2",
+      "1|stid_E1_s1|--model stid --split E1 --seed 1"
+    ],
+    "estimate_h": 1.6
+  },
+  "S7": {
+    "jobs": [
+      "0|stid_E2_s0|--model stid --split E2 --seed 0",
+      "0|stid_E2_s1|--model stid --split E2 --seed 1",
+      "1|stid_E2_s2|--model stid --split E2 --seed 2"
+    ],
+    "estimate_h": 1.57
+  },
+  "_order": [
+    "S4",
+    "S5",
+    "S1",
+    "S2",
+    "S3",
+    "S6",
+    "S7",
+    "S8",
+    "S9",
+    "S10"
+  ],
+  "_note": "S8-S10 (E3 retrain/fine-tune) are added once their code exists."
 }
