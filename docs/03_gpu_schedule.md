@@ -1,4 +1,4 @@
-# GPU schedule (Kaggle "GPU T4 x2"), proposed 2026-12-04, awaiting approval
+# GPU schedule (Kaggle "GPU T4 x2"), approved 2026-12-04
 
 Based on the K2 timing run (`results/kaggle_runs/k2_gpu_timing/`). Every session runs two independent
 jobs, one per T4 (separate processes, `CUDA_VISIBLE_DEVICES=0/1`, separate output folders). Jobs on the
@@ -63,3 +63,13 @@ Notes:
 ## Alternative: LargeST protocol (max 100 epochs, patience 30)
 Worst case **69.4 h** for E1/E2/E4 alone (GWNet E4 runs take ~21.6 h each and must resume across two
 sessions), about **80 h** with E3: three free quota weeks, or about **50 extra GPU hours** to finish in one week.
+
+## Revisions (2026-12-04 evening)
+- Kaggle allows **2 GPU sessions at once** (a third push is refused). S1 and S4 ran together; S3 followed S1.
+- **S2 and S7 merged** into one session (GPU 0: GWNet E1 s2 → STID E2 s0; GPU 1: GWNet E2 s0 → STID E2 s1 → s2),
+  ~4.7 h, output ~16.8 GB. S6 cannot join too: the output would be ~34 GB, over the 20.9 GB disk.
+- **E3 defined in code:** splits R18 (train 2018 Jan–Oct, test 2019) and R20 (train 2020 Jan–Oct, test 2021)
+  for yearly retraining; `scripts/finetune_nn.py` for monthly fine-tuning (5 epochs on the previous month,
+  lr ×0.1, cumulative; the first test month uses the base model). S9 needs S6 + S2 outputs, S10 needs S1 + S2
+  outputs (read through kernel_sources).
+- Order from here: S2(+S7) → S6 → S5 → S8 → S9 → S10.

@@ -17,9 +17,13 @@
   "S2": {
     "jobs": [
       "0|gwnet_E1_s2|--model gwnet --split E1 --seed 2",
-      "1|gwnet_E2_s0|--model gwnet --split E2 --seed 0"
+      "0|stid_E2_s0|--model stid --split E2 --seed 0",
+      "1|gwnet_E2_s0|--model gwnet --split E2 --seed 0",
+      "1|stid_E2_s1|--model stid --split E2 --seed 1",
+      "1|stid_E2_s2|--model stid --split E2 --seed 2"
     ],
-    "estimate_h": 3.45
+    "estimate_h": 4.7,
+    "note": "S2 + S7 merged (2026-12-04): output ~16.8 GB of 20.9 GB; S6 cannot join (would be ~34 GB)"
   },
   "S3": {
     "jobs": [
@@ -51,16 +55,16 @@
       "0|stid_E2_s1|--model stid --split E2 --seed 1",
       "1|stid_E2_s2|--model stid --split E2 --seed 2"
     ],
-    "estimate_h": 1.57
+    "estimate_h": 1.57,
+    "note": "merged into S2; do not push separately"
   },
   "_order": [
     "S4",
-    "S5",
     "S1",
-    "S2",
     "S3",
+    "S2",
     "S6",
-    "S7",
+    "S5",
     "S8",
     "S9",
     "S10"
@@ -122,5 +126,39 @@
     "commands": [
       "cd {CODE} && (PYTHONDONTWRITEBYTECODE=1 {PY} scripts/score_conformal.py --data {DATA} --run {RUN:gwnet_E1_s0} --out {OUT}/scores/gwnet_E1_s0 > {OUT}/score_s0.log 2>&1) & p1=$!; cd {CODE} && (PYTHONDONTWRITEBYTECODE=1 {PY} scripts/score_conformal.py --data {DATA} --run {RUN:gwnet_E1_s1} --out {OUT}/scores/gwnet_E1_s1 > {OUT}/score_s1.log 2>&1) & p2=$!; wait $p1; r1=$?; wait $p2; r2=$?; tail -3 {OUT}/score_s0.log {OUT}/score_s1.log; exit $((r1+r2))"
     ]
+  },
+  "S8": {
+    "jobs": [
+      "0|gwnet_R18_s0|--model gwnet --split R18 --seed 0",
+      "1|gwnet_R20_s0|--model gwnet --split R20 --seed 0"
+    ],
+    "estimate_h": 3.38,
+    "note": "E3 yearly retrain, GWNet"
+  },
+  "S9": {
+    "jobs": [
+      "0|stid_R18_s0|--model stid --split R18 --seed 0",
+      "0|ft_stid_E1_s0|--base-run {RUN:stid_E1_s0} --epochs-per-month 5 --lr-factor 0.1",
+      "1|stid_R20_s0|--model stid --split R20 --seed 0",
+      "1|ft_stid_E2_s0|--base-run {RUN:stid_E2_s0} --epochs-per-month 5 --lr-factor 0.1"
+    ],
+    "inputs": [
+      "S6",
+      "S2"
+    ],
+    "estimate_h": 1.08,
+    "note": "E3 STID yearly retrain + monthly fine-tune; needs S6 and S2 outputs"
+  },
+  "S10": {
+    "jobs": [
+      "0|ft_gwnet_E1_s0|--base-run {RUN:gwnet_E1_s0} --epochs-per-month 5 --lr-factor 0.1",
+      "1|ft_gwnet_E2_s0|--base-run {RUN:gwnet_E2_s0} --epochs-per-month 5 --lr-factor 0.1"
+    ],
+    "inputs": [
+      "S1",
+      "S2"
+    ],
+    "estimate_h": 1.64,
+    "note": "E3 GWNet monthly fine-tune (47 / 23 months); needs S1 and S2 outputs"
   }
 }

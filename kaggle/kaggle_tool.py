@@ -172,7 +172,8 @@ if __name__ == "__main__":
                      kernel_sources=[f"{USER}/trafficuq-gpu-{s.lower()}" for s in sess.get("inputs", [])])
         else:
             cmd_push(f"gpu_{name}", True, {"SESSION": name, "JOBS": json.dumps(sess["jobs"]),
-                                           "COMMON": sess.get("common", cfg["_common"])})
+                                           "COMMON": sess.get("common", cfg["_common"])},
+                     kernel_sources=[f"{USER}/trafficuq-gpu-{s.lower()}" for s in sess.get("inputs", [])])
     elif c == "status":
         cmd_status(sys.argv[2])
     elif c == "fetch":

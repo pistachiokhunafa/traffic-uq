@@ -1,6 +1,6 @@
 # Status
 
-_Updated 2026-12-04 20:26 IST_
+_Updated 2026-12-04 21:00 IST_
 
 **Done**
 - Plan (`01`), decisions and Kaggle limits (`02`); **all experiments run on Kaggle**.
@@ -48,10 +48,12 @@ _Updated 2026-12-04 20:26 IST_
 | N1 score GWNet E1 s0 ‖ s1 (all conformal methods), pushed 20:1x | CPU | 2 processes | running (est. ~1.3 h) |
 | C3 LightGBM E2, pushed 20:25 | CPU | – | running (est. 3.5 h) |
 | C4 LightGBM E4, pushed 20:25 | CPU | – | running (est. 4 h) |
-| S2 GWNet E1 s2 ‖ E2 s0 | T4 x2 | 2 | not started (push refused at 19:04, max 2 GPU sessions); push when S3 or S4 ends |
+| S2 (+S7 merged): GWNet E1 s2 → STID E2 s0 ‖ GWNet E2 s0 → STID E2 s1, s2 | T4 x2 | 2 | waiting for a free GPU slot (est. 4.7 h) |
 | S3 GWNet E2 s1 ‖ E2 s2, pushed 19:47 | T4 x2 | 2 | running (est. 3.38 h) |
 
 Kaggle quota at 19:04 IST: **8.90 h used, 21.10 h left**, resets 05:30 IST Sat 5 Dec.
 | **total used / quota** | | | **1.21 h / 30 h** at 14:33 IST |
 
 Kaggle quota at 19:47 IST: 9.67 h used, 20.33 h left.
+
+E3 code written (R18/R20 splits, finetune_nn.py, S8–S10 in sessions.json); test with cpu_tests v4 before use.

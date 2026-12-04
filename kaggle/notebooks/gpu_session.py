@@ -7,6 +7,14 @@
 SESSION = "{{SESSION}}"
 JOBS = {{JOBS}}          # "<gpu>|<run name>|<extra args>"; jobs on the same GPU run one after another
 COMMON = f"--data {DATA} {{COMMON}}"
+
+def run_dir(name):                       # {RUN:<name>} = a run folder from an earlier session (kernel_sources)
+    hits = [os.path.dirname(p) for p in glob.glob(f"/kaggle/input/**/{name}/best.pt", recursive=True)]
+    assert hits, f"run {name} not found under /kaggle/input"
+    return hits[0]
+
+import re
+JOBS = [re.sub(r"\{RUN:([^}]+)\}", lambda m: run_dir(m.group(1)), j) for j in JOBS]
 sh("nvidia-smi --query-gpu=index,name,memory.total --format=csv")
 T0 = time.time()
 args = " ".join(f'--job "{j}"' for j in JOBS)

@@ -84,3 +84,26 @@ def test_processed_dataset_consistency():
     # n_obs == 0 exactly where flow is NaN (checked on one year)
     a, b = period_bounds(d.time, "2020-01-01", "2020-12-31")
     np.testing.assert_array_equal(np.isnan(d.flow[a:b]), d.n_obs[a:b] == 0)
+
+
+def test_finetune_month_plan_no_leakage():
+    """Fine-tune origins for month m have all 12 targets in month m-1, before the first origin of month m."""
+    import sys as _s
+    _s.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+    pytest.importorskip("torch")
+    from finetune_nn import month_plan
+    from trafficuq.data import load_sd
+    if not PROCESSED.exists():
+        pytest.skip("processed data not available")
+    d = load_sd(PROCESSED)
+    test = split_origins(d.time, SPLITS["E1"])["test"]
+    plan = month_plan(d.time, test, SPLITS["E1"].test[0], len(d.time))
+    assert sum(x[2] is not None for x in plan) == 47
+    assert sum(len(x[1]) for x in plan) == len(test)
+    for month, pred, ft in plan:
+        if ft is None:
+            continue
+        first = pred.min()
+        assert (ft + 12 < first).all()
+        prev = pd.Period(month) - 1
+        assert (d.time[ft + 1].to_period("M") == prev).all() and (d.time[ft + 12].to_period("M") == prev).all()

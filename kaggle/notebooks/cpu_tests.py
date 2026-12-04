@@ -31,7 +31,17 @@ for m in ("gwnet", "stid"):
                 "summary": json.load(open(f"/tmp/smoke_{m}/summary.json"))}
 print(json.dumps({k: {kk: vv for kk, vv in v.items() if kk != "summary"} for k, v in smoke.items()}, indent=1))
 json.dump(smoke, open(f"{OUT}/smoke_result.json", "w"), indent=1)
-assert all(v["returncode"] == 0 and v["quantiles_monotone"] and not v["any_nan"] for v in smoke.values())
+# E3 fine-tuning smoke: continue the smoke runs for 3 months (2 fine-tunes, 2 batches each)
+for m in ("gwnet", "stid"):
+    t = time.time()
+    r = sh(f"cd {CODE} && PYTHONDONTWRITEBYTECODE=1 {sys.executable} scripts/finetune_nn.py --base-run /tmp/smoke_{m} "
+           f"--data {DATA} --out /tmp/smoke_ft_{m} --max-months 3 --origins-from-split --max-train-batches 2 "
+           f"--epochs-per-month 1 --epochs 50")
+    smoke[f"ft_{m}"] = {"returncode": r.returncode, "seconds": round(time.time() - t, 1),
+                        "log": [json.loads(l) for l in open(f"/tmp/smoke_ft_{m}/log.jsonl")]}
+    assert r.returncode == 0
+json.dump(smoke, open(f"{OUT}/smoke_result.json", "w"), indent=1)
+assert all(v["returncode"] == 0 and v["quantiles_monotone"] and not v["any_nan"] for k, v in smoke.items() if not k.startswith("ft_"))
 
 # %% [markdown]
 # ## CPU test of the per-GPU job queues in run_parallel.py

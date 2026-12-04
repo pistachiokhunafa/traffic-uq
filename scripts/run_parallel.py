@@ -9,7 +9,7 @@ Usage (from a notebook):
      --job "0|gwnet_E1_s1|--model gwnet --split E1 --seed 1 --epochs 2" \
      --job "1|gwnet_E2_s0|--model gwnet --split E2 --seed 0 --epochs 2" \
      --common "--data /kaggle/input/... --amp"
-Job format: "<gpu>|<run name>|<extra args for train_nn.py>".
+Job format: "<gpu>|<run name>|<extra args for train_nn.py>"; a job with --base-run runs finetune_nn.py.
 """
 from __future__ import annotations
 
@@ -50,7 +50,8 @@ def main() -> None:
             out.mkdir(parents=True, exist_ok=True)
             env = {**os.environ, "CUDA_VISIBLE_DEVICES": gpu, "PYTHONUNBUFFERED": "1",
                    "PYTHONDONTWRITEBYTECODE": "1"}
-            cmd = [sys.executable, str(HERE / "train_nn.py"), "--out", str(out),
+            script = "finetune_nn.py" if "--base-run" in extra else "train_nn.py"   # E3 fine-tuning jobs
+            cmd = [sys.executable, str(HERE / script), "--out", str(out),
                    *shlex.split(a.common), *shlex.split(extra)]
             with lock:
                 print(f"[{a.phase}] start {name} on GPU {gpu}: {' '.join(cmd[2:])}", flush=True)
