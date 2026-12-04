@@ -1,6 +1,6 @@
 # Status
 
-_Updated 2026-12-04 15:20 IST_ (K4 added 15:20)
+_Updated 2026-12-04 15:23 IST_
 
 **Done**
 - Plan (`01`), decisions and Kaggle limits (`02`); **all experiments run on Kaggle**.
@@ -16,6 +16,8 @@ _Updated 2026-12-04 15:20 IST_ (K4 added 15:20)
   patience 10, training capped at 630 min; estimate ≤ 10.9 h. Uses this week's expiring quota.
 - **S1** (pushed 14:33 IST, `trafficuq-gpu-s1`): GWNet E1 seed 0 ‖ seed 1, ≤ 3.45 h. **Queued**; if it runs
   alongside S4, Kaggle allows 2 GPU sessions at once and S2, S3 follow tonight.
+- **C1** (pushed 15:22 IST, `trafficuq-cpu-c1`, CPU, code `10d13b7`): seasonal-naive E1/E2/E4 + all conformal
+  methods + scoring, ~1.5 h. Also shows whether a CPU session runs alongside GPU sessions.
 
 **Next**
 1. GPU schedule **approved** (`docs/03_gpu_schedule.md`: max 50 epochs, patience 10). After S4: S5, S1, S2, S3,
@@ -39,4 +41,5 @@ _Updated 2026-12-04 15:20 IST_ (K4 added 15:20)
 | S1 GWNet E1 s0, s1 | T4 x2 | 2 | queued (≤ 3.45) |
 | K3 cpu_tests v2 | CPU | – | 0 |
 | K4 cpu_tests v3 | CPU | – | 0 |
+| C1 seasonal-naive E1/E2/E4 | CPU | – | 0 (running) |
 | **total used / quota** | | | **1.21 h / 30 h** at 14:33 IST |
