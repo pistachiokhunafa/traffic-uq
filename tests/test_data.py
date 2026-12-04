@@ -9,7 +9,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from trafficuq.aggregate import to_15min  # noqa: E402
 from trafficuq.data import SPLITS, Scaler, origins, period_bounds, split_origins, windows  # noqa: E402
 
-PROCESSED = Path(__file__).resolve().parents[1] / "data" / "processed" / "sd"
+import os
+PROCESSED = Path(os.environ.get("TRAFFICUQ_DATA", Path(__file__).resolve().parents[1] / "data" / "processed" / "sd"))
 
 
 def test_to_15min_matches_pandas_resample():

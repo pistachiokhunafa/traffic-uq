@@ -4,11 +4,19 @@ Date: 2026-12-04. These settle the blockers in section 6 of `01_research_and_pla
 
 ## Decisions
 1. **Scope:** LargeST San Diego (SD) subset first: 716 sensors, 2017–2021, 15-min. GBA optional later.
-2. **Where things run:**
-   - Data preparation, seasonal-naive, LightGBM-quantile, STID-quantile, all conformal
-     methods and the analysis run locally on the Mac (below).
-   - Graph WaveNet-quantile trains on a free Kaggle GPU notebook (`notebooks/kaggle_gwnet.ipynb`,
-     to be prepared); its predictions come back to the Mac for conformal calibration and analysis.
+2. **Where things run** (revised 2026-12-04, replaces the first version of this decision):
+   - **All experiments run on Kaggle; none on the Mac.** The Mac builds the dataset (done, D2), prepares
+     notebooks, pushes them with the kaggle CLI, downloads outputs to the SSD and updates GitHub.
+   - Every notebook mounts two private Kaggle datasets: `vishalkumar5459/trafficuq-sd-data` (processed
+     San Diego data) and `vishalkumar5459/trafficuq-code` (a tarball of `src/`, `scripts/`, `tests/` plus
+     `GIT_COMMIT`). Each run records that commit in its `config.json` / `summary.json`.
+   - **CPU notebooks (no GPU quota):** unit tests, metric checks, seasonal-naive, LightGBM-quantile,
+     all conformal / recalibration methods, scoring and figures.
+   - **GPU notebooks, "GPU T4 x2":** STID-quantile and Graph WaveNet-quantile, two independent runs per
+     session, one per GPU (separate processes, `CUDA_VISIBLE_DEVICES=0` / `1`, separate output folders),
+     via `scripts/run_parallel.py`.
+   - Tooling: `kaggle/kaggle_tool.py` (data / code / push / status / fetch); notebook sources in
+     `kaggle/notebooks/*.py`; every push is logged in `kaggle/push_log.tsv`.
 3. **Method extension:** the graph-pooled delay-aware conformal recalibration stays as a
    tested hypothesis, compared directly against CONTINA-style per-node ACI with a dynamic
    learning rate. A negative result is reported as such.
@@ -25,3 +33,17 @@ Date: 2026-12-04. These settle the blockers in section 6 of `01_research_and_pla
 - 8 GB RAM is the main constraint versus the 15 GB cloud container assumed in the plan:
   data is loaded per year as float32, and the 716 × 35,040 × years arrays are memory-mapped
   where possible.
+
+## Kaggle limits (checked 2026-12-04)
+| Limit | Value | Source |
+|---|---|---|
+| Weekly GPU quota | **30 h**, resets Saturday 00:00 UTC (05:30 IST); 0 h used at time of check | `kaggle quota` on this account |
+| Weekly TPU quota | 20 h (not used) | `kaggle quota` |
+| GPU type | "GPU T4 x2": 2 × NVIDIA T4, ~15–16 GB each; P100 retired | Kaggle CLI help (`--accelerator NvidiaTeslaT4` = T4 x2); third-party guides |
+| Quota counting on T4 x2 | reportedly 1 quota hour per session hour (not 2) | third-party guide; **to be measured** with `kaggle quota` before/after the timing run |
+| Session length | 12 h per GPU/CPU session | third-party guides (Kaggle docs page is JavaScript-only and could not be read) |
+| CPU / RAM / disk per session | recorded by every notebook in `system_info.json`; filled in below after the first runs | measured |
+| Concurrent sessions | not stated in any source found | **plan: one GPU session at a time.** Parallel sessions would share the same weekly hours and only save wall time |
+
+Kaggle's own documentation (kaggle.com/docs/notebooks) renders only in a browser; the values above
+should be checked against it, or against the notebook settings panel, before buying compute.
