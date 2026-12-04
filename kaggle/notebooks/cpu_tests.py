@@ -76,6 +76,8 @@ cmds = [
     f"--max-train-rows 20000 --val-rows 5000 --rounds 20 --chunk-origins 200",
     f"scripts/score_conformal.py --data {DATA} --run /tmp/pipe/snaive --out /tmp/pipe/score_snaive --horizons 1,4",
     f"scripts/score_conformal.py --data {DATA} --run /tmp/pipe/lgbm --out /tmp/pipe/score_lgbm --horizons 1,4",
+    f"scripts/stitch_runs.py --data {DATA} --out /tmp/pipe/stitched --year 2018=/tmp/pipe/snaive --year 2019=/tmp/pipe/lgbm",
+    f"scripts/aggregate_scores.py --in /tmp/pipe --out {OUT}/aggregate_smoke",
 ]
 pipe = {}
 for c in cmds:
