@@ -45,8 +45,8 @@ _Updated 2026-12-04 19:06 IST_
 | C1 v2 (re-run with fix, code 248d0cc), pushed 18:04 | CPU | ~2.5 h | 0 (pushed) |
 | C2 LightGBM E1 (code 248d0cc), pushed 18:04 | CPU | ~5 h | 0 (pushed; tests 2 CPU sessions at once) |
 | S1 GWNet E1 s0‖s1 – running alongside S4 | T4 x2 | 2 | running |
-| S2 GWNet E1 s2 ‖ E2 s0, pushed 19:05 | T4 x2 | 2 | pushed (est. 3.45 h) |
-| S3 GWNet E2 s1 ‖ E2 s2, pushed 19:05 | T4 x2 | 2 | pushed (est. 3.38 h) |
+| S2 GWNet E1 s2 ‖ E2 s0 | T4 x2 | 2 | **not started** – push refused (max 2 GPU sessions); next when S1 ends |
+| S3 GWNet E2 s1 ‖ E2 s2 | T4 x2 | 2 | not started; next when S4 or S2 ends |
 
 Kaggle quota at 19:04 IST: **8.90 h used, 21.10 h left**, resets 05:30 IST Sat 5 Dec.
 | **total used / quota** | | | **1.21 h / 30 h** at 14:33 IST |
