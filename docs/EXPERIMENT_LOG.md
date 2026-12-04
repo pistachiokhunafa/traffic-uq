@@ -5,6 +5,20 @@ D = data steps, E1 forward decay, E2 COVID break, E3 repair strategies, E4 more 
 
 ---
 
+## 2026-12-04 · K1 · Kaggle CPU: unit tests + smoke run of GWNet/STID-quantile
+- **Ran:** notebook `kaggle/notebooks/cpu_tests.py` (kernel `trafficuq-cpu-tests` v1); code commit `b88d3af`,
+  private datasets `trafficuq-sd-data` + `trafficuq-code`. Smoke: E1, seed 0, 1 epoch × 3 batches, 64 eval origins.
+- **Where:** Kaggle **CPU** session (no accelerator; 0 GPU hours). **Time:** about 8 min wall (12:08–12:16 IST).
+- **Key numbers:** pytest 10/10 passed (3.4 s). GWNet and STID both train, predict and give monotone
+  quantiles, no NaN; prediction array (64, 4 horizons, 716, 7 quantiles).
+  CPU session measured: 4 cores, 33.7 GB RAM, 20.9 GB free in /kaggle/working, Python 3.13, torch 2.11.
+- **Learned / went wrong:**
+  - GWNet's setup took 283 s vs 5 s for STID run right after: the first read of `flow.npy` from the
+    `/kaggle/input` mount is slow. Fix: the setup cell now copies the data to local disk once (timed).
+  - Kaggle unpacks the uploaded code tarball into a folder; setup cell handles both forms.
+  - A local MPS smoke run on the Mac stalled in swap (8 GB) and was stopped; per the new plan, all runs,
+    including checks, are on Kaggle.
+
 ## 2026-12-04 · D2 · Build the San Diego 15-min dataset, 2017–2021
 - **Ran:** `scripts/build_sd_dataset.py` (build), `scripts/describe_splits.py` (split summary),
   `pytest tests/` (10 tests, all pass). New package `src/trafficuq/` (`aggregate.py`, `data.py`). No model, no seed.

@@ -1,0 +1,9 @@
+{
+ "code_commit": "b88d3af7652db89decc1b12cd2e8ca03b3c2d171",
+ "returncode": 0,
+ "tail": [
+  "..........                                                               [100%]",
+  "10 passed in 3.35s"
+ ],
+ "seconds": 5.7
+}

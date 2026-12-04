@@ -11,7 +11,13 @@ def find(name):
     assert hits, f"{name} not found under /kaggle/input"
     return hits[0]
 
-DATA = os.path.dirname(find("flow.npy"))
+DATA_IN = os.path.dirname(find("flow.npy"))
+# copy once to local disk: first reads from /kaggle/input are slow (~4-5 min measured on CPU)
+DATA = "/tmp/sd-data"
+_t = time.time()
+shutil.copytree(DATA_IN, DATA, dirs_exist_ok=True)
+DATA_COPY_S = round(time.time() - _t, 1)
+print("data copied to local disk in", DATA_COPY_S, "s")
 CODE = "/tmp/trafficuq"
 shutil.rmtree(CODE, ignore_errors=True)
 os.makedirs(CODE)
@@ -37,7 +43,7 @@ def sh(cmd):
 
 def system_info():
     import psutil, torch
-    info = {"code_commit": COMMIT, "data": DATA, "python": platform.python_version(), "torch": torch.__version__,
+    info = {"code_commit": COMMIT, "data": DATA_IN, "data_copy_s": DATA_COPY_S, "python": platform.python_version(), "torch": torch.__version__,
             "cpu_count": os.cpu_count(), "ram_gb": round(psutil.virtual_memory().total / 1e9, 1),
             "disk_working_free_gb": round(shutil.disk_usage(OUT).free / 1e9, 1),
             "disk_tmp_free_gb": round(shutil.disk_usage("/tmp").free / 1e9, 1),
