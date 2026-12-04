@@ -15,8 +15,15 @@ DATA = os.path.dirname(find("flow.npy"))
 CODE = "/tmp/trafficuq"
 shutil.rmtree(CODE, ignore_errors=True)
 os.makedirs(CODE)
-with tarfile.open(find("trafficuq_code.tar.gz")) as t:
-    t.extractall(CODE)
+# Kaggle unpacks the uploaded tarball into a folder; accept either form
+tars = glob.glob("/kaggle/input/**/trafficuq_code.tar.gz", recursive=True)
+if tars:
+    with tarfile.open(tars[0]) as t:
+        t.extractall(CODE)
+else:
+    src = os.path.dirname(find("trafficuq_code/GIT_COMMIT"))
+    shutil.rmtree(CODE)
+    shutil.copytree(src, CODE)
 COMMIT = open(f"{CODE}/GIT_COMMIT").read().strip()
 sys.path.insert(0, f"{CODE}/src")
 OUT = "/kaggle/working"
