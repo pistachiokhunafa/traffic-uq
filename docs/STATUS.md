@@ -1,6 +1,6 @@
 # Status
 
-_Updated 2026-12-04 19:06 IST_
+_Updated 2026-12-04 20:05 IST_
 
 **Done**
 - Plan (`01`), decisions and Kaggle limits (`02`); **all experiments run on Kaggle**.
@@ -44,9 +44,11 @@ _Updated 2026-12-04 19:06 IST_
 | C1 seasonal-naive E1/E2/E4 (v1) | CPU | 2.55 h session | 0 – done; superseded by v2 (infinite-width flaw) |
 | C1 v2 (re-run with fix, code 248d0cc), pushed 18:04 | CPU | ~2.5 h | 0 (pushed) |
 | C2 LightGBM E1 (code 248d0cc), pushed 18:04 | CPU | ~5 h | 0 (pushed; tests 2 CPU sessions at once) |
-| S1 GWNet E1 s0‖s1 – running alongside S4 | T4 x2 | 2 | running |
-| S2 GWNet E1 s2 ‖ E2 s0 | T4 x2 | 2 | **not started** – push refused (max 2 GPU sessions); next when S1 ends |
-| S3 GWNet E2 s1 ‖ E2 s2 | T4 x2 | 2 | not started; next when S4 or S2 ends |
+| S1 GWNet E1 s0‖s1 | T4 x2 | 2 | **3.23 h – done** (scoring pending) |
+| S2 GWNet E1 s2 ‖ E2 s0 | T4 x2 | 2 | not started as batch (push refused); user started a notebook in the editor 19:0x – which one/GPU unconfirmed |
+| S3 GWNet E2 s1 ‖ E2 s2, pushed 19:47 | T4 x2 | 2 | running (est. 3.38 h) |
 
 Kaggle quota at 19:04 IST: **8.90 h used, 21.10 h left**, resets 05:30 IST Sat 5 Dec.
 | **total used / quota** | | | **1.21 h / 30 h** at 14:33 IST |
+
+Kaggle quota at 19:47 IST: 9.67 h used, 20.33 h left.

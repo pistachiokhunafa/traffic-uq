@@ -5,6 +5,24 @@ D = data steps, E1 forward decay, E2 COVID break, E3 repair strategies, E4 more 
 
 ---
 
+## 2026-12-04 · S1 · Graph WaveNet-quantile, E1 (train 2017 Jan–Oct), seeds 0 ‖ 1
+- **Ran:** `trafficuq-gpu-s1`, code `9eea0a1`, Kaggle **T4 x2, 2 parallel runs** (one per GPU), AMP, max 50 epochs,
+  patience 10. Session 11,636 s = **3.23 GPU hours** (estimate 3.45). Queued ~3 h, then ran alongside S4.
+- **Training:**
+  - s0: 42 epochs, early stop, best epoch 32, val pinball 5.344, 243 s/epoch.
+  - s1: **50 epochs (hit the cap), best epoch 48**, val pinball 5.221, 223 s/epoch.
+  - Test prediction 497 s per seed. Outputs 11 GB, on the SSD at `kaggle_outputs/gpu_S1/20261204-193658`.
+- **Key numbers** (uncalibrated quick metrics, test 2018–2021, all sensors; s0 / s1):
+  - MAE: h=1 12.71 / 12.45; h=12 27.11 / 26.01. Seasonal-naive h=1 MAE is 21–24, so GWNet's is about 45% lower.
+  - Uncalibrated 90% coverage: h=1 0.898 / 0.899; h=12 0.804 / 0.798, against 0.869 / 0.863 on validation.
+    80% coverage: h=12 0.688 / 0.680.
+- **Lessons:**
+  - Uncalibrated intervals are well calibrated at 15 min but under-cover more as the horizon grows, and more in
+    test than in validation. That is the drift that conformal correction is meant to fix.
+  - Seed 1 was still improving at epoch 50, so the 50-epoch cap may slightly limit E1; keep the cap for
+    comparability and note it.
+  - Two parallel GWNet runs on T4 x2 cost 3.23 quota hours for 2 models, as K2 predicted.
+
 ## 2026-12-04 · C1 (v1) · Seasonal-naive E1/E2/E4 + all conformal methods: ran, scoring flaw found
 - **Ran:** `trafficuq-cpu-c1` v1, code `10d13b7`, Kaggle CPU, 15:22–~17:55 IST, 2.55 h session (0 GPU hours).
   It ran in parallel with GPU session S4. Seasonal-naive fit and predict: 62–111 s per split. Scoring: 74 min (E1, 4 test

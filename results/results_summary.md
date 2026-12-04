@@ -7,7 +7,11 @@ Flow units: vehicles per 5 min, averaged over each 15-min step (LargeST conventi
 | date | exp | model | train | calib | test | conformal | seed | where | MAE | CRPS | cov80 | width80 | cov90 | width90 | runtime_min |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 
-_No full model runs yet (K2 was a 2-epoch timing run; its numbers are sanity checks, not results)._
+| 2026-12-04 | S1 | GWNet-quantile | 2017-01..10 | 2017-12 | 2018-2021 | none (raw) | 0 | Kaggle T4 (2 parallel) | 20.9 | 12.73 | 0.728 | – | 0.841 | – | 179.1 |
+| 2026-12-04 | S1 | GWNet-quantile | 2017-01..10 | 2017-12 | 2018-2021 | none (raw) | 1 | Kaggle T4 (2 parallel) | 20.33 | 12.53 | 0.722 | – | 0.835 | – | 193.9 |
+
+S1 rows: uncalibrated quick metrics from training (mean over horizons 1–12, whole test period 2018–2021, all sensors); widths, RMSE and conformal methods come with the scoring run. Per-horizon numbers: `kaggle_runs/s1_gwnet_E1/`.
+Uncalibrated 90% coverage falls from 0.90 (h=1) to 0.80 (h=12) in test vs 0.86–0.87 at h=12 in validation: drift after 2017.
 
 ## GPU timing (K2, Kaggle T4 x2, AMP, 2 epochs)
 | model | split | mode | s/epoch (train+val) | GPU mem | predict E1 test |
