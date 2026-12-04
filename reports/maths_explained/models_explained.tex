@@ -1,0 +1,467 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.3cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,bm}
+\usepackage{booktabs,array,tabularx}
+\usepackage{xcolor}
+\usepackage[most]{tcolorbox}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,fit,backgrounds}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+\usepackage{parskip}
+
+\definecolor{navy}{HTML}{1D3557}
+\definecolor{blue}{HTML}{2A6FDB}
+\definecolor{orange}{HTML}{D9822B}
+\definecolor{green}{HTML}{2E8B57}
+
+\newtcolorbox{intuition}{colback=blue!5,colframe=blue!70!black,fonttitle=\bfseries,title=Intuition,boxrule=0.6pt,arc=2pt}
+\newtcolorbox{example}[1][]{colback=orange!6,colframe=orange!80!black,fonttitle=\bfseries,title={Worked example#1},boxrule=0.6pt,arc=2pt}
+\newtcolorbox{inproject}{colback=green!6,colframe=green!60!black,fonttitle=\bfseries,title=Exact settings in our code,boxrule=0.6pt,arc=2pt}
+\newtcolorbox{strengths}{colback=gray!4,colframe=gray!60!black,fonttitle=\bfseries,title=Strengths and weaknesses,boxrule=0.6pt,arc=2pt}
+
+\newcommand{\yhat}{\hat{y}}
+\tikzset{
+  blk/.style={draw=navy,rounded corners=2pt,fill=blue!6,minimum height=8mm,align=center,font=\small,inner sep=4pt},
+  hi/.style={draw=orange!80!black,rounded corners=2pt,fill=orange!10,minimum height=8mm,align=center,font=\small,inner sep=4pt},
+  arr/.style={-{Stealth[length=2.2mm]},thick,color=navy!80},
+}
+
+\title{\color{navy}\textbf{The Four Models, Explained}\\[4pt]
+\large How each forecaster in the project turns the last 3 hours of traffic into a range}
+\author{Traffic-UQ project notes (companion to ``The Mathematics Behind the Project'')}
+\date{4 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{tcolorbox}[colback=navy!4,colframe=navy,boxrule=0.6pt,arc=2pt]
+\textbf{All four models solve the same problem.} At a forecast time $t$, look at the past, and output for
+every sensor $i$ and every horizon $h$ (15 min to 3 h ahead) seven quantiles
+$\yhat_{0.05}, \yhat_{0.10}, \yhat_{0.25}, \yhat_{0.50}, \yhat_{0.75}, \yhat_{0.90}, \yhat_{0.95}$ of the
+traffic count. They differ in \emph{what information they look at} and \emph{how they learn}. Each section
+gives the idea, the hypothesis, how it is trained, a small worked example, the exact settings in our code,
+and its strengths and weaknesses.
+\end{tcolorbox}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.25}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lcccc}
+\toprule
+ & Seasonal-naive & LightGBM & STID & Graph WaveNet\\
+\midrule
+Learns from data? & no & yes (trees) & yes (neural net) & yes (neural net)\\
+Uses the sensor's own last 3 hours & no & yes & yes & yes\\
+Uses neighbouring sensors & no & yes (hand-made features) & \textbf{no} & yes (learned)\\
+Uses time of day / weekday & yes (implicitly) & yes & yes (learned) & yes\\
+Knows ``which sensor this is'' & yes (per sensor) & yes (ID feature) & yes (learned vector) & yes (learned vectors)\\
+Hardware in our project & CPU & CPU & GPU, 53 s/epoch & GPU, 227 s/epoch\\
+\bottomrule
+\end{tabular}}
+\end{center}
+
+\setcounter{tocdepth}{1}\tableofcontents
+\newpage
+
+%=====================================================================
+\section{Model 1: Seasonal-naive (``same time last week'')}
+%=====================================================================
+\subsection{The idea}
+Traffic repeats every week: Monday 8:00 looks a lot like last Monday 8:00. So the simplest possible
+forecast is to copy last week. It has no parameters to learn. Every serious model \emph{must} beat it,
+otherwise the model has learned nothing useful.
+
+\subsection{The hypothesis}
+One week is $7 \times 96 = 672$ steps of 15 minutes. For the target time $s = t + h$:
+\[
+\yhat_{0.5}(s) = y(s - 672).
+\]
+If that value is missing (sensor off), use two weeks ago, $y(s - 1344)$; if that is missing too, use the
+sensor's median at that time of day in the training data.
+
+\subsection{Where the range comes from}
+A copy of last week is one number. To get a range we look at \textbf{how wrong this rule was in the training
+period}. For every training time we compute the residual
+\[
+r(s) = y(s) - y(s - 672) \qquad \text{(this week minus last week)},
+\]
+and, separately for each sensor and each hour of the day, we take the 7 quantiles of these residuals.
+That gives a table of $24 \text{ hours} \times 716 \text{ sensors} \times 7 \text{ quantiles}$. Then
+\[
+\yhat_\tau(s) = y(s - 672) + \big[\tau\text{-quantile of } r \text{ for this sensor at this hour}\big].
+\]
+
+\begin{example}[: one sensor, Monday 8:00]
+Last Monday at 8:00 the sensor counted 250. In the training year, the ``this week minus last week''
+residuals for this sensor at 8:00--8:59 had quantiles:
+\begin{center}
+\begin{tabular}{lccccccc}
+\toprule
+$\tau$ & 0.05 & 0.10 & 0.25 & 0.50 & 0.75 & 0.90 & 0.95\\
+\midrule
+residual quantile & $-40$ & $-28$ & $-12$ & $+2$ & $+14$ & $+27$ & $+35$\\
+forecast $250 + r$ & 210 & 222 & 238 & 252 & 264 & 277 & 285\\
+\bottomrule
+\end{tabular}
+\end{center}
+So the 90\% range for this Monday 8:00 is $[210, 285]$, centred near last week's 250.
+\end{example}
+
+\begin{intuition}
+The point forecast follows traffic automatically, one week late. After the COVID drop it copies the
+lower traffic from a week before, so it adapts within a week. But its \emph{spread} (the residual table) was
+learned in the training year and never changes. That makes it an interesting baseline for our honesty
+question.
+\end{intuition}
+
+\begin{inproject}
+Script \texttt{scripts/seasonal\_naive.py}. Week $= 672$ steps; fallbacks: 2 weeks ago, then training
+median for that time of day. Residual table: per sensor $\times$ hour of day $\times$ 7 quantiles, from the
+training months. The same table is used for all horizons (the forecast does not depend on the last 3 hours).
+Runs on Kaggle CPU in seconds.
+\end{inproject}
+
+\begin{strengths}
+\textbf{+} No training, no tuning, impossible to overfit; captures the weekly pattern; adapts its level after
+one week. \\
+\textbf{$-$} Ignores the last 3 hours (an accident happening now is invisible); ignores neighbours; holidays
+copy a normal week (or vice versa); spread is frozen at training time.
+\end{strengths}
+
+%=====================================================================
+\section{Model 2: LightGBM-quantile (gradient-boosted decision trees)}
+%=====================================================================
+\subsection{The idea}
+Describe each situation with a list of numbers (``features''), then let many small decision trees learn which
+combinations of features lead to high or low traffic. This is the classic tabular-data approach covered in
+the Machine Learning Specialization (decision trees, tree ensembles, XGBoost). LightGBM is a fast
+implementation of the same idea.
+
+\subsection{One row of training data}
+LightGBM does not see a $716 \times 12$ grid. It sees \textbf{rows}: one row = one sensor $i$ at one
+forecast time $t$, for one horizon $h$. The target is $y = $ flow at sensor $i$ at time $t+h$. One model is
+shared by all sensors. Each row has 27 features:
+
+\begin{center}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\linewidth}{lX}
+\toprule
+Features & Meaning \\
+\midrule
+\texttt{lag0} \dots\ \texttt{lag11} & this sensor's counts now, 15 min ago, \dots, 2 h 45 min ago \\
+\texttt{d1} & \texttt{lag0} $-$ \texttt{lag1}: is traffic rising or falling right now? \\
+\texttt{nbf0}, \texttt{nbf1}, \texttt{nbf2} & average count of the \emph{downstream} neighbours (weighted by road distance) now, 15 and 30 min ago \\
+\texttt{nbb0} & average count of the \emph{upstream} neighbours now (traffic heading this way) \\
+\texttt{seas\_d1}, \texttt{seas\_w1}, \texttt{seas\_w2} & count at the target time yesterday, 1 week ago, 2 weeks ago \\
+\texttt{tod}, \texttt{dow}, \texttt{holiday} & time of day (0--95), day of week, US federal holiday flag of the target time \\
+\texttt{node}, \texttt{fwy}, \texttt{lanes}, \texttt{dir}, \texttt{lat}, \texttt{lng} & which sensor, which freeway, number of lanes, direction, location \\
+\bottomrule
+\end{tabularx}
+\end{center}
+So LightGBM \emph{does} use the road network, but only through these hand-made neighbour averages.
+
+\subsection{Building block: a decision tree}
+A regression tree asks yes/no questions about the features and ends in a \emph{leaf} that holds a number.
+
+\begin{center}
+\begin{tikzpicture}[level distance=15mm,
+  level 1/.style={sibling distance=62mm},level 2/.style={sibling distance=30mm},
+  every node/.style={font=\small},
+  q/.style={draw=navy,rounded corners=2pt,fill=blue!6,inner sep=4pt},
+  leaf/.style={draw=orange!80!black,rounded corners=2pt,fill=orange!10,inner sep=4pt}]
+\node[q] {\texttt{lag0} $< 230$ ?}
+  child {node[q] {\texttt{tod} in 7:00--9:00 ?}
+    child {node[leaf] {leaf: 245}}
+    child {node[leaf] {leaf: 180}}
+    edge from parent node[left,font=\scriptsize] {yes\ }}
+  child {node[q] {\texttt{nbb0} $> 300$ ?}
+    child {node[leaf] {leaf: 320}}
+    child {node[leaf] {leaf: 270}}
+    edge from parent node[right,font=\scriptsize] {\ no}};
+\end{tikzpicture}
+\end{center}
+Training a tree means choosing the questions (which feature, which threshold) that best separate the
+targets, and the leaf values that minimise the cost on the rows that land in each leaf. For the
+quantile loss with level $\tau$, the best leaf value is the $\tau$-quantile of the targets in that leaf
+(the same fact as in Section 4 of the maths notes).
+
+\subsection{Boosting: many trees, each fixing the previous ones}
+One tree is crude. Boosting adds trees one at a time:
+\[
+F_0 = \text{a constant}, \qquad F_m(x) = F_{m-1}(x) + \eta\, f_m(x), \qquad \yhat_\tau = F_M(x).
+\]
+Each new tree $f_m$ is fitted to the \emph{gradient of the cost} of the current model: for the pinball loss,
+every row whose truth is above the current prediction says ``go up'' (strength $\tau$), every row below says
+``go down'' (strength $1-\tau$). The tree finds groups of rows that agree and moves their predictions
+together. $\eta$ (the learning rate) keeps each step small, exactly like $\alpha$ in gradient descent.
+
+\begin{example}[: why the 0.9 model learns to aim high]
+In one leaf there are 10 training rows with targets
+$180, 195, 205, 210, 220, 230, 240, 250, 265, 300$. For $\tau = 0.9$ the best leaf value is the
+0.9-quantile of these, about 265--300 (shown with the loss table in the maths notes). For $\tau = 0.5$ it is
+220--230. So the same tree structure gives a high leaf for the 0.9 model and a middle leaf for the median model.
+\end{example}
+
+\subsection{Seven quantiles, four horizons}
+LightGBM learns one quantile at a time. We train one model per (horizon, quantile):
+4 horizons (15, 30, 60 and 180 minutes) $\times$ 7 quantiles $=$ 28 models. Because they are
+trained separately, the 0.90 model can occasionally predict below the 0.75 model; we sort the 7 predictions
+afterwards and record how often this happened.
+
+\begin{inproject}
+Script \texttt{scripts/lgbm\_quantile.py}. Objective \texttt{quantile} with \texttt{alpha} $= \tau$;
+learning rate $0.08$; up to 600 trees with early stopping after 30 rounds without improvement on the
+validation month; 127 leaves per tree; at least 200 rows per leaf; each tree sees a random 80\% of rows and
+80\% of features (reduces overfitting); L2 penalty 1.0. Training rows: a random sample of up to 4 million
+(time, sensor) pairs from the training months. Missing values are left as missing (trees route them to
+one side of each question). Runs on Kaggle CPU, no GPU quota.
+\end{inproject}
+
+\begin{strengths}
+\textbf{+} Fast on CPU; strong at short horizons where the last few counts matter most; easy to inspect
+(which features it uses); handles missing values natively. \\
+\textbf{$-$} Neighbour information is only what we hand-craft; 28 separate models; quantiles can cross before
+sorting; each row is predicted independently, so it cannot learn patterns spread across many sensors at once.
+\end{strengths}
+
+%=====================================================================
+\section{Model 3: STID (a neural network with ``identity'' embeddings)}
+%=====================================================================
+\subsection{The idea}
+STID (Shao et al., 2022) asks a provocative question: do we need the road map at all? Its answer is a plain
+neural network that knows three things about each prediction:
+\begin{enumerate}[nosep]
+\item \textbf{what happened recently} at this sensor (its last 12 counts);
+\item \textbf{who} the sensor is (a learned vector, like a movie's feature vector in the recommender lecture);
+\item \textbf{when} it is (a learned vector for the time of day, and one for the day of week).
+\end{enumerate}
+It never looks at other sensors.
+
+\subsection{Embeddings: learned feature vectors}
+An \textbf{embedding} is a table of learned numbers. STID has three:
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+Table & Size & Row used for a prediction \\
+\midrule
+sensor embedding $E^{\text{node}}$ & $716 \times 32$ & the row of this sensor \\
+time-of-day embedding $E^{\text{tod}}$ & $96 \times 32$ & the row of this 15-minute slot (e.g.\ 8:15 is row 33) \\
+day-of-week embedding $E^{\text{dow}}$ & $7 \times 32$ & the row of this weekday \\
+\bottomrule
+\end{tabular}
+\end{center}
+These numbers start random and are trained by gradient descent together with the rest of the network.
+After training, sensors that behave alike (say, two busy commuter on-ramps) end up with similar rows, just as
+similar movies end up with similar feature vectors.
+
+\subsection{The hypothesis, layer by layer}
+For one sensor $i$ at time $t$, with $x_i \in \mathbb{R}^{12}$ its last 12 scaled counts:
+\begin{enumerate}[nosep,label=\textbf{Step \arabic*.},leftmargin=*]
+\item Summarise the recent past (12 numbers $\to$ 32): \ $e^{\text{ts}} = W^{\text{ts}} x_i + b^{\text{ts}}$.
+\item Join the four 32-number vectors into one of 128 numbers:
+\[ a^{[0]} = \big[\, e^{\text{ts}};\ E^{\text{node}}_i;\ E^{\text{tod}}_{t};\ E^{\text{dow}}_{t} \,\big]. \]
+\item Three residual layers, each 128 wide ($l = 1, 2, 3$):
+\[ a^{[l]} = a^{[l-1]} + W^{[l]}_2\, \text{ReLU}\big(W^{[l]}_1 a^{[l-1]} + b^{[l]}_1\big) + b^{[l]}_2 . \]
+\item Output layer, 128 $\to$ 84 numbers ($= 12$ horizons $\times$ 7): \ $o = W^{\text{out}} a^{[3]} + b^{\text{out}}$.
+\end{enumerate}
+The 84 outputs are 12 horizons $\times$ 7 raw values, turned into ordered quantiles by the median-plus-softplus-gaps
+head (maths notes, Section 4.4). The same weights are used for all 716 sensors; only the sensor embedding differs.
+
+\begin{center}
+\begin{tikzpicture}[node distance=5mm and 6mm]
+\node[blk] (x) {last 12 counts\\ of sensor $i$};
+\node[blk,below=of x] (n) {sensor ID $i$};
+\node[blk,below=of n] (td) {time of day};
+\node[blk,below=of td] (dw) {day of week};
+\node[hi,right=12mm of x] (lin) {linear\\ $12 \to 32$};
+\node[hi,right=12mm of n] (en) {look up row\\ $E^{\text{node}}_i$ (32)};
+\node[hi,right=12mm of td] (et) {look up row\\ $E^{\text{tod}}$ (32)};
+\node[hi,right=12mm of dw] (ed) {look up row\\ $E^{\text{dow}}$ (32)};
+\node[blk,minimum height=40mm,right=14mm of $(en)!0.5!(et)$] (cat) {join\\ 128};
+\node[blk,minimum height=40mm,right=8mm of cat] (mlp) {3 residual\\ layers\\ (ReLU)\\ 128 wide};
+\node[blk,minimum height=40mm,right=8mm of mlp] (out) {linear\\ $128\to84$\\ + quantile\\ head};
+\node[right=6mm of out,align=center,font=\small] (y) {7 quantiles\\ $\times$ 12\\ horizons};
+\foreach \a/\b in {x/lin,n/en,td/et,dw/ed} \draw[arr] (\a) -- (\b);
+\foreach \a in {lin,en,et,ed} \draw[arr] (\a.east) -- (\a.east -| cat.west);
+\draw[arr] (cat) -- (mlp); \draw[arr] (mlp) -- (out); \draw[arr] (out) -- (y);
+\end{tikzpicture}
+\end{center}
+
+\begin{example}[: what the network ``sees'' for one prediction]
+Sensor 512, Monday 8:15, last 12 counts (scaled) $x = (0.4, 0.5, \dots, 1.1)$.
+The network builds four 32-number pieces: a summary of $x$ (``rising fast''), row 512 of the sensor table
+(``busy commuter sensor''), row 33 of the time table (``morning peak''), and Monday's row of the weekday table.
+Three residual layers combine them, and the last layer outputs, for example, a median of 1.2 (in scaled units,
+$1.2 \times 183 + 252 \approx 472$ vehicles per 5 min) with gaps that set the 90\% range.
+\end{example}
+
+\begin{intuition}
+STID replaces ``look at the neighbours'' with ``remember what this sensor is like at this time''. Most of a
+sensor's behaviour is its own daily rhythm, so this often works as well as a graph model, at a fraction of the
+cost. If it matches Graph WaveNet in our experiments, the road map was not worth paying for.
+\end{intuition}
+
+\begin{inproject}
+Model code adapted from BasicTS (Apache-2.0), file \texttt{src/trafficuq/models/stid.py}, training script
+\texttt{scripts/train\_nn.py}. Embedding size 32 (so 128 after joining), 3 residual layers, dropout 0.15.
+Adam, learning rate 0.002, weight decay $10^{-4}$, batch 64, gradient clipping at 5, mixed precision (fp16) on
+GPU. At most 50 epochs, early stopping after 10 epochs without improvement on the validation month. Cost
+measured on Kaggle T4: 53 s per epoch, 1.6 GB GPU memory.
+\end{inproject}
+
+\begin{strengths}
+\textbf{+} Very fast; simple; learns each sensor's and each time slot's character; a strong published baseline. \\
+\textbf{$-$} Blind to other sensors: a jam arriving from upstream is invisible until it reaches this sensor;
+a new sensor or a sensor whose behaviour changes needs retraining for its embedding to catch up.
+\end{strengths}
+
+%=====================================================================
+\section{Model 4: Graph WaveNet (the graph neural network)}
+%=====================================================================
+\subsection{The idea}
+Traffic moves along roads. A jam upstream at 8:00 reaches your sensor at 8:15. Graph WaveNet (Wu et al., 2019)
+is built to use this: at every layer it mixes information \textbf{along time} (what happened at this sensor in
+recent steps) and \textbf{across the road network} (what happened at nearby sensors). It looks at all 716
+sensors at once.
+
+\subsection{The input}
+A block of numbers of shape $3 \times 716 \times 12$: 3 channels (scaled count, time of day, day of week) for each
+of 716 sensors over the last 12 steps. A first $1\times1$ layer turns the 3 channels into 32 at every sensor and
+step (like a small linear layer applied everywhere).
+
+\subsection{Part A: looking back in time with dilated convolutions}
+A \textbf{convolution} over time with kernel size 2 combines each step with the step before it:
+$z_t = w_1 x_{t-d} + w_2 x_t$. The gap $d$ is the \textbf{dilation}. Stacking layers with dilations
+$1, 2$ lets one output see 4 consecutive steps; repeating this block 4 times covers the whole 3-hour window.
+
+\begin{center}
+\begin{tikzpicture}[x=9mm,y=11mm]
+\foreach \i in {0,...,7} { \node[circle,draw=navy,fill=blue!8,inner sep=2pt] (a\i) at (\i,0) {}; }
+\foreach \i in {1,...,7} { \node[circle,draw=navy,fill=blue!8,inner sep=2pt] (b\i) at (\i,1) {}; }
+\foreach \i in {3,...,7} { \node[circle,draw=navy,fill=blue!8,inner sep=2pt] (c\i) at (\i,2) {}; }
+\foreach \i in {1,...,7} { \pgfmathtruncatemacro{\j}{\i-1} \draw[gray!60] (a\j) -- (b\i); \draw[gray!60] (a\i) -- (b\i); }
+\foreach \i in {3,...,7} { \pgfmathtruncatemacro{\j}{\i-2} \draw[gray!60] (b\j) -- (c\i); \draw[gray!60] (b\i) -- (c\i); }
+\draw[orange,very thick] (a4)--(b5) (a5)--(b5) (a6)--(b7) (a7)--(b7) (b5)--(c7) (b7)--(c7);
+\node[circle,draw=orange!80!black,fill=orange!30,inner sep=2.5pt] at (c7) {};
+\node[left,font=\small] at (-0.4,0) {input steps};
+\node[left,font=\small] at (-0.4,1) {dilation 1};
+\node[left,font=\small] at (-0.4,2) {dilation 2};
+\node[font=\small,right] at (7.4,2) {sees 4 steps};
+\end{tikzpicture}
+\end{center}
+
+\paragraph{Gating.} Each time layer computes two convolutions and multiplies them:
+\[
+x' = \tanh(\text{conv}_f(x)) \odot \sigma(\text{conv}_g(x)).
+\]
+$\tanh$ (between $-1$ and $1$) proposes \emph{what} to pass on; the sigmoid $\sigma$ (between 0 and 1) decides
+\emph{how much} of it to let through, like a valve. This is the same gating idea as in LSTMs.
+
+\subsection{Part B: looking across the road network with graph convolutions}
+After each time layer, every sensor mixes in its neighbours' features. As in the maths notes, with $P$ a matrix
+whose row $i$ holds sensor $i$'s neighbour weights (rows sum to 1), $PH$ replaces each sensor's features by a
+weighted average of its neighbours' features, and $P^2 H$ reaches neighbours of neighbours. Graph WaveNet uses
+\textbf{three} such matrices:
+\begin{center}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\linewidth}{lX}
+\toprule
+Matrix & What it captures \\
+\midrule
+$P_{\text{fwd}}$ (from the road map) & sensors downstream: where my traffic goes next \\
+$P_{\text{bwd}}$ (road map reversed) & sensors upstream: traffic that is heading towards me \\
+$P_{\text{adp}} = \text{softmax}\big(\text{ReLU}(E_1 E_2)\big)$ & \textbf{learned} links, from two learned tables $E_1$ ($716\times10$) and $E_2$ ($10 \times 716$); can find relations the map misses \\
+\bottomrule
+\end{tabularx}
+\end{center}
+With each matrix used once and squared (reach 1 and 2 roads away), plus the sensor's own features, one graph
+layer computes
+\[
+H' = W\,\big[\, H;\ P_{\text{fwd}}H;\ P_{\text{fwd}}^2H;\ P_{\text{bwd}}H;\ P_{\text{bwd}}^2H;\ P_{\text{adp}}H;\ P_{\text{adp}}^2H \,\big]
+\]
+(join the 7 versions, then one learned linear map $W$ back to 32 channels).
+
+\begin{example}[: why direction matters]
+Road A $\to$ B $\to$ C, a jam starting at A. With only an undirected average, B would be equally influenced
+by A and C. With $P_{\text{bwd}}$, B listens specifically to A (upstream), whose jam will arrive; with
+$P_{\text{fwd}}$, it knows about C, where its own cars go. The two directions get separate learned weights in $W$.
+\end{example}
+
+\subsection{Putting it together: one layer, eight times}
+\begin{center}
+\begin{tikzpicture}[node distance=6mm and 7mm]
+\node[blk] (in) {features\\ $32 \times 716 \times T$};
+\node[hi,right=of in] (tc) {gated dilated\\ time convolution};
+\node[hi,right=of tc] (gc) {graph convolution\\ ($P_{\text{fwd}}, P_{\text{bwd}}, P_{\text{adp}}$)};
+\node[blk,right=of gc] (add) {$+$ input\\ (residual),\\ batch norm};
+\node[blk,below=10mm of tc] (sk) {skip output\\ (256 channels)};
+\draw[arr] (in) -- (tc); \draw[arr] (tc) -- (gc); \draw[arr] (gc) -- (add);
+\draw[arr] (tc) -- (sk);
+\draw[arr] (in.north) -- ++(0,6mm) -| (add.north);
+\node[font=\small,below=3mm of add] (nxt) {to next layer};
+\draw[arr] (add) -- (nxt);
+\end{tikzpicture}
+\end{center}
+There are 8 such layers (4 blocks $\times$ 2 layers, dilations 1, 2 in each block). Every layer also sends a
+\emph{skip} output straight to the end. The skips are added up, passed through ReLU and two $1\times1$ layers
+($256 \to 512 \to 84$), giving $12 \text{ horizons} \times 7$ raw values per sensor, which the quantile head turns
+into ordered quantiles. All 716 sensors and all 12 horizons come out in one pass.
+
+\begin{intuition}
+Each layer asks two questions: ``what has been happening here lately?'' (time convolution) and ``what is
+happening around me?'' (graph convolution). After 8 rounds, a sensor's features carry information from several
+roads away and the whole 3-hour window. That is how a jam upstream can show up in the forecast before it arrives.
+\end{intuition}
+
+\begin{inproject}
+Model code adapted from \texttt{nnzhan/Graph-WaveNet} (MIT), file \texttt{src/trafficuq/models/gwnet.py};
+settings follow the LargeST paper's San Diego setup. 32 residual and dilation channels, 256 skip channels,
+512 end channels; kernel 2; 4 blocks $\times$ 2 layers; graph order 2 with forward, backward and adaptive
+matrices; adaptive embeddings of size 10; dropout 0.3. Adam, learning rate 0.001, weight decay $10^{-4}$,
+batch 64, gradient clipping at 5, mixed precision. At most 50 epochs, early stopping after 10. Cost measured on
+Kaggle T4: 227 s per epoch, 6.0 GB GPU memory; predicting the 4-year test period takes 477 s.
+\end{inproject}
+
+\begin{strengths}
+\textbf{+} Uses the road network in both directions and learns hidden links; sees all sensors jointly;
+the strongest model family in the LargeST benchmark. \\
+\textbf{$-$} About $4\times$ the cost of STID per epoch; more to tune; the learned links can become stale when
+traffic patterns change (one of the things our drift experiments can reveal).
+\end{strengths}
+
+%=====================================================================
+\section{How they are trained and compared}
+%=====================================================================
+\begin{itemize}
+\item \textbf{Same data, same splits.} All four use the identical San Diego dataset and the same
+train / validation / calibration / test months for each experiment (E1: train 2017, test 2018--2021;
+E2: train 2019, test 2020--2021; E4: train 2017--2019, test 2020--2021).
+\item \textbf{Same output.} 7 quantiles at 15, 30, 60 and 180 minutes ahead for every sensor and forecast time.
+\item \textbf{Same cost.} LightGBM, STID and Graph WaveNet minimise the pinball loss; seasonal-naive takes
+quantiles of its past errors directly.
+\item \textbf{Same scoring and repairs.} Every model's raw ranges go through the same conformal methods and are
+scored with the same metrics, month by month.
+\item \textbf{Random seeds.} STID and Graph WaveNet are trained 3 times with different random starts (seeds), so
+we can tell real differences from luck.
+\end{itemize}
+
+\paragraph{What we expect (hypotheses, not results).}
+\begin{enumerate}[nosep]
+\item Seasonal-naive is the weakest at short horizons (it ignores the last 3 hours), but adapts its level
+after a break within a week.
+\item LightGBM is competitive at 15--30 minutes, weaker at 3 hours.
+\item STID roughly matches Graph WaveNet on accuracy at about $4\times$ less compute.
+\item All four lose calibration over the years without repair; the conformal repairs matter more than the choice
+of model for honesty.
+\end{enumerate}
+
+\paragraph{References.}
+Shao et al.\ (2022), Spatial-Temporal Identity: A Simple yet Effective Baseline for Multivariate Time Series
+Forecasting, CIKM. Wu et al.\ (2019), Graph WaveNet for Deep Spatial-Temporal Graph Modeling, IJCAI.
+Ke et al.\ (2017), LightGBM: A Highly Efficient Gradient Boosting Decision Tree, NeurIPS.
+Liu et al.\ (2023), LargeST, NeurIPS. Code: BasicTS (Apache-2.0), Graph-WaveNet (MIT), LightGBM (MIT).
+
+\end{document}
