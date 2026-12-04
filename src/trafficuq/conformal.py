@@ -228,6 +228,18 @@ def quantile_tracker(qlo_c, qhi_c, y_c, qlo, qhi, y, alpha: float, lr: float = 0
     return lo, hi, {"correction_final": c}
 
 
+def bound_intervals(lo, hi, cap):
+    """Make intervals scoreable: clip to the physical range [0, cap] (cap per node, e.g. the training
+    maximum), so an infinite interval becomes the whole plausible range and an empty one (lo > hi)
+    becomes zero width. Returns lo, hi, share_infinite, share_empty (measured before clipping)."""
+    inf = ~np.isfinite(lo) | ~np.isfinite(hi)
+    empty = (lo > hi) & ~inf
+    lo_b = np.clip(lo, 0.0, cap).astype(np.float32)
+    hi_b = np.clip(hi, 0.0, cap).astype(np.float32)
+    hi_b = np.maximum(hi_b, lo_b)
+    return lo_b, hi_b, float(inf.mean()), float(empty.mean())
+
+
 def row_normalised(adj: np.ndarray, self_loops: bool = False) -> np.ndarray:
     A = np.asarray(adj, dtype=np.float64).copy()
     if not self_loops:

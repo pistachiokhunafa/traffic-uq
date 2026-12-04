@@ -135,3 +135,11 @@ def test_delay_means_no_update_before_label_arrives():
     args = (qc[..., 1], qc[..., 5], yc, q[..., 1], q[..., 5], y, 0.2)
     lo, hi, _ = cf.aci(*args, gamma=0.5, delay=12)
     assert np.allclose(lo[:12], lo[0]) and not np.allclose(lo[12:20], lo[0])
+
+
+def test_bound_intervals_caps_infinite_and_empty():
+    lo = np.array([[-np.inf, 5.0, 3.0]]); hi = np.array([[np.inf, 4.0, 8.0]])
+    cap = np.array([100.0, 100.0, 6.0])
+    l, h, sinf, semp = cf.bound_intervals(lo, hi, cap)
+    assert l.tolist() == [[0.0, 5.0, 3.0]] and h.tolist() == [[100.0, 5.0, 6.0]]
+    assert abs(sinf - 1 / 3) < 1e-9 and abs(semp - 1 / 3) < 1e-9
