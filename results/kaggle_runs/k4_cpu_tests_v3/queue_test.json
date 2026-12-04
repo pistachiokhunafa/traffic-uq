@@ -1,0 +1,28 @@
+{
+ "returncode": 0,
+ "n_parallel": 2,
+ "n_jobs": 3,
+ "sequential_ok": true,
+ "parallel_ok": true,
+ "jobs": {
+  "q0_a": {
+   "gpu": "0",
+   "returncode": 0,
+   "wall_s": 13.9,
+   "start_offset_s": 0.0
+  },
+  "q1_a": {
+   "gpu": "1",
+   "returncode": 0,
+   "wall_s": 14.0,
+   "start_offset_s": 0.0
+  },
+  "q0_b": {
+   "gpu": "0",
+   "returncode": 0,
+   "wall_s": 11.7,
+   "start_offset_s": 13.9
+  }
+ },
+ "seconds": 25.8
+}

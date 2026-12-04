@@ -1,6 +1,6 @@
 # Status
 
-_Updated 2026-12-04 15:20 IST_
+_Updated 2026-12-04 15:20 IST_ (K4 added 15:20)
 
 **Done**
 - Plan (`01`), decisions and Kaggle limits (`02`); **all experiments run on Kaggle**.
@@ -20,7 +20,8 @@ _Updated 2026-12-04 15:20 IST_
 **Next**
 1. GPU schedule **approved** (`docs/03_gpu_schedule.md`: max 50 epochs, patience 10). After S4: S5, S1, S2, S3,
    S6, S7, then E3 sessions S8–S10 (one session at a time).
-2. CPU side **written, not yet run** (needs your go to push to Kaggle; no GPU quota):
+2. CPU side **tested on Kaggle (K4: 29/29 tests, full pipeline smoke OK)**; sessions C1–C4 ready to launch
+   (no GPU quota) on your go:
    - `src/trafficuq/metrics.py`, `conformal.py` (split CQR, ACI global/node, graph-pooled ACI, DtACI,
      quantile tracking; all with delayed feedback), `runio.py`; tests in `tests/test_metrics_conformal.py`
      (incl. synthetic drift test).
@@ -37,4 +38,5 @@ _Updated 2026-12-04 15:20 IST_
 | S4 GWNet E4 s0, s1 | T4 x2 | 2 | running (≤ 10.9) |
 | S1 GWNet E1 s0, s1 | T4 x2 | 2 | queued (≤ 3.45) |
 | K3 cpu_tests v2 | CPU | – | 0 |
+| K4 cpu_tests v3 | CPU | – | 0 |
 | **total used / quota** | | | **1.21 h / 30 h** at 14:33 IST |

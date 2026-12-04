@@ -1,0 +1,10 @@
+{
+ "code_commit": "1fb6133f01ab687e820cac285e6e9275f888d8d7",
+ "returncode": 0,
+ "tail": [
+  "",
+  "-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html",
+  "29 passed, 1 warning in 11.10s"
+ ],
+ "seconds": 14.0
+}

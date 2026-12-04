@@ -5,6 +5,19 @@ D = data steps, E1 forward decay, E2 COVID break, E3 repair strategies, E4 more 
 
 ---
 
+## 2026-12-04 · K4 · Kaggle CPU tests v3: metrics, conformal methods, baseline + scoring pipeline
+- **Ran:** `trafficuq-cpu-tests` v3, code `1fb6133` (pushed 14:58 IST). pytest (data, metrics, conformal incl.
+  synthetic drift), GWNet/STID smoke, job-queue test, and an end-to-end smoke pipeline on E1 (first 400
+  val/calib/test origins): seasonal-naive, LightGBM (20k rows, 20 rounds), scorer with all 9 methods, h = 1, 4.
+- **Where:** Kaggle CPU (0 GPU hours). **Time:** pytest 11 s; pipeline 80 s (seasonal-naive 5 s, LightGBM 34 s,
+  scoring 20 s per run).
+- **Key numbers:** **29/29 tests pass**, including the synthetic drift test: static split CQR under-covers after a
+  variance doubling; global/per-node ACI, graph-pooled ACI, DtACI and quantile tracking return to 80% ± 4 pp,
+  with delay 1 and delay 4. All 9 methods score. Smoke only (4 days of January 2018, not a result): seasonal-naive
+  raw 90% interval covers 62.6% at 15 min; after conformal methods 84–87%.
+- **Went wrong / fixed:** one harmless RuntimeWarning (mean of an all-missing row in CRPS); changed to `np.mean`,
+  which gives the same NaN without the warning.
+
 ## 2026-12-04 · K3 · Kaggle CPU tests v2 (per-GPU job queues) + S4/S1 launched
 - **Ran:** `trafficuq-cpu-tests` v2, code `9eea0a1`: pytest, smoke run of both models, and a queue test of
   `scripts/run_parallel.py` (3 tiny STID jobs: 2 on queue "0", 1 on queue "1", CPU).

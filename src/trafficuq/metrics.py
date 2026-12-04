@@ -49,7 +49,7 @@ def elementwise(q: np.ndarray, y: np.ndarray, levels=LEVELS, intervals=(0.2, 0.1
     """
     med = q[..., list(np.round(levels, 6)).index(0.5)].astype(np.float64)
     ae = np.abs(y - med)
-    out = {"ae": ae, "se": ae ** 2, "crps": 2.0 * np.nanmean(pinball(q, y, levels), axis=-1)}
+    out = {"ae": ae, "se": ae ** 2, "crps": 2.0 * np.mean(pinball(q, y, levels), axis=-1)}  # NaN where y missing
     out["crps"] = np.where(np.isnan(y), np.nan, out["crps"])
     for a in intervals:
         lo, hi = (bounds or {}).get(a) or central(q, a, levels)

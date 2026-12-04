@@ -1,0 +1,47 @@
+{
+ "scripts/seasonal_naive.py": [
+  {
+   "rc": 0,
+   "s": 5.1
+  }
+ ],
+ "scripts/lgbm_quantile.py": [
+  {
+   "rc": 0,
+   "s": 34.2
+  }
+ ],
+ "scripts/score_conformal.py": [
+  {
+   "rc": 0,
+   "s": 20.8
+  },
+  {
+   "rc": 0,
+   "s": 20.1
+  }
+ ],
+ "methods_scored": [
+  "aci_global",
+  "aci_node",
+  "aci_node_immediate",
+  "dtaci_node",
+  "graph_aci",
+  "qt_node",
+  "raw",
+  "split_global",
+  "split_node"
+ ],
+ "snaive_h1_cov90_by_method": {
+  "aci_global": 0.868,
+  "aci_node": 0.851,
+  "aci_node_immediate": 0.851,
+  "dtaci_node": 0.842,
+  "graph_aci": 0.851,
+  "qt_node": 0.844,
+  "raw": 0.626,
+  "split_global": 0.868,
+  "split_node": 0.842
+ },
+ "seconds": 80.5
+}
