@@ -1,0 +1,598 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.3cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,bm}
+\usepackage{booktabs,array}
+\usepackage{xcolor}
+\usepackage[most]{tcolorbox}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usetikzlibrary{arrows.meta,positioning}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+\usepackage{parskip}
+
+\definecolor{navy}{HTML}{1D3557}
+\definecolor{blue}{HTML}{2A6FDB}
+\definecolor{orange}{HTML}{D9822B}
+\definecolor{green}{HTML}{2E8B57}
+
+\newtcolorbox{intuition}{colback=blue!5,colframe=blue!70!black,fonttitle=\bfseries,title=Intuition,boxrule=0.6pt,arc=2pt}
+\newtcolorbox{example}[1][]{colback=orange!6,colframe=orange!80!black,fonttitle=\bfseries,title={Worked example#1},boxrule=0.6pt,arc=2pt}
+\newtcolorbox{inproject}{colback=green!6,colframe=green!60!black,fonttitle=\bfseries,title=In our project,boxrule=0.6pt,arc=2pt}
+
+\renewcommand{\vec}[1]{\bm{#1}}
+\newcommand{\yhat}{\hat{y}}
+\newcommand{\one}{\mathbf{1}}
+
+\title{\color{navy}\textbf{The Mathematics Behind the Project}\\[4pt]
+\large Probabilistic traffic forecasting on LargeST San Diego, explained step by step}
+\author{Traffic-UQ project notes}
+\date{4 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{tcolorbox}[colback=navy!4,colframe=navy,boxrule=0.6pt,arc=2pt]
+\textbf{How to read these notes.} They follow the style of Andrew Ng's Machine Learning course:
+every idea starts from a simple picture, then a hypothesis, a cost function, a way to minimise it, and a
+small example worked out by hand with real numbers. If you know linear regression and gradient descent
+from that course, you have everything you need. Each section ends with a green box saying exactly where
+the idea is used in our project.
+\end{tcolorbox}
+
+\setcounter{tocdepth}{1}\tableofcontents
+\newpage
+
+%=====================================================================
+\section{Notation}
+%=====================================================================
+We use the course's notation wherever possible.
+
+\begin{center}
+\begin{tabular}{>{$}l<{$} p{11cm}}
+\toprule
+\text{Symbol} & Meaning \\
+\midrule
+m & number of training examples \\
+x^{(i)} & input of the $i$-th example (what the model sees) \\
+y^{(i)} & target of the $i$-th example (what actually happened) \\
+\yhat^{(i)} & the model's prediction for example $i$ \\
+\theta,\ W,\ b & parameters the model learns (weights and biases) \\
+J(\theta) & cost function: one number saying how bad the predictions are \\
+\alpha & learning rate in gradient descent (in Sections 8--9, $\alpha$ is reused for the miss rate; we will say so) \\
+\tau & a quantile level, e.g.\ $\tau = 0.9$ \\
+\one[\text{condition}] & equals $1$ if the condition is true, $0$ if false \\
+N & number of sensors (716 in San Diego) \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+%=====================================================================
+\section{The learning problem}
+%=====================================================================
+This is \textbf{supervised learning}: we have many examples of ``what the roads looked like'' and
+``what happened next'', and we learn a function from one to the other.
+
+Let's start with the simplest possible version, exactly like the house-price example in the course.
+Take \textbf{one sensor}. Input $x$ = the number of cars it counts now. Target $y$ = the number of cars
+15 minutes later. A linear hypothesis is
+\[
+h_\theta(x) = \theta_0 + \theta_1 x .
+\]
+
+\begin{example}[: one sensor, three examples]
+Counts are in vehicles per 5 minutes.
+\begin{center}
+\begin{tabular}{cccc}
+\toprule
+$i$ & $x^{(i)}$ (now) & $y^{(i)}$ (15 min later) & $h_\theta(x^{(i)})$ with $\theta_0=0,\ \theta_1=1$\\
+\midrule
+1 & 200 & 210 & 200 \\
+2 & 250 & 255 & 250 \\
+3 & 300 & 290 & 300 \\
+\bottomrule
+\end{tabular}
+\end{center}
+The guess ``same as now'' ($\theta_0 = 0, \theta_1 = 1$) makes errors $-10,\ -5,\ +10$.
+\end{example}
+
+\paragraph{The real problem is bigger.} In the project, one example is one moment in time:
+\begin{itemize}[nosep]
+\item $x^{(i)}$ = the last 12 time steps (3 hours) at all $N = 716$ sensors, plus time of day and day of week;
+\item $y^{(i)}$ = the next 12 time steps (15 minutes to 3 hours ahead) at all 716 sensors.
+\end{itemize}
+So $y^{(i)}$ is not one number but $716 \times 12 = 8{,}592$ numbers, and the hypothesis is a neural
+network instead of a straight line. But the recipe --- hypothesis, cost, gradient descent --- is the same.
+
+\paragraph{Feature scaling.} As in the course, inputs are scaled before training so gradient descent
+converges quickly:
+\[
+z = \frac{x - \mu}{\sigma}, \qquad \mu \approx 252,\quad \sigma \approx 183
+\quad\text{(mean and standard deviation of the training data).}
+\]
+A count of 435 becomes $z = (435 - 252)/183 = 1.0$; a count of 252 becomes $z = 0$.
+
+\begin{inproject}
+Training sets have $m = 29{,}161$ examples (one year, experiments E1 and E2) or $m = 99{,}241$
+(three years, E4). Missing sensor readings are simply left out of every sum below.
+\end{inproject}
+
+%=====================================================================
+\section{Cost function and gradient descent (a quick recap)}
+%=====================================================================
+For linear regression the course uses the squared-error cost
+\[
+J(\theta) = \frac{1}{2m} \sum_{i=1}^{m} \big( h_\theta(x^{(i)}) - y^{(i)} \big)^2 .
+\]
+\begin{example}[: cost of the guess ``same as now'']
+Errors $-10, -5, +10$ from the example above:
+\[
+J = \frac{1}{2\cdot 3}\left(10^2 + 5^2 + 10^2\right) = \frac{225}{6} = 37.5 .
+\]
+\end{example}
+Gradient descent repeats, for every parameter $\theta_j$,
+\[
+\theta_j := \theta_j - \alpha \, \frac{\partial J(\theta)}{\partial \theta_j}.
+\]
+Our models are trained exactly this way (with \emph{Adam}, a version of gradient descent that adapts
+the step size). We stop when the cost on a separate \emph{validation} month has not improved for 10
+passes over the data (epochs), at most 50 epochs: this is \emph{early stopping}, a guard against overfitting.
+
+\begin{intuition}
+Squared error is minimised by the \textbf{mean} of the targets. That gives one number. But a traffic
+manager wants to know more: ``how bad could it get?'' For that we need a \emph{range}, and a different
+cost function. That is the main new idea of these notes.
+\end{intuition}
+
+%=====================================================================
+\section{From one number to a range: quantiles}
+%=====================================================================
+\subsection{What a quantile is}
+Suppose on 10 Mondays at 8:00 our sensor counted (sorted):
+\[
+180,\ 195,\ 205,\ 210,\ 220,\ 230,\ 240,\ 250,\ 265,\ 300 .
+\]
+\begin{itemize}[nosep]
+\item The \textbf{0.5-quantile (median)} is a value with half the counts below it: anything between 220 and 230.
+\item The \textbf{0.9-quantile} is a value with 90\% of counts below it: between 265 and 300.
+\item The \textbf{0.1-quantile} has 10\% below it: between 180 and 195.
+\end{itemize}
+The 0.1- and 0.9-quantiles together form an \textbf{80\% range}: 8 of the 10 days fall inside.
+
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[width=13cm,height=3.2cm,xmin=170,xmax=310,ymin=-0.6,ymax=0.9,ytick=\empty,
+  axis x line*=bottom,axis y line=none,xlabel={vehicles per 5 minutes},xtick={180,200,220,240,260,280,300}]
+\fill[blue!12] (axis cs:195,-0.6) rectangle (axis cs:265,0.9);
+\addplot[only marks,mark=*,mark size=2.6pt,color=navy] coordinates
+ {(180,0)(195,0)(205,0)(210,0)(220,0)(230,0)(240,0)(250,0)(265,0)(300,0)};
+\node[font=\small,color=blue!70!black] at (axis cs:230,0.55) {80\% range: 8 of 10 days inside};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+
+\subsection{Hypothesis and cost: the pinball loss}
+We want a model that outputs the $\tau$-quantile, $\yhat_\tau = h_\theta(x)$. Squared error cannot do
+this: it always aims at the mean. Instead we use the \textbf{pinball loss}. Write the error as
+$u = y - \yhat$ (positive when we predicted too low):
+\[
+\boxed{\ \rho_\tau(u) = \begin{cases} \tau\, u & \text{if } u \ge 0 \quad\text{(we predicted too low)}\\[2pt]
+(1-\tau)\,(-u) & \text{if } u < 0 \quad\text{(we predicted too high)} \end{cases}
+\quad = \max\big(\tau u,\ (\tau-1)u\big)\ }
+\]
+and the cost is the average over the training set,
+\[
+J(\theta) = \frac{1}{m}\sum_{i=1}^{m} \rho_\tau\big(y^{(i)} - h_\theta(x^{(i)})\big).
+\]
+
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[width=10cm,height=5.8cm,xmin=-10,xmax=10,ymin=0,ymax=9.5,
+  xlabel={$u = y - \yhat$ \ \ (negative: predicted too high, \ positive: predicted too low)},ylabel={$\rho_\tau(u)$},
+  grid=major,grid style={gray!20},
+  legend style={at={(0.5,1.03)},anchor=south,font=\small,legend columns=3,draw=none,/tikz/every even column/.append style={column sep=12pt}}]
+\addplot[thick,color=orange,domain=-10:10,samples=3] {max(0.1*x,-0.9*x)};
+\addplot[thick,color=navy,domain=-10:10,samples=3] {max(0.5*x,-0.5*x)};
+\addplot[thick,color=blue,domain=-10:10,samples=3] {max(0.9*x,-0.1*x)};
+\legend{$\tau=0.1$, $\tau=0.5$ (half of $|u|$), $\tau=0.9$}
+\end{axis}
+\end{tikzpicture}
+\end{center}
+
+\begin{intuition}
+With $\tau = 0.9$, predicting too \emph{low} costs 0.9 per vehicle, predicting too \emph{high} costs only
+0.1. So the model learns to aim high --- just high enough that it is below the truth only 10\% of the
+time. That is exactly the 0.9-quantile. With $\tau = 0.5$ both mistakes cost the same: this is the
+absolute error, and its best answer is the median.
+\end{intuition}
+
+\begin{example}[: the pinball loss really finds the quantile]
+Use the 10 Monday counts and try a constant prediction $\yhat$ with $\tau = 0.9$. Total loss
+$\sum_i \rho_{0.9}(y^{(i)} - \yhat)$:
+
+For $\yhat = 230$: five counts are below (by $50, 35, 25, 20, 10$, total 140) and four above
+(by $10, 20, 35, 70$, total 135). Loss $= 0.1 \times 140 + 0.9 \times 135 = 14 + 121.5 = 135.5$.
+
+For $\yhat = 265$: eight below (total 390), one above (by 35). Loss $= 0.1\times 390 + 0.9 \times 35 = 39 + 31.5 = 70.5$.
+
+\begin{center}
+\begin{tabular}{lcccccc}
+\toprule
+$\yhat$ & 230 & 250 & 265 & 280 & 300 & 320\\
+\midrule
+total loss, $\tau=0.9$ & 135.5 & 85.5 & \textbf{70.5} & \textbf{70.5} & \textbf{70.5} & 90.5\\
+\bottomrule
+\end{tabular}
+\end{center}
+The loss is smallest, and flat, between 265 and 300 --- exactly where the 0.9-quantile is.
+\end{example}
+
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[width=12cm,height=5.8cm,xmin=170,xmax=320,ymin=0,ymax=55,
+  xlabel={constant prediction $\yhat$},ylabel={average pinball loss},
+  legend style={at={(0.5,1.03)},anchor=south,font=\small,legend columns=1,draw=none},grid=major,grid style={gray!20}]
+\addplot[thick,color=navy] coordinates {(170,29.75) (175,27.25) (180,24.75) (185,22.75) (190,20.75) (195,18.75) (200,17.25) (205,15.75) (210,14.75) (215,14.25) (220,13.75) (225,13.75) (230,13.75) (235,14.25) (240,14.75) (245,15.75) (250,16.75) (255,18.25) (260,19.75) (265,21.25) (270,23.25) (275,25.25) (280,27.25) (285,29.25) (290,31.25) (295,33.25) (300,35.25) (305,37.75) (310,40.25) (315,42.75) (320,45.25)};
+\addplot[thick,color=blue] coordinates {(170,53.55) (175,49.05) (180,44.55) (185,40.55) (190,36.55) (195,32.55) (200,29.05) (205,25.55) (210,22.55) (215,20.05) (220,17.55) (225,15.55) (230,13.55) (235,12.05) (240,10.55) (245,9.55) (250,8.55) (255,8.05) (260,7.55) (265,7.05) (270,7.05) (275,7.05) (280,7.05) (285,7.05) (290,7.05) (295,7.05) (300,7.05) (305,7.55) (310,8.05) (315,8.55) (320,9.05)};
+\legend{$\tau = 0.5$: minimum at the median (220--230), $\tau = 0.9$: minimum at the 0.9-quantile (265--300)}
+\end{axis}
+\end{tikzpicture}
+\end{center}
+
+\subsection{Why it works: look at the gradient}
+For a single example, the derivative of $\rho_\tau(y - \yhat)$ with respect to the prediction $\yhat$ is
+\[
+\frac{\partial \rho_\tau}{\partial \yhat} =
+\begin{cases} -\tau & \text{if } y > \yhat \ \ \text{(truth above the prediction)}\\
+1-\tau & \text{if } y < \yhat \ \ \text{(truth below the prediction).}\end{cases}
+\]
+So a gradient-descent step $\yhat := \yhat - \alpha\, \partial J/\partial \yhat$ does this:
+every example above the prediction \emph{pushes it up} by $\tau$, every example below \emph{pushes it
+down} by $1 - \tau$. The pushes balance when
+\[
+\tau \times (\text{share of examples above}) = (1-\tau) \times (\text{share below})
+\quad\Longleftrightarrow\quad \text{share below} = \tau .
+\]
+That is the definition of the $\tau$-quantile. For $\tau = 0.9$: one example above pushes up by 0.9,
+nine below push down by $9 \times 0.1 = 0.9$. Balanced.
+
+\subsection{Seven quantiles at once, never crossing}
+Our models predict 7 quantiles at once, $\tau \in \{0.05, 0.10, 0.25, 0.50, 0.75, 0.90, 0.95\}$, and the
+cost is the average of the 7 pinball losses. The pairs give ranges:
+\[
+[\yhat_{0.05},\ \yhat_{0.95}] = \text{90\% range}, \qquad [\yhat_{0.10},\ \yhat_{0.90}] = \text{80\% range}.
+\]
+One problem: nothing forces $\yhat_{0.90} \ge \yhat_{0.75}$. A range with its top below its bottom is
+nonsense. The fix: the network outputs the median and \emph{positive gaps}, made positive with the
+\textbf{softplus} function $g(a) = \log(1 + e^{a})$:
+\[
+\yhat_{0.75} = \yhat_{0.50} + g(a_1), \quad \yhat_{0.90} = \yhat_{0.75} + g(a_2), \quad \yhat_{0.95} = \yhat_{0.90} + g(a_3),
+\]
+and the same downwards. Softplus is a smooth ReLU and is always positive:
+$g(-2) = 0.127$, $g(0) = 0.693$, $g(3) = 3.049$. So the quantiles are always in the right order.
+
+\begin{inproject}
+Every model (STID, Graph WaveNet, LightGBM) outputs these 7 quantiles for every sensor and every
+horizon, and is trained with the average pinball loss. One forecast is therefore
+$716 \text{ sensors} \times 12 \text{ horizons} \times 7 \text{ quantiles} = 60{,}144$ numbers.
+\end{inproject}
+
+%=====================================================================
+\section{The models (the hypotheses $h_\theta$)}
+%=====================================================================
+\subsection{Baseline: same time last week}
+$\yhat = $ the count at the same sensor exactly one week earlier. No learning at all. Its range comes
+from the spread of its past mistakes. Every real model must beat it.
+
+\subsection{Neural networks (recap)}
+As in the course, a layer takes the previous layer's activations $a^{[l-1]}$ and computes
+\[
+a^{[l]} = g\big(W^{[l]} a^{[l-1]} + b^{[l]}\big), \qquad g(z) = \text{ReLU}(z) = \max(0, z).
+\]
+Stacking layers lets the network learn non-linear patterns (rush hour is not a straight line).
+A \textbf{residual} layer adds its input back on: $a^{[l]} = a^{[l-1]} + W_2\, \text{ReLU}(W_1 a^{[l-1]} + b_1) + b_2$.
+This makes deep networks easier to train.
+
+\subsection{STID: learned features for every sensor and every time of day}
+Recall the recommender-systems lecture: each movie gets a feature vector $x^{(i)}$ that is
+\emph{learned} from the ratings, not written by hand. STID does the same for traffic:
+\begin{itemize}[nosep]
+\item each \textbf{sensor} gets a learned vector of 32 numbers (``what kind of road is this?'');
+\item each \textbf{time-of-day slot} (96 per day) and each \textbf{weekday} gets one too
+(``what is traffic like at 8:15 on a Monday?'');
+\item the last 3 hours of counts are turned into another 32 numbers by a linear layer.
+\end{itemize}
+These four vectors are joined into one input of 128 numbers and passed through 3 residual layers;
+the last layer outputs $12 \times 7$ numbers (12 horizons $\times$ 7 quantiles) per sensor.
+
+\begin{intuition}
+STID never looks at the road map. It only learns ``what each sensor is like'' and ``what each time is
+like''. If it predicts as well as the graph model, the road map was not worth its cost.
+\end{intuition}
+
+\subsection{Graph WaveNet: letting neighbours talk}
+\paragraph{Graph convolution = averaging over neighbours.} Put the sensors' features in a matrix $H$
+(one row per sensor). Let $P$ be the road network as a matrix: $P_{ij} > 0$ if sensor $j$ is a neighbour
+of sensor $i$, with each row summing to 1. Then the product $P H$ replaces each sensor's features by a
+weighted average of its neighbours'.
+
+\begin{example}[: three sensors on one road, A $\to$ B $\to$ C]
+\[
+P = \begin{pmatrix} 0.5 & 0.5 & 0 \\ 1/3 & 1/3 & 1/3 \\ 0 & 0.5 & 0.5 \end{pmatrix},
+\qquad
+H = \begin{pmatrix} 300 \\ 200 \\ 100 \end{pmatrix}
+\quad\Rightarrow\quad
+P H = \begin{pmatrix} 0.5\cdot 300 + 0.5\cdot 200 \\ (300+200+100)/3 \\ 0.5\cdot 200 + 0.5 \cdot 100 \end{pmatrix}
+= \begin{pmatrix} 250 \\ 200 \\ 150 \end{pmatrix}.
+\]
+Sensor C now ``knows'' that heavy traffic is coming from upstream.
+\end{example}
+Multiplying twice, $P^2 H$, reaches neighbours of neighbours (2 roads away), and so on. A graph
+convolution layer combines these with learned weights:
+\[
+H' = \sum_{k=0}^{K} P^{k} H W_k .
+\]
+\paragraph{Learned extra links.} Graph WaveNet also \emph{learns} a second matrix from two learned
+embedding matrices $E_1, E_2$ (like STID's sensor vectors):
+$P_{\text{adp}} = \text{softmax}\big(\text{ReLU}(E_1 E_2^\top)\big)$. It can discover connections the road
+map misses (for example two on-ramps fed by the same neighbourhood).
+
+\paragraph{Looking back in time.} Along the time axis it uses convolutions that look 1, 2, 4, \dots\
+steps back (``dilated''), covering 3 hours with few layers.
+
+\subsection{LightGBM: many small trees, each fixing the last one's mistakes}
+LightGBM is gradient-boosted decision trees. The prediction is a sum of small trees,
+\[
+F_M(x) = F_0 + \eta\, f_1(x) + \eta\, f_2(x) + \dots + \eta\, f_M(x),
+\]
+where each new tree $f_m$ is trained to predict the \emph{remaining error} of everything before it, and
+$\eta$ is a small learning rate.
+
+\begin{example}[: one boosting step, squared error]
+Targets $210, 255, 290$ (from Section 2), inputs $x = 200, 250, 300$.
+\begin{enumerate}[nosep]
+\item Start with the mean: $F_0 = 251.67$. Errors (residuals): $-41.67,\ 3.33,\ 38.33$.
+\item Tree 1 splits at $x < 225$: it predicts $-41.67$ on the left and the average $20.83$ on the right.
+\item With $\eta = 0.5$: $F_1 = 230.83,\ 262.08,\ 262.08$. New errors: $-20.83,\ -7.08,\ 27.92$ --- smaller.
+\end{enumerate}
+\end{example}
+For quantiles, LightGBM does the same with the pinball loss: each tree is fitted to the pinball-loss
+gradient ($-\tau$ or $1-\tau$, Section 4.3) instead of the plain error.
+
+\begin{inproject}
+LightGBM gets hand-made features: recent counts, time of day, day of week, and the average recent
+count of each sensor's road neighbours. So it sees the road map too, just not through a neural network.
+It runs on Kaggle's CPU and uses no GPU time.
+\end{inproject}
+
+%=====================================================================
+\section{Evaluating the forecasts}
+%=====================================================================
+As in the course, we never judge a model on the data it trained on. Our split is by time:
+train (e.g.\ January--October 2017), \textbf{validation} (November 2017, for early stopping),
+\textbf{calibration} (December 2017, Section 7), and \textbf{test} (every month of 2018--2021).
+
+\subsection{Accuracy of the middle forecast}
+\[
+\text{MAE} = \frac{1}{m}\sum_{i=1}^{m} \big|y^{(i)} - \yhat^{(i)}_{0.5}\big|, \qquad
+\text{RMSE} = \sqrt{\frac{1}{m}\sum_{i=1}^{m} \big(y^{(i)} - \yhat^{(i)}_{0.5}\big)^2 } .
+\]
+\subsection{Honesty of the range: coverage and width}
+For a range $[l^{(i)}, u^{(i)}]$ that claims $1-\alpha$ confidence ($\alpha = 0.1$ for 90\%):
+\[
+\text{Coverage} = \frac{1}{m}\sum_{i=1}^{m} \one\big[\, l^{(i)} \le y^{(i)} \le u^{(i)} \,\big], \qquad
+\text{Width} = \frac{1}{m}\sum_{i=1}^{m} \big(u^{(i)} - l^{(i)}\big).
+\]
+\begin{itemize}[nosep]
+\item Coverage $\approx 90\%$: \textbf{calibrated} (honest).
+\item Coverage below 90\%: \textbf{over-confident} --- the dangerous case.
+\item Coverage above 90\%: honest but ranges wider than needed.
+\end{itemize}
+A good forecaster is honest \emph{and} narrow. It is easy to be honest with huge ranges.
+
+\begin{example}[: ten 90\% ranges]
+Each range is the median $\pm 50$ (width 100). The truth ended up this far from the median:
+$5,\ -20,\ 60,\ 10,\ -45,\ 30,\ -70,\ 15,\ 0,\ 25$. Two are outside ($60$ and $-70$), so
+\[
+\text{Coverage} = 8/10 = 80\%, \qquad \text{Width} = 100 .
+\]
+The ranges claimed 90\% but delivered 80\%: over-confident.
+\end{example}
+
+\subsection{One score for honest and narrow: the Winkler score}
+\[
+\text{Winkler} = (u - l) \;+\; \frac{2}{\alpha}\,(l - y)\,\one[y < l] \;+\; \frac{2}{\alpha}\,(y - u)\,\one[y > u].
+\]
+The width, plus a penalty for each vehicle the truth fell outside. Lower is better.
+In the example ($\alpha = 0.1$, so $2/\alpha = 20$): the range missed by 10 gets $100 + 20\times 10 = 300$;
+the one that missed by 20 gets $100 + 20 \times 20 = 500$; the other eight get $100$. Average $= 160$.
+
+\subsection{Scoring all 7 quantiles: CRPS}
+The \textbf{CRPS} scores the whole set of quantiles at once. We approximate it by the average pinball loss
+over the 7 quantiles: the same cost the models were trained with, now measured on test data.
+
+\begin{inproject}
+Every model is scored month by month from 2018 to 2021, at 15, 30, 60 and 180 minutes ahead, for
+every sensor. The key plot is coverage against time: an honest model stays on the 90\% line.
+\end{inproject}
+
+%=====================================================================
+\section{Making ranges honest: conformal prediction}
+%=====================================================================
+A trained model's ranges are often not exactly honest. \textbf{Conformal prediction} fixes them
+using a separate \emph{calibration} month the model never trained on.
+
+\paragraph{Step 1: measure how badly each range missed.} For each calibration example,
+\[
+s^{(i)} = \max\big(\, l^{(i)} - y^{(i)},\ \ y^{(i)} - u^{(i)} \,\big).
+\]
+If the truth was \emph{outside} the range, $s$ is the distance it missed by (positive). If it was
+\emph{inside}, $s$ is negative: minus the distance to the nearest edge.
+\begin{example}[: two scores]
+Range $[200, 300]$. If $y = 310$: $s = \max(-110,\ 10) = 10$ (missed by 10).
+If $y = 260$: $s = \max(-60,\ -40) = -40$ (inside, 40 to spare).
+\end{example}
+
+\paragraph{Step 2: find the correction.} Sort the $n$ scores and pick the $k$-th smallest,
+with $k = \lceil (n+1)(1-\alpha) \rceil$ (round up). Call it $c$.
+
+\paragraph{Step 3: widen every future range by $c$ on both sides.}
+\[
+\big[\, l - c,\ \ u + c \,\big].
+\]
+If $c$ is negative, the ranges were too wide and get narrower.
+
+\begin{example}[: $n = 9$ calibration scores, target 80\% ($\alpha = 0.2$)]
+Sorted scores: $-30,\ -22,\ -15,\ -9,\ -4,\ 2,\ 8,\ 15,\ 40$.
+$k = \lceil 10 \times 0.8 \rceil = 8$, so $c = 15$ (the 8th smallest).
+Widening by 15 would have covered 8 of the 9 calibration cases ($89\% \ge 80\%$).
+\end{example}
+
+\begin{intuition}
+``On the calibration month, how much wider would my ranges have needed to be, so that 90\% of the time
+the truth was inside?'' Then apply that same correction to the future.
+\end{intuition}
+\paragraph{The guarantee, and its catch.} If the future behaves like the calibration month (statistically,
+the data are \emph{exchangeable}), the corrected coverage is at least $1 - \alpha$. Traffic in 2020
+does not behave like December 2017, so the guarantee breaks. \textbf{Measuring how much it breaks is
+the heart of this project.}
+
+\begin{inproject}
+We compute $c$ once for all sensors (``global'') and separately for each sensor (``per node''),
+for every horizon. This is \emph{split conformalized quantile regression} (CQR, Romano et al.\ 2019).
+\end{inproject}
+
+%=====================================================================
+\section{Keeping ranges honest as traffic changes: Adaptive Conformal Inference}
+%=====================================================================
+A fixed correction cannot follow a changing world. \textbf{ACI} (Gibbs \& Cand\`es 2021) keeps
+adjusting it, a little after every forecast, like a thermostat.
+
+\emph{Notation warning:} here $\alpha$ is the target miss rate (0.1 for 90\% ranges), and the learning
+rate is called $\gamma$.
+
+The method keeps a working miss level $\alpha_t$, uses the conformal correction for level $\alpha_t$ at
+time $t$, and after seeing whether the range missed ($\text{err}_t = 1$) or covered ($\text{err}_t = 0$) updates
+\[
+\boxed{\ \alpha_{t+1} = \alpha_t + \gamma\, (\alpha - \text{err}_t)\ }
+\]
+\begin{itemize}[nosep]
+\item A miss: $\alpha_t$ goes \emph{down} by $\gamma(1 - \alpha)$, so ranges get \emph{wider}.
+\item A hit: $\alpha_t$ goes \emph{up} by $\gamma\alpha$, so ranges get slightly \emph{narrower}.
+\end{itemize}
+
+\begin{example}[: $\alpha = 0.1$, $\gamma = 0.05$, starting at $\alpha_1 = 0.10$]
+\begin{center}
+\begin{tabular}{cccl}
+\toprule
+$t$ & $\text{err}_t$ & $\alpha_{t+1}$ & what happens \\
+\midrule
+1 & 1 (miss) & $0.10 + 0.05(0.1 - 1) = 0.055$ & ranges widen \\
+2 & 1 (miss) & $0.055 - 0.045 = 0.010$ & widen a lot \\
+3 & 0 (hit)  & $0.010 + 0.005 = 0.015$ & narrow a little \\
+4 & 0 (hit)  & $0.020$ & \\
+5 & 0 (hit)  & $0.025$ & \\
+\bottomrule
+\end{tabular}
+\end{center}
+A miss moves $\alpha_t$ by $0.045$, a hit by $0.005$: nine hits undo one miss. So $\alpha_t$ stops drifting
+only when about 1 in 10 forecasts miss --- 90\% coverage, whatever the traffic does.
+\end{example}
+
+\begin{intuition}
+This is the same balance as the pinball-loss gradient in Section 4.3, and in fact ACI \emph{is} gradient
+descent on a pinball loss, applied to $\alpha_t$ instead of to the model's weights. Over a long run the
+average miss rate must equal $\alpha$, even when the data drift.
+\end{intuition}
+
+\subsection{The delay: we learn the truth late}
+A forecast for 60 minutes ahead made at 8:00 can only be checked at 9:00. With 15-minute steps that
+is $h = 4$ steps later. So the honest update uses the miss from $h$ steps ago:
+\[
+\alpha_{t+1} = \alpha_t + \gamma\,(\alpha - \text{err}_{t-h}).
+\]
+Many published experiments use $\text{err}_t$, as if the truth were known instantly. We always use the
+delayed version, which reacts later but is realistic.
+
+\subsection{Two relatives}
+\begin{itemize}[nosep]
+\item \textbf{Quantile tracking} (Angelopoulos et al.\ 2023) adjusts the correction directly:
+$c_{t+1} = c_t + \eta\,(\text{err}_{t-h} - \alpha)$. A miss widens, a hit narrows.
+\item \textbf{DtACI} (Gibbs \& Cand\`es 2022) runs ACI with 8 different learning rates $\gamma$ at once
+and trusts whichever has been doing best lately. It is our stand-in for the CONTINA method (2025).
+\end{itemize}
+
+%=====================================================================
+\section{Our idea: neighbours share their mistakes}
+%=====================================================================
+With 716 sensors we can run ACI \emph{per sensor} (each adapts to itself, but one sensor's few misses
+are noisy evidence) or \emph{globally} (stable, but treats a quiet suburb like a congested interchange).
+Our proposal sits in between. Each sensor $i$ updates with a \emph{blended} error
+\[
+e_i = (1 - \lambda_n - \lambda_g)\,\text{err}_i \;+\; \lambda_n \sum_j P_{ij}\,\text{err}_j \;+\; \lambda_g\, \overline{\text{err}},
+\qquad \lambda_n = 0.3,\ \ \lambda_g = 0.1,
+\]
+its own miss (weight 0.6), the average miss of its road neighbours (weight 0.3, using the
+same matrix $P$ as Graph WaveNet), and the average over all sensors (weight 0.1). Then
+$\alpha_{i,t+1} = \alpha_{i,t} + \gamma(\alpha - e_i)$.
+
+\begin{example}[: sensor B between A and C]
+Suppose the network-wide miss rate is 0.1.
+\begin{itemize}[nosep]
+\item B misses, A and C do not: $e_B = 0.6 \times 1 + 0.3 \times 0 + 0.1 \times 0.1 = 0.61$.
+B widens, but less than with plain per-sensor ACI ($e_B = 1$). Probably a one-off.
+\item B, A and C all miss: $e_B = 0.6 + 0.3 + 0.01 = 0.91$. Almost a full update: something real is
+happening on that road.
+\end{itemize}
+\end{example}
+Setting $\lambda_n = \lambda_g = 0$ gives per-sensor ACI; $\lambda_g = 1$ gives global ACI.
+
+\begin{inproject}
+This is a \textbf{hypothesis}, not a result. We expect fewer sensors with badly-off coverage at the same
+average width. If the experiments show no gain, we report that. Before calling it new we must also
+check the full texts of the closest published methods (CONTINA 2025, SCALE 2026).
+\end{inproject}
+
+%=====================================================================
+\section{Summary: the whole pipeline in one page}
+%=====================================================================
+\begin{center}
+\begin{tabular}{p{3.6cm} p{5.4cm} p{5.4cm}}
+\toprule
+Step & Maths & Plain meaning \\
+\midrule
+Scale inputs & $z = (x-\mu)/\sigma$ & put counts on a common scale \\
+Hypothesis & STID / Graph WaveNet / LightGBM & three ways to map the last 3 hours to the future \\
+Cost & average pinball loss $\rho_\tau$ over 7 quantiles & learn ranges, not just one number \\
+Training & gradient descent (Adam), early stopping & minimise the cost without overfitting \\
+Ordered quantiles & median $+$ softplus gaps & ranges never turn inside out \\
+Evaluate & MAE, RMSE, coverage, width, Winkler, CRPS & accurate? honest? narrow? \\
+Fix once & conformal correction $c$ & widen/narrow using a calibration month \\
+Fix continuously & ACI: $\alpha_{t+1} = \alpha_t + \gamma(\alpha - \text{err}_{t-h})$ & thermostat that keeps 90\% honest \\
+Our hypothesis & blend own, neighbour and global errors & less noisy, still local \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{The questions the experiments answer.}
+\begin{enumerate}[nosep]
+\item Trained and calibrated in 2017 (or 2019): how does coverage move month by month to 2021, especially
+through the 48\% traffic drop of April 2020?
+\item Which fix keeps coverage near 90\% with the narrowest ranges: none, a fixed correction, ACI and its
+relatives, fine-tuning, or retraining?
+\item Does the road map (Graph WaveNet) beat a model without it (STID) or boosted trees (LightGBM), once
+compute cost is counted?
+\end{enumerate}
+
+\paragraph{References.}
+Ng, A., \emph{Machine Learning} (Coursera/Stanford) and \emph{Machine Learning Specialization} (DeepLearning.AI).
+Romano, Patterson \& Cand\`es (2019), Conformalized Quantile Regression.
+Gibbs \& Cand\`es (2021), Adaptive Conformal Inference Under Distribution Shift;
+(2022), Conformal Inference for Online Prediction with Arbitrary Distribution Shifts.
+Angelopoulos, Cand\`es \& Tibshirani (2023), Conformal PID Control for Time Series Prediction.
+Wu et al.\ (2019), Graph WaveNet. Shao et al.\ (2022), STID. Ke et al.\ (2017), LightGBM.
+Liu et al.\ (2023), LargeST.
+
+\end{document}
