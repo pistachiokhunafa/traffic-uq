@@ -1,6 +1,6 @@
 # Status
 
-_Updated 2026-12-04 14:10 IST_
+_Updated 2026-12-04 14:12 IST_
 
 **Done**
 - Plan (`01`), decisions and Kaggle limits (`02`); **all experiments run on Kaggle**.
@@ -11,11 +11,12 @@ _Updated 2026-12-04 14:10 IST_
   GWNet 234 s/epoch, STID 53 s/epoch; quota = 1 h per session hour.
 
 **Running now**
-- Nothing.
+- **S4** (pushed 14:10 IST, kernel `trafficuq-gpu-s4`): GWNet E4 seed 0 ‖ seed 1 on T4 x2, max 50 epochs,
+  patience 10, training capped at 630 min; estimate ≤ 10.9 h. Uses this week's expiring quota.
 
 **Next**
-1. **Your decision:** GPU schedule in `docs/03_gpu_schedule.md` (recommended: max 50 epochs, patience 10;
-   41.3 h worst case; launch S4 tonight to use this week's expiring hours).
+1. GPU schedule **approved** (`docs/03_gpu_schedule.md`: max 50 epochs, patience 10). After S4: S5, S1, S2, S3,
+   S6, S7, then E3 sessions S8–S10 (one session at a time).
 2. CPU notebooks: metrics, seasonal-naive, LightGBM-quantile, conformal methods.
 
 **GPU hours** (quota week ends Sat 2026-12-05 00:00 UTC = 05:30 IST)
@@ -24,4 +25,5 @@ _Updated 2026-12-04 14:10 IST_
 |---|---|---|---|
 | K1 cpu_tests | CPU | – | 0 |
 | K2 gpu_timing | T4 x2 | 1 and 2 | 0.82 |
+| S4 GWNet E4 s0, s1 | T4 x2 | 2 | running (≤ 10.9) |
 | **total used / quota** | | | **0.82 h / 30 h** |
