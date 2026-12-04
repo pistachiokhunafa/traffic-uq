@@ -5,6 +5,36 @@ D = data steps, E1 forward decay, E2 COVID break, E3 repair strategies, E4 more 
 
 ---
 
+## 2026-12-04 · K2 · Kaggle GPU timing run: single vs two parallel runs, GWNet and STID
+- **Ran:** notebook `kaggle/notebooks/gpu_timing.py` (kernel `trafficuq-gpu-timing` v1), code `b88d3af`.
+  2 epochs per run, batch 64, LargeST GWNet / STID-paper hyperparameters, AMP fp16 unless noted.
+  A: GWNet E1 s0 alone (+ predict val/calib/full test). A32: same in fp32. B: GWNet E1 s1 ‖ GWNet E2 s0.
+  C: STID E1 s0 alone (+ full test). D: STID E1 s1 ‖ STID E2 s0. (‖ = parallel, one process per GPU.)
+- **Where:** Kaggle **GPU T4 x2** (2 × Tesla T4, 15.6 GB each; 4 CPU cores, 33.7 GB RAM; torch 2.11+cu130).
+  Parallel runs: 1 (A, A32, C) and 2 (B, D).
+- **Time:** queued ~12:16 IST, session 48.5 min (2,907 s). **GPU quota used: 0.82 h** (0.00 → 0.82 h).
+- **Key numbers** (`results/kaggle_runs/k2_gpu_timing/k2_timing.csv`):
+
+  | run | mode | s/epoch train + val | GPU mem |
+  |---|---|---|---|
+  | GWNet E1 s0 | alone, AMP | 217 + 9.6 | 6.0 GB |
+  | GWNet E1 s0 | alone, fp32 | 513 + 20.2 | 10.8 GB |
+  | GWNet E1 s1 / E2 s0 | 2 parallel, AMP | 225 + 9.7 / 205 + 9.0 | 6.0 GB each |
+  | STID E1 s0 | alone, AMP | 50.5 + 2.3 | 1.6 GB |
+  | STID E1 s1 / E2 s0 | 2 parallel, AMP | 50.6 + 2.4 / 46.5 + 2.2 | 1.6 GB each |
+
+  Full E1 test prediction (140,245 origins × 4 horizons × 716 × 7 quantiles, float16, 5.6 GB): GWNet 477 s, STID 123 s.
+  Data copy to local disk: 5.9 s. After 2 epochs (not a result, sanity only): calib MAE at 60 min, GWNet 22.5,
+  STID 18.6; raw 90% coverage at 60 min 0.85–0.93.
+- **Learned:**
+  - **Two runs in parallel cost no per-epoch speed** (GWNet +3%, STID 0%), so T4 x2 doubles throughput.
+  - **Quota is per session hour, not per GPU**: 48.5 min session → 0.82 h.
+  - AMP is 2.3× faster than fp32 for GWNet with similar loss; all GPU runs use AMP.
+  - STID is ~4.4× faster per epoch than GWNet and, after 2 epochs, already has lower validation loss.
+  - The GPU sessions read the data fast (5.9 s copy); the slow read in K1 was a CPU-session effect.
+  - Harmless warnings: notebook cells lack `id` fields (fixed in the builder).
+- **Next:** schedule in `docs/03_gpu_schedule.md`, awaiting approval.
+
 ## 2026-12-04 · K1 · Kaggle CPU: unit tests + smoke run of GWNet/STID-quantile
 - **Ran:** notebook `kaggle/notebooks/cpu_tests.py` (kernel `trafficuq-cpu-tests` v1); code commit `b88d3af`,
   private datasets `trafficuq-sd-data` + `trafficuq-code`. Smoke: E1, seed 0, 1 epoch × 3 batches, 64 eval origins.

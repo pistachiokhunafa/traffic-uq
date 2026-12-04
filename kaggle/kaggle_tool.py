@@ -109,9 +109,9 @@ def build_notebook(name: str) -> dict:
                 if chunk.lstrip().startswith("[markdown]"):
                     body = chunk.split("\n", 1)[1] if "\n" in chunk else ""
                     md = "\n".join(l[2:] if l.startswith("# ") else l.lstrip("#") for l in body.splitlines())
-                    cells.append({"cell_type": "markdown", "metadata": {}, "source": md})
+                    cells.append({"cell_type": "markdown", "id": f"c{len(cells)}", "metadata": {}, "source": md})
                 else:
-                    cells.append({"cell_type": "code", "metadata": {}, "execution_count": None,
+                    cells.append({"cell_type": "code", "id": f"c{len(cells)}", "metadata": {}, "execution_count": None,
                                   "outputs": [], "source": chunk})
     return {"cells": cells, "metadata": {"kernelspec": {"name": "python3", "display_name": "Python 3",
                                                         "language": "python"}},

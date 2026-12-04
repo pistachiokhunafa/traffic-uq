@@ -7,7 +7,18 @@ Flow units: vehicles per 5 min, averaged over each 15-min step (LargeST conventi
 | date | exp | model | train | calib | test | conformal | seed | where | MAE | CRPS | cov80 | width80 | cov90 | width90 | runtime_min |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 
-_No model runs yet._
+_No full model runs yet (K2 was a 2-epoch timing run; its numbers are sanity checks, not results)._
+
+## GPU timing (K2, Kaggle T4 x2, AMP, 2 epochs)
+| model | split | mode | s/epoch (train+val) | GPU mem | predict E1 test |
+|---|---|---|---|---|---|
+| GWNet | E1 | alone | 227 | 6.0 GB | 477 s |
+| GWNet | E1 | alone, fp32 | 533 | 10.8 GB | – |
+| GWNet | E1 ‖ E2 | 2 parallel | 234 / 214 | 6.0 GB | – |
+| STID | E1 | alone | 53 | 1.6 GB | 123 s |
+| STID | E1 ‖ E2 | 2 parallel | 53 / 49 | 1.6 GB | – |
+
+Details: `kaggle_runs/k2_gpu_timing/k2_timing.csv`. GPU hours used: 0.82 h for the 48.5-min session.
 
 ## Data (D1, raw 5-min, San Diego 716 sensors)
 

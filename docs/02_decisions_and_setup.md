@@ -40,11 +40,11 @@ Date: 2026-12-04. These settle the blockers in section 6 of `01_research_and_pla
 | Weekly GPU quota | **30 h**, resets Saturday 00:00 UTC (05:30 IST); 0 h used at time of check | `kaggle quota` on this account |
 | Weekly TPU quota | 20 h (not used) | `kaggle quota` |
 | GPU type | "GPU T4 x2": 2 × NVIDIA T4, ~15–16 GB each; P100 retired | Kaggle CLI help (`--accelerator NvidiaTeslaT4` = T4 x2); third-party guides |
-| Quota counting on T4 x2 | reportedly 1 quota hour per session hour (not 2) | third-party guide; **to be measured** with `kaggle quota` before/after the timing run |
+| Quota counting on T4 x2 | **1 quota hour per session hour** (both GPUs included) | measured in K2: 48.5 min session → 0.82 h |
 | Session length | 12 h per GPU/CPU session | third-party guides (Kaggle docs page is JavaScript-only and could not be read) |
 | CPU session resources | 4 cores, 33.7 GB RAM, 20.9 GB free in `/kaggle/working` (output limit), large `/tmp`; Python 3.13, torch 2.11 | measured in K1 (`system_info.json`) |
-| GPU session resources | to be filled from K2 | measured |
-| Reading `/kaggle/input` | first read of the 0.5 GB flow file took ~4–5 min; notebooks copy data to `/tmp` once | measured in K1 |
+| GPU session resources | 2 × Tesla T4 (15.6 GB each), 4 CPU cores, 33.7 GB RAM, 20.9 GB in `/kaggle/working`; torch 2.11+cu130 | measured in K2 |
+| Reading `/kaggle/input` | slow in the K1 CPU session (~4–5 min first read); 5.9 s copy in the K2 GPU session; notebooks copy data to `/tmp` once | measured in K1, K2 |
 | Concurrent sessions | not stated in any source found | **plan: one GPU session at a time.** Parallel sessions would share the same weekly hours and only save wall time |
 
 Kaggle's own documentation (kaggle.com/docs/notebooks) renders only in a browser; the values above

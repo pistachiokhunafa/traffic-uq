@@ -1,0 +1,7 @@
+/tmp/trafficuq/scripts/train_nn.py:81: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /pytorch/torch/csrc/utils/tensor_numpy.cpp:213.)
+  flow = torch.from_numpy(np.asarray(d.flow, dtype=np.float32)).to(device)
+[gwnet E1 s0] Tesla T4, params 356,548, train origins 29,161
+[gwnet E1 s0] ep 1 train 12.620 val 9.719 (511.2+20.1s)
+[gwnet E1 s0] ep 2 train 9.784 val 8.903 (514.0+20.3s)
+[gwnet E1 s0] calib: MAE h1/h4/h12 15.69/23.04/40.08, cov90 h4 0.899 (21.5s)
+[gwnet E1 s0] done in 1091.5s

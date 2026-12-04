@@ -1,0 +1,2 @@
+{"epoch": 1, "train_pinball": 9.32928938289265, "val_pinball": 7.316743241721986, "train_s": 46.3, "val_s": 2.15, "batches": 455, "gpu_mem_gb": 1.55, "wall_min": 0.89}
+{"epoch": 2, "train_pinball": 6.274316463889656, "val_pinball": 6.8027374932902225, "train_s": 46.77, "val_s": 2.21, "batches": 455, "gpu_mem_gb": 1.55, "wall_min": 1.7}

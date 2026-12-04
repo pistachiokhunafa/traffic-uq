@@ -1,0 +1,1092 @@
+{
+ "code_commit": "b88d3af7652db89decc1b12cd2e8ca03b3c2d171",
+ "system": {
+  "code_commit": "b88d3af7652db89decc1b12cd2e8ca03b3c2d171",
+  "data": "/kaggle/input/datasets/vishalkumar5459/trafficuq-sd-data",
+  "data_copy_s": 5.9,
+  "python": "3.13.16",
+  "torch": "2.11.0+cu130",
+  "cpu_count": 4,
+  "ram_gb": 33.7,
+  "disk_working_free_gb": 20.9,
+  "disk_tmp_free_gb": 2697.8,
+  "gpus": [
+   "Tesla T4",
+   "Tesla T4"
+  ],
+  "gpu_mem_gb": [
+   15.6,
+   15.6
+  ]
+ },
+ "total_s": 2907.3,
+ "phases": {
+  "D": {
+   "phase": "D",
+   "n_parallel": 2,
+   "phase_wall_s": 117.4,
+   "jobs": {
+    "stid_E1_s1": {
+     "gpu": "0",
+     "returncode": 0,
+     "wall_s": 117.4
+    },
+    "stid_E2_s0": {
+     "gpu": "1",
+     "returncode": 0,
+     "wall_s": 117.4
+    }
+   }
+  },
+  "A32": {
+   "phase": "A32",
+   "n_parallel": 1,
+   "phase_wall_s": 1094.4,
+   "jobs": {
+    "gwnet_E1_s0_fp32": {
+     "gpu": "0",
+     "returncode": 0,
+     "wall_s": 1094.4
+    }
+   }
+  },
+  "C": {
+   "phase": "C",
+   "n_parallel": 1,
+   "phase_wall_s": 242.3,
+   "jobs": {
+    "stid_E1_s0": {
+     "gpu": "0",
+     "returncode": 0,
+     "wall_s": 242.3
+    }
+   }
+  },
+  "A": {
+   "phase": "A",
+   "n_parallel": 1,
+   "phase_wall_s": 965.4,
+   "jobs": {
+    "gwnet_E1_s0": {
+     "gpu": "0",
+     "returncode": 0,
+     "wall_s": 965.4
+    }
+   }
+  },
+  "B": {
+   "phase": "B",
+   "n_parallel": 2,
+   "phase_wall_s": 487.1,
+   "jobs": {
+    "gwnet_E1_s1": {
+     "gpu": "0",
+     "returncode": 0,
+     "wall_s": 487.1
+    },
+    "gwnet_E2_s0": {
+     "gpu": "1",
+     "returncode": 0,
+     "wall_s": 487.1
+    }
+   }
+  }
+ },
+ "runs": {
+  "D/stid_E1_s1": {
+   "model": "stid",
+   "split": "E1",
+   "seed": 1,
+   "code_commit": "b88d3af7652db89decc1b12cd2e8ca03b3c2d171",
+   "device_name": "Tesla T4",
+   "cuda_visible_devices": "0",
+   "epochs_run": 2,
+   "best_epoch": 2,
+   "best_val_pinball": 6.42162461788499,
+   "stopped": "max_epochs",
+   "setup_s": 4.9,
+   "train_s": 105.9,
+   "epoch_s_mean": 52.92,
+   "epoch_s_first": 53.35,
+   "epoch_s_rest_mean": 52.48,
+   "predict_s": {
+    "calib": 3.0
+   },
+   "total_s": 113.7,
+   "quick_metrics": {
+    "calib": {
+     "ae": [
+      13.0636,
+      15.346,
+      16.86,
+      18.1909,
+      19.7265,
+      20.7852,
+      21.7482,
+      22.6874,
+      24.0369,
+      24.6822,
+      26.095,
+      26.8491
+     ],
+     "pin": [
+      3.8672,
+      4.5477,
+      4.9952,
+      5.3955,
+      5.8489,
+      6.1879,
+      6.489,
+      6.7875,
+      7.2055,
+      7.4338,
+      7.836,
+      8.033
+     ],
+     "c80": [
+      0.819,
+      0.8086,
+      0.8118,
+      0.8033,
+      0.7998,
+      0.7999,
+      0.7911,
+      0.7892,
+      0.7767,
+      0.787,
+      0.7594,
+      0.7813
+     ],
+     "c90": [
+      0.9174,
+      0.9102,
+      0.9107,
+      0.9049,
+      0.901,
+      0.9,
+      0.8927,
+      0.8925,
+      0.8836,
+      0.8893,
+      0.8744,
+      0.8883
+     ],
+     "note": "per horizon 1..12; ae = MAE of median; pin = mean pinball (~CRPS/2-scale); uncalibrated"
+    }
+   },
+   "log": [
+    {
+     "epoch": 1,
+     "train_pinball": 9.21561384829846,
+     "val_pinball": 7.185043364939553,
+     "train_s": 50.99,
+     "val_s": 2.36,
+     "batches": 455,
+     "gpu_mem_gb": 1.55,
+     "wall_min": 0.97
+    },
+    {
+     "epoch": 2,
+     "train_pinball": 6.284017535618373,
+     "val_pinball": 6.42162461788499,
+     "train_s": 50.12,
+     "val_s": 2.36,
+     "batches": 455,
+     "gpu_mem_gb": 1.55,
+     "wall_min": 1.85
+    }
+   ]
+  },
+  "D/stid_E2_s0": {
+   "model": "stid",
+   "split": "E2",
+   "seed": 0,
+   "code_commit": "b88d3af7652db89decc1b12cd2e8ca03b3c2d171",
+   "device_name": "Tesla T4",
+   "cuda_visible_devices": "1",
+   "epochs_run": 2,
+   "best_epoch": 2,
+   "best_val_pinball": 6.8027374932902225,
+   "stopped": "max_epochs",
+   "setup_s": 4.8,
+   "train_s": 97.5,
+   "epoch_s_mean": 48.72,
+   "epoch_s_first": 48.45,
+   "epoch_s_rest_mean": 48.98,
+   "predict_s": {
+    "calib": 2.9
+   },
+   "total_s": 105.1,
+   "quick_metrics": {
+    "calib": {
+     "ae": [
+      14.051,
+      16.5411,
+      18.1417,
+      20.0914,
+      21.7481,
+      23.3406,
+      24.6798,
+      25.4506,
+      26.8609,
+      28.2929,
+      29.1814,
+      30.2503
+     ],
+     "pin": [
+      4.1684,
+      4.9361,
+      5.4427,
+      6.0725,
+      6.647,
+      7.1562,
+      7.6023,
+      7.9146,
+      8.3435,
+      8.8343,
+      9.1292,
+      9.4661
+     ],
+     "c80": [
+      0.742,
+      0.7368,
+      0.753,
+      0.7386,
+      0.7428,
+      0.734,
+      0.721,
+      0.7326,
+      0.73,
+      0.7252,
+      0.7266,
+      0.7288
+     ],
+     "c90": [
+      0.8623,
+      0.8568,
+      0.8645,
+      0.8515,
+      0.8521,
+      0.8458,
+      0.8367,
+      0.8417,
+      0.8419,
+      0.8384,
+      0.8395,
+      0.8402
+     ],
+     "note": "per horizon 1..12; ae = MAE of median; pin = mean pinball (~CRPS/2-scale); uncalibrated"
+    }
+   },
+   "log": [
+    {
+     "epoch": 1,
+     "train_pinball": 9.32928938289265,
+     "val_pinball": 7.316743241721986,
+     "train_s": 46.3,
+     "val_s": 2.15,
+     "batches": 455,
+     "gpu_mem_gb": 1.55,
+     "wall_min": 0.89
+    },
+    {
+     "epoch": 2,
+     "train_pinball": 6.274316463889656,
+     "val_pinball": 6.8027374932902225,
+     "train_s": 46.77,
+     "val_s": 2.21,
+     "batches": 455,
+     "gpu_mem_gb": 1.55,
+     "wall_min": 1.7
+    }
+   ]
+  },
+  "A32/gwnet_E1_s0_fp32": {
+   "model": "gwnet",
+   "split": "E1",
+   "seed": 0,
+   "code_commit": "b88d3af7652db89decc1b12cd2e8ca03b3c2d171",
+   "device_name": "Tesla T4",
+   "cuda_visible_devices": "0",
+   "epochs_run": 2,
+   "best_epoch": 2,
+   "best_val_pinball": 8.903465401799405,
+   "stopped": "max_epochs",
+   "setup_s": 4.3,
+   "train_s": 1065.7,
+   "epoch_s_mean": 532.8,
+   "epoch_s_first": 531.37,
+   "epoch_s_rest_mean": 534.24,
+   "predict_s": {
+    "calib": 21.5
+   },
+   "total_s": 1091.5,
+   "quick_metrics": {
+    "calib": {
+     "ae": [
+      15.6884,
+      18.4927,
+      21.0948,
+      23.0362,
+      26.0481,
+      28.2023,
+      30.4776,
+      32.344,
+      34.6084,
+      36.8255,
+      38.2657,
+      40.0845
+     ],
+     "pin": [
+      4.6923,
+      5.5344,
+      6.2856,
+      6.8642,
+      7.7414,
+      8.3617,
+      9.0174,
+      9.5407,
+      10.1812,
+      10.779,
+      11.185,
+      11.7048
+     ],
+     "c80": [
+      0.7448,
+      0.7663,
+      0.7794,
+      0.7928,
+      0.8066,
+      0.8202,
+      0.8185,
+      0.8201,
+      0.8273,
+      0.8255,
+      0.8201,
+      0.8098
+     ],
+     "c90": [
+      0.8606,
+      0.8782,
+      0.8878,
+      0.8987,
+      0.9071,
+      0.9145,
+      0.9132,
+      0.9138,
+      0.918,
+      0.9184,
+      0.9131,
+      0.9057
+     ],
+     "note": "per horizon 1..12; ae = MAE of median; pin = mean pinball (~CRPS/2-scale); uncalibrated"
+    }
+   },
+   "log": [
+    {
+     "epoch": 1,
+     "train_pinball": 12.619548229594807,
+     "val_pinball": 9.719042685722254,
+     "train_s": 511.24,
+     "val_s": 20.13,
+     "batches": 455,
+     "gpu_mem_gb": 10.82,
+     "wall_min": 8.93
+    },
+    {
+     "epoch": 2,
+     "train_pinball": 9.78388237795987,
+     "val_pinball": 8.903465401799405,
+     "train_s": 513.97,
+     "val_s": 20.27,
+     "batches": 455,
+     "gpu_mem_gb": 10.83,
+     "wall_min": 17.83
+    }
+   ]
+  },
+  "C/stid_E1_s0": {
+   "model": "stid",
+   "split": "E1",
+   "seed": 0,
+   "code_commit": "b88d3af7652db89decc1b12cd2e8ca03b3c2d171",
+   "device_name": "Tesla T4",
+   "cuda_visible_devices": "0",
+   "epochs_run": 2,
+   "best_epoch": 2,
+   "best_val_pinball": 6.381705768512646,
+   "stopped": "max_epochs",
+   "setup_s": 4.4,
+   "train_s": 105.7,
+   "epoch_s_mean": 52.82,
+   "epoch_s_first": 53.34,
+   "epoch_s_rest_mean": 52.29,
+   "predict_s": {
+    "val": 2.9,
+    "calib": 3.0,
+    "test": 123.4
+   },
+   "total_s": 239.3,
+   "quick_metrics": {
+    "val": {
+     "ae": [
+      13.6872,
+      16.2882,
+      17.9044,
+      19.1657,
+      20.251,
+      21.2554,
+      22.1642,
+      22.9078,
+      23.8378,
+      24.5156,
+      25.4508,
+      26.3364
+     ],
+     "pin": [
+      4.0836,
+      4.8522,
+      5.3241,
+      5.7139,
+      6.0717,
+      6.3984,
+      6.6976,
+      6.9409,
+      7.2527,
+      7.4799,
+      7.7622,
+      8.0034
+     ],
+     "c80": [
+      0.8056,
+      0.7889,
+      0.7818,
+      0.7841,
+      0.7938,
+      0.7963,
+      0.7876,
+      0.7909,
+      0.7882,
+      0.792,
+      0.783,
+      0.7898
+     ],
+     "c90": [
+      0.9033,
+      0.8928,
+      0.8864,
+      0.8864,
+      0.892,
+      0.8927,
+      0.8859,
+      0.8875,
+      0.8857,
+      0.8876,
+      0.8813,
+      0.8867
+     ],
+     "note": "per horizon 1..12; ae = MAE of median; pin = mean pinball (~CRPS/2-scale); uncalibrated"
+    },
+    "calib": {
+     "ae": [
+      12.9792,
+      15.4224,
+      17.1389,
+      18.5597,
+      19.85,
+      20.974,
+      22.0766,
+      22.8323,
+      23.9256,
+      24.6112,
+      25.4841,
+      26.3052
+     ],
+     "pin": [
+      3.842,
+      4.5676,
+      5.0586,
+      5.486,
+      5.889,
+      6.2266,
+      6.5544,
+      6.7991,
+      7.128,
+      7.336,
+      7.6074,
+      7.827
+     ],
+     "c80": [
+      0.8155,
+      0.8007,
+      0.7905,
+      0.7878,
+      0.7947,
+      0.7946,
+      0.7833,
+      0.7853,
+      0.7823,
+      0.7862,
+      0.7783,
+      0.7869
+     ],
+     "c90": [
+      0.9127,
+      0.9032,
+      0.8951,
+      0.8922,
+      0.8959,
+      0.896,
+      0.8878,
+      0.8896,
+      0.8878,
+      0.8901,
+      0.8846,
+      0.8912
+     ],
+     "note": "per horizon 1..12; ae = MAE of median; pin = mean pinball (~CRPS/2-scale); uncalibrated"
+    },
+    "test": {
+     "ae": [
+      13.2437,
+      16.0083,
+      17.9833,
+      19.8251,
+      21.5742,
+      23.1937,
+      24.7572,
+      25.8273,
+      27.4182,
+      28.3998,
+      29.7045,
+      30.8696
+     ],
+     "pin": [
+      3.9334,
+      4.7696,
+      5.3631,
+      5.9374,
+      6.5126,
+      7.0256,
+      7.5198,
+      7.8745,
+      8.4062,
+      8.7206,
+      9.1499,
+      9.4786
+     ],
+     "c80": [
+      0.8058,
+      0.7805,
+      0.7639,
+      0.7555,
+      0.7567,
+      0.7502,
+      0.7335,
+      0.7335,
+      0.7238,
+      0.7253,
+      0.7138,
+      0.7198
+     ],
+     "c90": [
+      0.9043,
+      0.8862,
+      0.8725,
+      0.864,
+      0.863,
+      0.8577,
+      0.8448,
+      0.8444,
+      0.8366,
+      0.8366,
+      0.8269,
+      0.832
+     ],
+     "note": "per horizon 1..12; ae = MAE of median; pin = mean pinball (~CRPS/2-scale); uncalibrated"
+    }
+   },
+   "log": [
+    {
+     "epoch": 1,
+     "train_pinball": 9.360695540250003,
+     "val_pinball": 7.232907923937793,
+     "train_s": 51.0,
+     "val_s": 2.34,
+     "batches": 455,
+     "gpu_mem_gb": 1.55,
+     "wall_min": 0.96
+    },
+    {
+     "epoch": 2,
+     "train_pinball": 6.28222717662434,
+     "val_pinball": 6.381705768512646,
+     "train_s": 49.94,
+     "val_s": 2.35,
+     "batches": 455,
+     "gpu_mem_gb": 1.55,
+     "wall_min": 1.83
+    }
+   ]
+  },
+  "A/gwnet_E1_s0": {
+   "model": "gwnet",
+   "split": "E1",
+   "seed": 0,
+   "code_commit": "b88d3af7652db89decc1b12cd2e8ca03b3c2d171",
+   "device_name": "Tesla T4",
+   "cuda_visible_devices": "0",
+   "epochs_run": 2,
+   "best_epoch": 2,
+   "best_val_pinball": 8.649613528205917,
+   "stopped": "max_epochs",
+   "setup_s": 6.1,
+   "train_s": 453.6,
+   "epoch_s_mean": 226.77,
+   "epoch_s_first": 218.38,
+   "epoch_s_rest_mean": 235.16,
+   "predict_s": {
+    "val": 10.2,
+    "calib": 10.5,
+    "test": 477.2
+   },
+   "total_s": 957.8,
+   "quick_metrics": {
+    "val": {
+     "ae": [
+      15.8367,
+      19.2288,
+      22.2336,
+      24.2971,
+      27.359,
+      29.6439,
+      31.4943,
+      33.1553,
+      35.1577,
+      36.9513,
+      38.4067,
+      40.0893
+     ],
+     "pin": [
+      4.7169,
+      5.7156,
+      6.5914,
+      7.1926,
+      8.0522,
+      8.7221,
+      9.2631,
+      9.7227,
+      10.2492,
+      10.7664,
+      11.1665,
+      11.6365
+     ],
+     "c80": [
+      0.7744,
+      0.7846,
+      0.7915,
+      0.7987,
+      0.8011,
+      0.812,
+      0.8159,
+      0.8119,
+      0.814,
+      0.8113,
+      0.8027,
+      0.7983
+     ],
+     "c90": [
+      0.8839,
+      0.8908,
+      0.8935,
+      0.8994,
+      0.9023,
+      0.9087,
+      0.9103,
+      0.9076,
+      0.9088,
+      0.9068,
+      0.9003,
+      0.898
+     ],
+     "note": "per horizon 1..12; ae = MAE of median; pin = mean pinball (~CRPS/2-scale); uncalibrated"
+    },
+    "calib": {
+     "ae": [
+      14.9238,
+      17.8463,
+      20.5865,
+      22.5006,
+      25.4884,
+      27.6423,
+      29.4948,
+      31.1726,
+      33.2342,
+      35.0858,
+      36.5574,
+      38.1994
+     ],
+     "pin": [
+      4.4283,
+      5.3054,
+      6.1144,
+      6.6818,
+      7.5376,
+      8.1787,
+      8.7203,
+      9.1866,
+      9.7435,
+      10.2754,
+      10.6807,
+      11.1452
+     ],
+     "c80": [
+      0.7794,
+      0.7947,
+      0.801,
+      0.8068,
+      0.8075,
+      0.8188,
+      0.8217,
+      0.8171,
+      0.8184,
+      0.814,
+      0.8067,
+      0.8035
+     ],
+     "c90": [
+      0.888,
+      0.8977,
+      0.8994,
+      0.9041,
+      0.9055,
+      0.9118,
+      0.9129,
+      0.9106,
+      0.9106,
+      0.908,
+      0.9019,
+      0.9001
+     ],
+     "note": "per horizon 1..12; ae = MAE of median; pin = mean pinball (~CRPS/2-scale); uncalibrated"
+    },
+    "test": {
+     "ae": [
+      15.0866,
+      17.9676,
+      20.6795,
+      22.7255,
+      25.9397,
+      28.1994,
+      30.2069,
+      32.1495,
+      34.5201,
+      36.954,
+      38.6891,
+      40.7673
+     ],
+     "pin": [
+      4.4903,
+      5.349,
+      6.1456,
+      6.7567,
+      7.6698,
+      8.3381,
+      8.9215,
+      9.4638,
+      10.1274,
+      10.8208,
+      11.3181,
+      11.9171
+     ],
+     "c80": [
+      0.7731,
+      0.7882,
+      0.7964,
+      0.798,
+      0.7958,
+      0.8073,
+      0.8086,
+      0.8024,
+      0.8013,
+      0.7932,
+      0.7834,
+      0.7764
+     ],
+     "c90": [
+      0.8832,
+      0.8934,
+      0.8961,
+      0.8978,
+      0.897,
+      0.9032,
+      0.9037,
+      0.8995,
+      0.898,
+      0.8926,
+      0.8844,
+      0.8798
+     ],
+     "note": "per horizon 1..12; ae = MAE of median; pin = mean pinball (~CRPS/2-scale); uncalibrated"
+    }
+   },
+   "log": [
+    {
+     "epoch": 1,
+     "train_pinball": 12.658522716983335,
+     "val_pinball": 9.839751038827465,
+     "train_s": 208.78,
+     "val_s": 9.6,
+     "batches": 455,
+     "gpu_mem_gb": 6.03,
+     "wall_min": 3.74
+    },
+    {
+     "epoch": 2,
+     "train_pinball": 9.714906765864445,
+     "val_pinball": 8.649613528205917,
+     "train_s": 225.5,
+     "val_s": 9.66,
+     "batches": 455,
+     "gpu_mem_gb": 6.03,
+     "wall_min": 7.66
+    }
+   ]
+  },
+  "B/gwnet_E1_s1": {
+   "model": "gwnet",
+   "split": "E1",
+   "seed": 1,
+   "code_commit": "b88d3af7652db89decc1b12cd2e8ca03b3c2d171",
+   "device_name": "Tesla T4",
+   "cuda_visible_devices": "0",
+   "epochs_run": 2,
+   "best_epoch": 2,
+   "best_val_pinball": 9.005460838742666,
+   "stopped": "max_epochs",
+   "setup_s": 4.6,
+   "train_s": 468.9,
+   "epoch_s_mean": 234.38,
+   "epoch_s_first": 234.27,
+   "epoch_s_rest_mean": 234.49,
+   "predict_s": {
+    "calib": 10.6
+   },
+   "total_s": 484.0,
+   "quick_metrics": {
+    "calib": {
+     "ae": [
+      17.7702,
+      19.3054,
+      21.1442,
+      23.3729,
+      26.5076,
+      28.6622,
+      30.8781,
+      32.876,
+      35.2339,
+      37.0997,
+      38.6546,
+      40.335
+     ],
+     "pin": [
+      5.0938,
+      5.6097,
+      6.2198,
+      6.8745,
+      7.7771,
+      8.4457,
+      9.0765,
+      9.675,
+      10.3646,
+      10.8993,
+      11.3371,
+      11.8221
+     ],
+     "c80": [
+      0.7521,
+      0.8157,
+      0.8406,
+      0.8358,
+      0.8306,
+      0.8375,
+      0.8376,
+      0.8354,
+      0.8327,
+      0.8289,
+      0.8245,
+      0.8127
+     ],
+     "c90": [
+      0.8739,
+      0.919,
+      0.9312,
+      0.9281,
+      0.9245,
+      0.9284,
+      0.9256,
+      0.9251,
+      0.9227,
+      0.9202,
+      0.9175,
+      0.9089
+     ],
+     "note": "per horizon 1..12; ae = MAE of median; pin = mean pinball (~CRPS/2-scale); uncalibrated"
+    }
+   },
+   "log": [
+    {
+     "epoch": 1,
+     "train_pinball": 12.53262075487074,
+     "val_pinball": 9.901174698671511,
+     "train_s": 224.57,
+     "val_s": 9.7,
+     "batches": 455,
+     "gpu_mem_gb": 6.03,
+     "wall_min": 3.98
+    },
+    {
+     "epoch": 2,
+     "train_pinball": 9.761139370844914,
+     "val_pinball": 9.005460838742666,
+     "train_s": 224.81,
+     "val_s": 9.68,
+     "batches": 455,
+     "gpu_mem_gb": 6.03,
+     "wall_min": 7.89
+    }
+   ]
+  },
+  "B/gwnet_E2_s0": {
+   "model": "gwnet",
+   "split": "E2",
+   "seed": 0,
+   "code_commit": "b88d3af7652db89decc1b12cd2e8ca03b3c2d171",
+   "device_name": "Tesla T4",
+   "cuda_visible_devices": "1",
+   "epochs_run": 2,
+   "best_epoch": 2,
+   "best_val_pinball": 8.866994296725517,
+   "stopped": "max_epochs",
+   "setup_s": 4.6,
+   "train_s": 429.0,
+   "epoch_s_mean": 214.44,
+   "epoch_s_first": 208.69,
+   "epoch_s_rest_mean": 220.19,
+   "predict_s": {
+    "calib": 10.0
+   },
+   "total_s": 443.7,
+   "quick_metrics": {
+    "calib": {
+     "ae": [
+      15.1651,
+      18.9593,
+      21.2289,
+      23.9693,
+      27.5768,
+      30.0395,
+      32.4418,
+      34.3545,
+      36.917,
+      38.9303,
+      40.7658,
+      42.3821
+     ],
+     "pin": [
+      4.5272,
+      5.6116,
+      6.3049,
+      7.1016,
+      8.1309,
+      8.844,
+      9.5197,
+      10.0682,
+      10.7839,
+      11.3537,
+      11.8717,
+      12.3272
+     ],
+     "c80": [
+      0.8561,
+      0.8065,
+      0.8347,
+      0.8121,
+      0.7934,
+      0.7916,
+      0.7881,
+      0.79,
+      0.7956,
+      0.7959,
+      0.7948,
+      0.7968
+     ],
+     "c90": [
+      0.9368,
+      0.9099,
+      0.9235,
+      0.9113,
+      0.899,
+      0.8969,
+      0.896,
+      0.897,
+      0.8995,
+      0.9002,
+      0.8978,
+      0.8993
+     ],
+     "note": "per horizon 1..12; ae = MAE of median; pin = mean pinball (~CRPS/2-scale); uncalibrated"
+    }
+   },
+   "log": [
+    {
+     "epoch": 1,
+     "train_pinball": 12.701437308762099,
+     "val_pinball": 9.99676729274269,
+     "train_s": 199.83,
+     "val_s": 8.86,
+     "batches": 455,
+     "gpu_mem_gb": 6.03,
+     "wall_min": 3.56
+    },
+    {
+     "epoch": 2,
+     "train_pinball": 9.608147091917939,
+     "val_pinball": 8.866994296725517,
+     "train_s": 211.04,
+     "val_s": 9.15,
+     "batches": 455,
+     "gpu_mem_gb": 6.03,
+     "wall_min": 7.23
+    }
+   ]
+  }
+ },
+ "pred_sizes_gb": {
+  "D/stid_E1_s1/pred_calib.npy": 0.119,
+  "D/stid_E2_s0/pred_calib.npy": 0.119,
+  "A32/gwnet_E1_s0_fp32/pred_calib.npy": 0.119,
+  "C/stid_E1_s0/pred_val.npy": 0.115,
+  "C/stid_E1_s0/pred_calib.npy": 0.119,
+  "C/stid_E1_s0/pred_test.npy": 5.623,
+  "A/gwnet_E1_s0/pred_val.npy": 0.115,
+  "A/gwnet_E1_s0/pred_calib.npy": 0.119,
+  "A/gwnet_E1_s0/pred_test.npy": 5.623,
+  "B/gwnet_E1_s1/pred_calib.npy": 0.119,
+  "B/gwnet_E2_s0/pred_calib.npy": 0.119,
+  "D/stid_E1_s1/last.pt": 0.002,
+  "D/stid_E1_s1/best.pt": 0.001,
+  "D/stid_E2_s0/last.pt": 0.002,
+  "D/stid_E2_s0/best.pt": 0.001,
+  "A32/gwnet_E1_s0_fp32/last.pt": 0.008,
+  "A32/gwnet_E1_s0_fp32/best.pt": 0.006,
+  "C/stid_E1_s0/last.pt": 0.002,
+  "C/stid_E1_s0/best.pt": 0.001,
+  "A/gwnet_E1_s0/last.pt": 0.008,
+  "A/gwnet_E1_s0/best.pt": 0.006,
+  "B/gwnet_E1_s1/last.pt": 0.008,
+  "B/gwnet_E1_s1/best.pt": 0.006,
+  "B/gwnet_E2_s0/last.pt": 0.008,
+  "B/gwnet_E2_s0/best.pt": 0.006
+ }
+}

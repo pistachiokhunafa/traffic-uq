@@ -1,0 +1,17 @@
+{
+  "phase": "B",
+  "n_parallel": 2,
+  "phase_wall_s": 487.1,
+  "jobs": {
+    "gwnet_E1_s1": {
+      "gpu": "0",
+      "returncode": 0,
+      "wall_s": 487.1
+    },
+    "gwnet_E2_s0": {
+      "gpu": "1",
+      "returncode": 0,
+      "wall_s": 487.1
+    }
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "phase": "A32",
+  "n_parallel": 1,
+  "phase_wall_s": 1094.4,
+  "jobs": {
+    "gwnet_E1_s0_fp32": {
+      "gpu": "0",
+      "returncode": 0,
+      "wall_s": 1094.4
+    }
+  }
+}

@@ -1,0 +1,8 @@
+phase,run,model,split,seed,mode,amp,epoch_train_s,epoch_val_s,gpu_mem_gb,predict_test_s,val_pinball_ep2,calib_MAE_h4,calib_cov90_h4
+A,gwnet_E1_s0,gwnet,E1,0,single,True,217.1,9.6,6.03,477.2,8.65,22.5,0.904
+A32,gwnet_E1_s0_fp32,gwnet,E1,0,single (fp32),False,512.6,20.2,10.83,,8.9,23.04,0.899
+B,gwnet_E1_s1,gwnet,E1,1,2 parallel,True,224.7,9.7,6.03,,9.01,23.37,0.928
+B,gwnet_E2_s0,gwnet,E2,0,2 parallel,True,205.4,9.0,6.03,,8.87,23.97,0.911
+C,stid_E1_s0,stid,E1,0,single,True,50.5,2.3,1.55,123.4,6.38,18.56,0.892
+D,stid_E1_s1,stid,E1,1,2 parallel,True,50.6,2.4,1.55,,6.42,18.19,0.905
+D,stid_E2_s0,stid,E2,0,2 parallel,True,46.5,2.2,1.55,,6.8,20.09,0.852
