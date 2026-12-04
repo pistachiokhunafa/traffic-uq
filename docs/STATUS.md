@@ -46,8 +46,8 @@ _Updated 2026-12-04 20:26 IST_
 | C2 LightGBM E1 (code 248d0cc), pushed 18:04 | CPU | ~5 h | 0 (pushed; tests 2 CPU sessions at once) |
 | S1 GWNet E1 s0‖s1 | T4 x2 | 2 | **3.23 h – done** (scoring pending) |
 | N1 score GWNet E1 s0 ‖ s1 (all conformal methods), pushed 20:1x | CPU | 2 processes | running (est. ~1.3 h) |
-| C3 LightGBM E2, pushed 20:25 | CPU | – | pushed (est. 3.5 h) |
-| C4 LightGBM E4, pushed 20:25 | CPU | – | pushed (est. 4 h) |
+| C3 LightGBM E2, pushed 20:25 | CPU | – | running (est. 3.5 h) |
+| C4 LightGBM E4, pushed 20:25 | CPU | – | running (est. 4 h) |
 | S2 GWNet E1 s2 ‖ E2 s0 | T4 x2 | 2 | not started (push refused at 19:04, max 2 GPU sessions); push when S3 or S4 ends |
 | S3 GWNet E2 s1 ‖ E2 s2, pushed 19:47 | T4 x2 | 2 | running (est. 3.38 h) |
 
