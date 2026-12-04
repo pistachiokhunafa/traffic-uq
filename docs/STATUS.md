@@ -1,18 +1,21 @@
 # Status
 
-_Updated 2026-12-04 14:12 IST_
+_Updated 2026-12-04 14:37 IST_
 
 **Done**
 - Plan (`01`), decisions and Kaggle limits (`02`); **all experiments run on Kaggle**.
 - D1 raw-data inspection; D2 San Diego 15-min dataset, loader, E1/E2/E4 splits.
 - Kaggle private datasets (data + code `b88d3af`); GWNet-/STID-quantile; parallel launcher.
 - K1 (CPU): tests 10/10, smoke run of both models.
+- K3 (CPU): per-GPU job queues tested and working (code `9eea0a1`).
 - K2 (T4 x2): timing. Two parallel runs = 2× throughput; AMP 2.3× faster than fp32;
   GWNet 234 s/epoch, STID 53 s/epoch; quota = 1 h per session hour.
 
 **Running now**
 - **S4** (pushed 14:10 IST, kernel `trafficuq-gpu-s4`): GWNet E4 seed 0 ‖ seed 1 on T4 x2, max 50 epochs,
   patience 10, training capped at 630 min; estimate ≤ 10.9 h. Uses this week's expiring quota.
+- **S1** (pushed 14:33 IST, `trafficuq-gpu-s1`): GWNet E1 seed 0 ‖ seed 1, ≤ 3.45 h. **Queued**; if it runs
+  alongside S4, Kaggle allows 2 GPU sessions at once and S2, S3 follow tonight.
 
 **Next**
 1. GPU schedule **approved** (`docs/03_gpu_schedule.md`: max 50 epochs, patience 10). After S4: S5, S1, S2, S3,
@@ -26,4 +29,6 @@ _Updated 2026-12-04 14:12 IST_
 | K1 cpu_tests | CPU | – | 0 |
 | K2 gpu_timing | T4 x2 | 1 and 2 | 0.82 |
 | S4 GWNet E4 s0, s1 | T4 x2 | 2 | running (≤ 10.9) |
-| **total used / quota** | | | **0.82 h / 30 h** |
+| S1 GWNet E1 s0, s1 | T4 x2 | 2 | queued (≤ 3.45) |
+| K3 cpu_tests v2 | CPU | – | 0 |
+| **total used / quota** | | | **1.21 h / 30 h** at 14:33 IST |

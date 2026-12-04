@@ -1,0 +1,13 @@
+{
+ "code_commit": "9eea0a1fd77d77ee8bec29f6af5ee5b850ba5eb9",
+ "data": "/kaggle/input/datasets/vishalkumar5459/trafficuq-sd-data",
+ "data_copy_s": 10.2,
+ "python": "3.13.18",
+ "torch": "2.11.0+cpu",
+ "cpu_count": 4,
+ "ram_gb": 33.7,
+ "disk_working_free_gb": 20.9,
+ "disk_tmp_free_gb": 2697.8,
+ "gpus": [],
+ "gpu_mem_gb": []
+}

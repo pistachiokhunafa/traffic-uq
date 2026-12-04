@@ -5,6 +5,19 @@ D = data steps, E1 forward decay, E2 COVID break, E3 repair strategies, E4 more 
 
 ---
 
+## 2026-12-04 · K3 · Kaggle CPU tests v2 (per-GPU job queues) + S4/S1 launched
+- **Ran:** `trafficuq-cpu-tests` v2, code `9eea0a1`: pytest, smoke run of both models, and a queue test of
+  `scripts/run_parallel.py` (3 tiny STID jobs: 2 on queue "0", 1 on queue "1", CPU).
+- **Where:** Kaggle CPU (0 GPU hours). **Time:** ~10 min wall; queue test 26.8 s.
+- **Key numbers:** pytest 10/10; smoke OK; queue test OK: q0_b started at 14.5 s, when q0_a ended
+  (sequential on one queue), while q1_a ran in parallel from 0 s.
+- **GPU sessions launched (approved schedule, `docs/03_gpu_schedule.md`):**
+  - **S4** pushed 14:10 IST: GWNet E4 s0 ‖ s1, T4 x2, 2 parallel runs, max 50 epochs, patience 10, 630-min cap. Running.
+  - **S1** pushed 14:33 IST: GWNet E1 s0 ‖ s1, T4 x2, 2 parallel runs. **Queued** while S4 runs; this tests
+    whether Kaggle allows two GPU sessions at once (K2 also waited >1 h in the queue alone, so a queue
+    by itself is not proof of a limit).
+  - Quota at 14:33: 1.21 h used of 30 h (week ends 05:30 IST).
+
 ## 2026-12-04 · K2 · Kaggle GPU timing run: single vs two parallel runs, GWNet and STID
 - **Ran:** notebook `kaggle/notebooks/gpu_timing.py` (kernel `trafficuq-gpu-timing` v1), code `b88d3af`.
   2 epochs per run, batch 64, LargeST GWNet / STID-paper hyperparameters, AMP fp16 unless noted.
