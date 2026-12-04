@@ -5,6 +5,48 @@ D = data steps, E1 forward decay, E2 COVID break, E3 repair strategies, E4 more 
 
 ---
 
+## 2026-12-04 · D2 · Build the San Diego 15-min dataset, 2017–2021
+- **Ran:** `scripts/build_sd_dataset.py` (build), `scripts/describe_splits.py` (split summary),
+  `pytest tests/` (10 tests, all pass). New package `src/trafficuq/` (`aggregate.py`, `data.py`). No model, no seed.
+- **Where:** Mac (M2, 8 GB). **Time:** build 45 s; splits 4 s; tests 1.6 s.
+- **Output** (git-ignored, `data/processed/sd/`, 605 MB): `flow.npy` float32 (175,296 × 716), NaN = missing;
+  `n_obs.npy` (observed 5-min values per 15-min bin, 0–3); `time.npy`; `calendar.csv` (year, month, day,
+  time-of-day 0–95, day-of-week, US federal holiday: 52 days); `adj.npy` (716 × 716, as LargeST gives it,
+  17,319 off-diagonal edges + self-loops); `meta.csv`; `panel.npy` (633 stable sensors); `build_info.json`.
+- **Method:** 15-min value = mean of the observed 5-min values in the bin, rounded (LargeST's
+  `resample('15T').mean().round(0)`), unit veh per 5 min. A bin is missing only if all three 5-min values are
+  missing (partial bins: 0.01–0.04%). Missing stays NaN; no `fillna(0)`.
+- **Check:** after setting NaN to 0, our 2019 data is **identical** to LargeST's own processing
+  (max abs difference 0, same index), so results stay comparable with the LargeST paper.
+- **Key numbers** (15-min, all 716 sensors / stable 633-sensor panel):
+
+  | year | missing % | missing % (panel) | mean flow | mean flow (panel) |
+  |---|---|---|---|---|
+  | 2017 | 2.69 | 0.013 | 250.5 | 252.0 |
+  | 2018 | 1.36 | 0.014 | 252.3 | 253.5 |
+  | 2019 | 2.15 | 0.027 | 249.7 | 252.1 |
+  | 2020 | 4.09 | 0.012 | 202.5 | 203.0 |
+  | 2021 | 6.03 | 0.012 | 233.3 | 233.2 |
+
+- **Splits** (`trafficuq.data.SPLITS`; 12 steps in → 12 out; a sample belongs to a period if all 12 targets do;
+  details in `results/data_inspection/d2_splits.csv`):
+
+  | split | train | val | calib | test | train samples | test samples |
+  |---|---|---|---|---|---|---|
+  | E1 | 2017-01…10 | 2017-11 | 2017-12 | 2018-01…2021-12 | 29,161 | 140,245 |
+  | E2 | 2019-01…10 | 2019-11 | 2019-12 | 2020-01…2021-12 | 29,161 | 70,165 |
+  | E4 | 2017-01…2019-10 | 2019-11 | 2019-12 | 2020-01…2021-12 | 99,241 | 70,165 |
+
+  Global z-score scaler fitted on each train period's observed values: mean ≈ 252, std ≈ 183 in all three.
+- **Learned / open points:**
+  - The stable panel is almost free of gaps (≤0.03% missing), so panel results will isolate calibration drift
+    from sensor dropout.
+  - **Both calibration months are December**, with holidays and ~5% lower mean flow than training
+    (240 vs 252 in E1). A single, atypical calibration month could bias static CQR. To test in E3:
+    calibrate on Nov+Dec vs Dec only.
+  - DST: the spring-forward hour is in the index but empty; the autumn fall-back hour holds one hour
+    (LargeST's local-time index has no duplicate). Left as is, documented.
+
 ## 2026-12-04 · D1 · Download and inspect LargeST raw data, 2017–2021
 - **Ran:** `scripts/download_largest.sh` (Kaggle `liuxu77/largest`), `scripts/inspect_raw.py` (per year),
   `scripts/analyse_raw_years.py` (cross-year). No model, no seed.
