@@ -11,6 +11,7 @@
 \usepackage{enumitem}
 \usepackage[hidelinks]{hyperref}
 \usepackage{parskip}
+\usepackage{needspace}
 
 \definecolor{navy}{HTML}{1D3557}
 \definecolor{blue}{HTML}{2A6FDB}
@@ -346,6 +347,7 @@ A training batch holds 64 moments. For each, the input is 3 channels (scaled cou
 for 716 sensors over 12 steps. Write shapes as (batch, channels, sensors, time steps):
 \begin{center}
 \renewcommand{\arraystretch}{1.15}
+\resizebox{\linewidth}{!}{%
 \begin{tabular}{lll}
 \toprule
 Stage & Shape & What happened \\
@@ -358,26 +360,65 @@ sum of skips & $(64, 256, 716, 1)$ & every layer's skip output, added up \\
 end layers & $(64, 84, 716, 1)$ & $256 \to 512 \to 84$, with ReLU \\
 quantile head & $(64, 12, 716, 7)$ & 12 horizons $\times$ 7 ordered quantiles per sensor \\
 \bottomrule
-\end{tabular}
+\end{tabular}}
 \end{center}
 A ``$1\times1$ layer'' is simply a linear layer ($z = Wa + b$) applied separately at every sensor and time
 step, with the same $W$ everywhere. It changes the number of channels and nothing else.
 
 \subsection{Part A: the time convolution}
-With kernel size 2, each output combines two input steps that are $d$ steps apart ($d$ is the
-\textbf{dilation}):
+
+\paragraph{Kernel and kernel size.} A \textbf{kernel} is a small set of learned weights that slides along the
+time steps. At each position it multiplies the values under it by its weights and adds them up. The
+\textbf{kernel size} is how many time steps it covers at once. With kernel size 2, each output combines two
+input steps that are $d$ steps apart ($d$ is the \textbf{dilation}):
 \[
 z_t = w_1\, x_{t-d} + w_2\, x_t + b .
 \]
-\begin{example}[: two kernels on the counts 200, 210, 230, 260]
-\begin{itemize}[nosep]
-\item Weights $(w_1, w_2) = (0.5, 0.5)$, $d = 1$: outputs $205,\ 220,\ 245$ --- a smoothed level.
-\item Weights $(-1, +1)$, $d = 1$: outputs $10,\ 20,\ 30$ --- the change per step (traffic is speeding up its rise).
-\item Weights $(-1, +1)$, $d = 2$: outputs $230-200 = 30$ and $260 - 210 = 50$ --- the change over 30 minutes.
-\end{itemize}
-The network does not use these hand-picked weights: it learns its own, 32 kernels per layer, each with 32
-input channels.
+\begin{example}[: kernels of size 2 and 3 on the counts 200, 210, 230, 260, 300]
+\begin{center}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{llll}
+\toprule
+Kernel size & Weights & Outputs & What it detects \\
+\midrule
+2 & $(0.5,\ 0.5)$, $d=1$ & 205, 220, 245, 280 & smoothed level \\
+2 & $(-1,\ +1)$, $d=1$ & 10, 20, 30, 40 & change per step (15 min) \\
+2 & $(-1,\ +1)$, $d=2$ & 30, 50, 70 & change over 30 min \\
+3 & $(\tfrac13,\ \tfrac13,\ \tfrac13)$, $d=1$ & 213.3, 233.3, 263.3 & smoothed level over 3 steps \\
+3 & $(1,\ -2,\ 1)$, $d=1$ & 10, 10, 10 & acceleration: the change grows by 10 each step \\
+\bottomrule
+\end{tabular}}
+\end{center}
+Each output uses the same weights, slid one step along. A kernel of size $k$ with dilation $d$ loses
+$(k-1)\,d$ steps: 5 inputs give 4 outputs with size 2, and 3 with size 3. A bigger kernel can detect richer
+patterns (size 3 can see acceleration; size 2 only change). Graph WaveNet uses kernel size 2 throughout
+and reaches far back with dilation instead.
 \end{example}
+
+\paragraph{Number of kernels.} A layer has many kernels side by side, each learning its own pattern
+(one may become ``change'', another ``level'', another ``sudden jump''). Each kernel produces one output
+\textbf{channel}. Graph WaveNet's time convolutions have \textbf{32 kernels}, so they output 32 channels.
+Because the input also has 32 channels, each kernel spans all of them:
+\begin{align*}
+\text{one kernel} &= 32 \text{ channels} \times 2 \text{ steps} = 64 \text{ weights} + 1 \text{ bias} = 65 \text{ numbers},\\
+\text{one convolution} &= 32 \text{ kernels} \times 65 = 2{,}080 \text{ numbers}.
+\end{align*}
+
+\paragraph{Kernels are not layers.} Three different counts are easy to mix up:
+\begin{center}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\linewidth}{lXl}
+\toprule
+Term & Meaning (in Andrew Ng's terms) & Graph WaveNet \\
+\midrule
+number of layers & how many processing steps happen one after another: the depth $L$ & 8 (+ start and end layers) \\
+number of kernels & how many detectors work side by side in one layer: the width, like $n^{[l]}$ units & 32 \\
+kernel size & how many time steps each detector looks at & 2 \\
+\bottomrule
+\end{tabularx}
+\end{center}
+A convolution layer with 32 kernels is like a hidden layer with 32 units, except each unit looks at only a
+small window of time and is reused at every time step.
 
 \paragraph{Why dilation.} Each layer with kernel 2 and dilation $d$ lets an output see $d$ more steps into the
 past. Graph WaveNet has 8 time layers with dilations $1, 2, 1, 2, 1, 2, 1, 2$, so one final output sees
@@ -393,15 +434,84 @@ the results:
 x' = \tanh\big(\text{conv}_{\text{filter}}(x)\big) \odot \sigma\big(\text{conv}_{\text{gate}}(x)\big),
 \qquad \sigma(z) = \frac{1}{1+e^{-z}} .
 \]
-\begin{example}[: one gated value]
-Suppose the filter convolution gives $0.8$, so $\tanh(0.8) = 0.664$ (``traffic rising'').
-\begin{itemize}[nosep]
-\item If the gate convolution gives $-1$: $\sigma(-1) = 0.269$, output $0.664 \times 0.269 = 0.179$. The valve is mostly closed.
-\item If it gives $+2$: $\sigma(2) = 0.881$, output $0.664 \times 0.881 = 0.585$. The valve is mostly open.
-\end{itemize}
-The filter proposes a signal (between $-1$ and $1$); the gate (between 0 and 1) decides how much of it
-matters in this situation. Both sets of weights are learned.
+The \textbf{filter} and the \textbf{gate} are two separate convolutions of the same shape (32 kernels, size 2,
+same dilation) with \emph{separately learned} weights:
+\begin{center}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{lll}
+\toprule
+ & Filter & Gate \\
+\midrule
+computation & $\text{conv}_{\text{filter}}(x)$, then $\tanh$ & $\text{conv}_{\text{gate}}(x)$, then $\sigma$ \\
+output range & $-1$ to $+1$ & $0$ to $1$ \\
+job & \emph{what} signal to pass on & \emph{how much} of it to let through \\
+analogy & the music & the volume knob \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\needspace{25\baselineskip}
+\paragraph{What every symbol means physically.}
+\begin{center}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\linewidth}{lX}
+\toprule
+Symbol & Physical meaning \\
+\midrule
+$x$ & The layer's input: $32 \text{ channels} \times 716 \text{ sensors} \times T$ time steps. One entry
+$x[c,i,t]$ says \emph{how strongly feature $c$ is present at sensor $i$ during 15-minute slot $t$}. Sensor $i$ is
+a real place on a freeway; slot $t$ is a real 15-minute window (e.g.\ 7:45--8:00). In the first layer the
+features mix the raw inputs (scaled count, time of day, weekday); in deeper layers they are learned patterns
+such as ``rising for 30 minutes'' or ``jam arriving from upstream''. \\
+$d$ & The time gap the layer compares: $d=1$ is 15 minutes ago vs now, $d=2$ is 30 minutes ago vs now. \\
+$w_{k,c,1},\ w_{k,c,2}$ & Learned weights of kernel $k$: how much it cares about feature $c$ \emph{then}
+($t-d$) and \emph{now} ($t$). Weights like $(-1,+1)$ mean ``has it increased?''. \\
+$b_k$ & Learned offset: the kernel's baseline. \\
+$\text{conv}(x)[k,i,t]$ & $\sum_{c=1}^{32}\big(w_{k,c,1}\,x[c,i,t-d] + w_{k,c,2}\,x[c,i,t]\big) + b_k$: one score
+for detector $k$ at sensor $i$, built from how this sensor's situation changed over the last $d$ steps. The
+same weights are used at all 716 sensors and all time steps. \\
+$\text{conv}_{\text{filter}}$ & Its score becomes the \textbf{signal}: e.g.\ ``traffic is building quickly''. \\
+$\text{conv}_{\text{gate}}$ & Its score becomes the \textbf{relevance}: e.g.\ ``this is a moment when that matters''. \\
+$\tanh$ & Squashes the filter score into $[-1, 1]$: the sign is the direction (rising $+$ / falling $-$), the
+size is the strength. It flattens near $\pm1$, so a freak reading (e.g.\ a detector stuck at 999) cannot blow up. \\
+$z$ & Just the name of the number going into $\sigma$; here, the gate score. \\
+$e$ & Euler's number, $2.718\ldots$, a constant. \\
+$\sigma$ & The sigmoid: squashes the gate score into $[0,1]$, an \emph{opening}: about 0 = closed (block),
+0.5 = half open, about 1 = fully open (pass). \\
+$\odot$ & Element-wise product: each filter value is multiplied by \emph{its own} gate value (same channel,
+same sensor, same time slot). Every detector at every sensor and time has its own valve. \\
+$x'$ & The output: $32 \times 716 \times (T-d)$ gated features, ``this pattern, weighted by how much it matters
+now, at this sensor''. It has $d$ fewer time steps (the first $d$ slots have no ``then'' to compare with). It
+goes on to the graph convolution (Part B). \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{example}[: one gated value, sensor 512 at 7:45--8:00]
+Detector $k=5$ in a dilation-2 layer (comparing with 30 minutes earlier). The filter score is $0.8$, so
+$\tanh(0.8) = 0.664$: ``traffic building moderately strongly''. The same filter value meets different gates:
+\begin{center}
+\begin{tabular}{llll}
+\toprule
+Situation & Gate score & $\sigma$(gate) & Output $0.664 \times \sigma$ \\
+\midrule
+7:45 weekday, upstream sensors busy & $+2$ & 0.881 & \textbf{0.585}: pass it on \\
+2:00 a.m., a few late cars & $-1$ & 0.269 & \textbf{0.179}: mostly ignore \\
+\bottomrule
+\end{tabular}
+\end{center}
+The filter says the same thing both times; the gate, which also looks at the input (time of day, level,
+neighbours), decides it matters at 7:45 but not at 2:00. Both sets of weights are learned together by
+backpropagation on the pinball loss: the filter learns useful patterns, the gate learns when each is relevant.
 \end{example}
+
+\begin{intuition}
+This is the gate idea from Andrew Ng's Sequence Models course (GRU and LSTM gates
+$\Gamma = \sigma(W[\cdot] + b)$, a number between 0 and 1 controlling how much information passes), applied
+inside a convolution instead of a recurrent network. One caveat: names like ``rising traffic'' are our
+interpretations to make the idea concrete. Nobody labels the channels; a real channel may capture a mix of
+patterns.
+\end{intuition}
 
 \subsection{Part B: the graph convolution as diffusion}
 \paragraph{The road map as a matrix.} LargeST gives a $716 \times 716$ matrix $A$ with $A_{vw} > 0$ when there
