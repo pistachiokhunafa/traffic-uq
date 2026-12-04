@@ -319,117 +319,250 @@ a new sensor or a sensor whose behaviour changes needs retraining for its embedd
 \end{strengths}
 
 %=====================================================================
-\section{Model 4: Graph WaveNet (the graph neural network)}
+\section{Model 4: Graph WaveNet (the graph neural network), in detail}
 %=====================================================================
 \subsection{The idea}
-Traffic moves along roads. A jam upstream at 8:00 reaches your sensor at 8:15. Graph WaveNet (Wu et al., 2019)
-is built to use this: at every layer it mixes information \textbf{along time} (what happened at this sensor in
-recent steps) and \textbf{across the road network} (what happened at nearby sensors). It looks at all 716
-sensors at once.
+Traffic moves along roads. A jam upstream at 8:00 reaches your sensor at 8:15. Graph WaveNet (Wu et al.,
+2019) is built to use this. At every layer it mixes information in two directions:
+\begin{itemize}[nosep]
+\item \textbf{along time}: what happened at this sensor over the last few steps (a \emph{time convolution});
+\item \textbf{across the road network}: what is happening at connected sensors (a \emph{graph convolution}).
+\end{itemize}
+It processes all 716 sensors together and outputs all 12 horizons $\times$ 7 quantiles in one pass. The name
+comes from \emph{WaveNet}, a DeepMind model for audio that introduced the dilated time convolutions used here.
 
-\subsection{The input}
-A block of numbers of shape $3 \times 716 \times 12$: 3 channels (scaled count, time of day, day of week) for each
-of 716 sensors over the last 12 steps. A first $1\times1$ layer turns the 3 channels into 32 at every sensor and
-step (like a small linear layer applied everywhere).
+\subsection{What ``convolution'' means}
+A \textbf{convolution} slides a small set of learned weights (a \emph{kernel}) along the data and, at each
+position, computes a weighted sum of the values under it. The \emph{same} weights are used at every
+position, so the model learns one pattern detector and applies it everywhere. Graph WaveNet uses two kinds:
+\begin{itemize}[nosep]
+\item a \textbf{time convolution} slides along the 12 time steps of each sensor;
+\item a \textbf{graph convolution} ``slides'' over the road network: each sensor combines values from the
+sensors it is connected to, using the same learned weights for every sensor.
+\end{itemize}
 
-\subsection{Part A: looking back in time with dilated convolutions}
-A \textbf{convolution} over time with kernel size 2 combines each step with the step before it:
-$z_t = w_1 x_{t-d} + w_2 x_t$. The gap $d$ is the \textbf{dilation}. Stacking layers with dilations
-$1, 2$ lets one output see 4 consecutive steps; repeating this block 4 times covers the whole 3-hour window.
-
+\subsection{The shape of the data as it flows through}
+A training batch holds 64 moments. For each, the input is 3 channels (scaled count, time of day, day of week)
+for 716 sensors over 12 steps. Write shapes as (batch, channels, sensors, time steps):
 \begin{center}
-\begin{tikzpicture}[x=9mm,y=11mm]
-\foreach \i in {0,...,7} { \node[circle,draw=navy,fill=blue!8,inner sep=2pt] (a\i) at (\i,0) {}; }
-\foreach \i in {1,...,7} { \node[circle,draw=navy,fill=blue!8,inner sep=2pt] (b\i) at (\i,1) {}; }
-\foreach \i in {3,...,7} { \node[circle,draw=navy,fill=blue!8,inner sep=2pt] (c\i) at (\i,2) {}; }
-\foreach \i in {1,...,7} { \pgfmathtruncatemacro{\j}{\i-1} \draw[gray!60] (a\j) -- (b\i); \draw[gray!60] (a\i) -- (b\i); }
-\foreach \i in {3,...,7} { \pgfmathtruncatemacro{\j}{\i-2} \draw[gray!60] (b\j) -- (c\i); \draw[gray!60] (b\i) -- (c\i); }
-\draw[orange,very thick] (a4)--(b5) (a5)--(b5) (a6)--(b7) (a7)--(b7) (b5)--(c7) (b7)--(c7);
-\node[circle,draw=orange!80!black,fill=orange!30,inner sep=2.5pt] at (c7) {};
-\node[left,font=\small] at (-0.4,0) {input steps};
-\node[left,font=\small] at (-0.4,1) {dilation 1};
-\node[left,font=\small] at (-0.4,2) {dilation 2};
-\node[font=\small,right] at (7.4,2) {sees 4 steps};
-\end{tikzpicture}
-\end{center}
-
-\paragraph{Gating.} Each time layer computes two convolutions and multiplies them:
-\[
-x' = \tanh(\text{conv}_f(x)) \odot \sigma(\text{conv}_g(x)).
-\]
-$\tanh$ (between $-1$ and $1$) proposes \emph{what} to pass on; the sigmoid $\sigma$ (between 0 and 1) decides
-\emph{how much} of it to let through, like a valve. This is the same gating idea as in LSTMs.
-
-\subsection{Part B: looking across the road network with graph convolutions}
-After each time layer, every sensor mixes in its neighbours' features. As in the maths notes, with $P$ a matrix
-whose row $i$ holds sensor $i$'s neighbour weights (rows sum to 1), $PH$ replaces each sensor's features by a
-weighted average of its neighbours' features, and $P^2 H$ reaches neighbours of neighbours. Graph WaveNet uses
-\textbf{three} such matrices:
-\begin{center}
-\renewcommand{\arraystretch}{1.2}
-\begin{tabularx}{\linewidth}{lX}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{lll}
 \toprule
-Matrix & What it captures \\
+Stage & Shape & What happened \\
 \midrule
-$P_{\text{fwd}}$ (from the road map) & sensors downstream: where my traffic goes next \\
-$P_{\text{bwd}}$ (road map reversed) & sensors upstream: traffic that is heading towards me \\
-$P_{\text{adp}} = \text{softmax}\big(\text{ReLU}(E_1 E_2)\big)$ & \textbf{learned} links, from two learned tables $E_1$ ($716\times10$) and $E_2$ ($10 \times 716$); can find relations the map misses \\
+input & $(64, 3, 716, 12)$ & raw features \\
+pad in time & $(64, 3, 716, 13)$ & one zero step added at the start (see Part A, ``Why dilation'') \\
+start layer & $(64, 32, 716, 13)$ & $1\times1$ layer: 3 numbers $\to$ 32 at every sensor and step \\
+after layers 1--8 & $(64, 32, 716, 1)$ & time shrinks $13 \to 12 \to 10 \to 9 \to 7 \to 6 \to 4 \to 3 \to 1$ \\
+sum of skips & $(64, 256, 716, 1)$ & every layer's skip output, added up \\
+end layers & $(64, 84, 716, 1)$ & $256 \to 512 \to 84$, with ReLU \\
+quantile head & $(64, 12, 716, 7)$ & 12 horizons $\times$ 7 ordered quantiles per sensor \\
 \bottomrule
-\end{tabularx}
+\end{tabular}
 \end{center}
-With each matrix used once and squared (reach 1 and 2 roads away), plus the sensor's own features, one graph
-layer computes
-\[
-H' = W\,\big[\, H;\ P_{\text{fwd}}H;\ P_{\text{fwd}}^2H;\ P_{\text{bwd}}H;\ P_{\text{bwd}}^2H;\ P_{\text{adp}}H;\ P_{\text{adp}}^2H \,\big]
-\]
-(join the 7 versions, then one learned linear map $W$ back to 32 channels).
+A ``$1\times1$ layer'' is simply a linear layer ($z = Wa + b$) applied separately at every sensor and time
+step, with the same $W$ everywhere. It changes the number of channels and nothing else.
 
-\begin{example}[: why direction matters]
-Road A $\to$ B $\to$ C, a jam starting at A. With only an undirected average, B would be equally influenced
-by A and C. With $P_{\text{bwd}}$, B listens specifically to A (upstream), whose jam will arrive; with
-$P_{\text{fwd}}$, it knows about C, where its own cars go. The two directions get separate learned weights in $W$.
+\subsection{Part A: the time convolution}
+With kernel size 2, each output combines two input steps that are $d$ steps apart ($d$ is the
+\textbf{dilation}):
+\[
+z_t = w_1\, x_{t-d} + w_2\, x_t + b .
+\]
+\begin{example}[: two kernels on the counts 200, 210, 230, 260]
+\begin{itemize}[nosep]
+\item Weights $(w_1, w_2) = (0.5, 0.5)$, $d = 1$: outputs $205,\ 220,\ 245$ --- a smoothed level.
+\item Weights $(-1, +1)$, $d = 1$: outputs $10,\ 20,\ 30$ --- the change per step (traffic is speeding up its rise).
+\item Weights $(-1, +1)$, $d = 2$: outputs $230-200 = 30$ and $260 - 210 = 50$ --- the change over 30 minutes.
+\end{itemize}
+The network does not use these hand-picked weights: it learns its own, 32 kernels per layer, each with 32
+input channels.
 \end{example}
 
-\subsection{Putting it together: one layer, eight times}
+\paragraph{Why dilation.} Each layer with kernel 2 and dilation $d$ lets an output see $d$ more steps into the
+past. Graph WaveNet has 8 time layers with dilations $1, 2, 1, 2, 1, 2, 1, 2$, so one final output sees
+\[
+1 + (1 + 2) \times 4 = 13 \ \text{steps}.
+\]
+That is why the 12 input steps are padded to 13: after the 8 layers, exactly one time step remains, and it
+has seen the whole 3-hour window. Without dilation, covering 13 steps with kernel 2 would need 12 layers.
+
+\paragraph{Gating.} Each time layer actually runs \emph{two} convolutions on the same input and multiplies
+the results:
+\[
+x' = \tanh\big(\text{conv}_{\text{filter}}(x)\big) \odot \sigma\big(\text{conv}_{\text{gate}}(x)\big),
+\qquad \sigma(z) = \frac{1}{1+e^{-z}} .
+\]
+\begin{example}[: one gated value]
+Suppose the filter convolution gives $0.8$, so $\tanh(0.8) = 0.664$ (``traffic rising'').
+\begin{itemize}[nosep]
+\item If the gate convolution gives $-1$: $\sigma(-1) = 0.269$, output $0.664 \times 0.269 = 0.179$. The valve is mostly closed.
+\item If it gives $+2$: $\sigma(2) = 0.881$, output $0.664 \times 0.881 = 0.585$. The valve is mostly open.
+\end{itemize}
+The filter proposes a signal (between $-1$ and $1$); the gate (between 0 and 1) decides how much of it
+matters in this situation. Both sets of weights are learned.
+\end{example}
+
+\subsection{Part B: the graph convolution as diffusion}
+\paragraph{The road map as a matrix.} LargeST gives a $716 \times 716$ matrix $A$ with $A_{vw} > 0$ when there
+is a road connection from sensor $v$ to sensor $w$ (larger for closer sensors), plus $A_{vv} = 1$. It is
+\emph{directed}: $A_{vw}$ and $A_{wv}$ can differ. Graph WaveNet first divides every row by its sum:
+\[
+P_{\text{f}} = D^{-1} A, \qquad D = \text{diagonal matrix of row sums of } A .
+\]
+Row $v$ of $P_{\text{f}}$ now says how sensor $v$ \emph{splits} its signal among the sensors it connects to.
+
+\paragraph{One diffusion step.} The graph convolution computes, for every sensor $w$,
+\[
+x'_w = \sum_{v} x_v \, (P_{\text{f}})_{vw} ,
+\]
+which reads: \emph{every sensor $v$ sends its value out, split according to its row of $P_{\text{f}}$; every
+sensor $w$ adds up what it receives.} This is how a jam ``diffuses'' along the network.
+
+\begin{example}[: three sensors, road A $\to$ B $\to$ C, a jam at A]
+Connections (with self-loops): A $\to$ \{A, B\}, B $\to$ \{B, C\}, C $\to$ \{C\}. After dividing each row by its sum:
+\[
+P_{\text{f}} = \begin{pmatrix} 0.5 & 0.5 & 0 \\ 0 & 0.5 & 0.5 \\ 0 & 0 & 1 \end{pmatrix}
+\quad (\text{rows } = \text{senders A, B, C}), \qquad x = (300,\ 200,\ 100).
+\]
+One step: A sends 150 to itself and 150 to B; B sends 100 to itself and 100 to C; C keeps its 100.
+\[
+x' = (150,\ \ 150 + 100,\ \ 100 + 100) = (150,\ 250,\ 200).
+\]
+B's value has jumped from 200 to 250 because of A's jam. A second step (apply $P_{\text{f}}$ again):
+$x'' = (75,\ 200,\ 325)$. Now the signal from A has reached C, two roads away. (The total, 600, is
+conserved at every step: diffusion moves signal around, it does not create it.)
+\end{example}
+
+\paragraph{Both directions.} Graph WaveNet also uses the reversed map $P_{\text{b}} = D'^{-1}A^{\top}$
+(rows of $A^{\top}$ normalised), which carries signal \emph{against} the connection direction. In the example,
+$P_{\text{b}}$ sends C's value back to B and B's back to A: $P_{\text{b}}$ applied to $(300, 200, 100)$ gives
+$(400,\ 150,\ 50)$. If the connections follow the traffic flow, $P_{\text{f}}$ tells each sensor about what is
+coming from upstream, and $P_{\text{b}}$ tells it about conditions downstream (a queue that backs up from a
+downstream jam). The model gets both and learns how much to trust each.
+
+\paragraph{A third, learned map.} Some relations are not on the road map (two on-ramps fed by the same
+neighbourhood, a sensor that always mirrors another). Graph WaveNet learns them. Each sensor gets two learned
+vectors of 10 numbers, stacked into $E_1$ ($716 \times 10$) and $E_2$ ($10 \times 716$), and
+\[
+P_{\text{adp}} = \text{softmax}\big(\text{ReLU}(E_1 E_2)\big) \quad\text{(softmax across each row, so each row sums to 1)}.
+\]
+\begin{example}[: learned map for three sensors with 2-number vectors]
+\[
+E_1 = \begin{pmatrix} 1 & 0\\ 0 & 1\\ 1 & 1\end{pmatrix},\quad
+E_2 = \begin{pmatrix} 1 & 0 & 1\\ 0 & 1 & 1\end{pmatrix}
+\ \Rightarrow\
+E_1E_2 = \begin{pmatrix} 1 & 0 & 1\\ 0 & 1 & 1\\ 1 & 1 & 2\end{pmatrix}
+\ \Rightarrow\
+P_{\text{adp}} \approx \begin{pmatrix} 0.42 & 0.16 & 0.42\\ 0.16 & 0.42 & 0.42\\ 0.21 & 0.21 & 0.58\end{pmatrix}.
+\]
+Row A: $e^1, e^0, e^1 = 2.72, 1, 2.72$, divided by their sum $6.44$. A is now linked to C, which the road map
+did not say. Because $E_1, E_2$ are learned by gradient descent, the model creates the links that reduce the
+loss.
+\end{example}
+
+\paragraph{The full graph layer.} With three maps, each used for 1 and 2 steps, plus the sensor's own
+features, one graph layer joins 7 versions of the 32 channels and maps them back to 32 with one learned
+$1\times1$ layer $W$:
+\[
+H' = W \big[\, H;\ \ \mathcal{P}_{\text{f}}H;\ \mathcal{P}_{\text{f}}^2H;\ \ \mathcal{P}_{\text{b}}H;\ \mathcal{P}_{\text{b}}^2H;\ \ \mathcal{P}_{\text{adp}}H;\ \mathcal{P}_{\text{adp}}^2H \,\big]
+\]
+where $\mathcal{P}H$ means one diffusion step as above, applied to every channel and time step.
+$W$ ($224 \to 32$ channels) learns, for example, ``give upstream 1-step signal a large weight for the trend
+channel, ignore the learned map for the level channel''. Dropout (rate 0.3) is applied after it during training.
+
+\subsection{Part C: residual and skip connections}
+\begin{itemize}
+\item \textbf{Residual:} each layer's output is added to its input, $x \leftarrow x + \text{layer}(x)$ (as in
+STID), then normalised with \emph{batch normalisation} (rescales each channel to a stable range). This
+keeps an 8-layer network easy to train: a layer that has nothing useful to add can learn to output almost 0.
+\item \textbf{Skip:} every layer also sends its gated output, widened to 256 channels by a $1\times1$ layer,
+straight to the end. The 8 skip outputs are added up. So the final prediction can use short-range patterns
+(from early layers) and long-range ones (from late layers) directly.
+\end{itemize}
+
 \begin{center}
-\begin{tikzpicture}[node distance=6mm and 7mm]
-\node[blk] (in) {features\\ $32 \times 716 \times T$};
-\node[hi,right=of in] (tc) {gated dilated\\ time convolution};
-\node[hi,right=of tc] (gc) {graph convolution\\ ($P_{\text{fwd}}, P_{\text{bwd}}, P_{\text{adp}}$)};
-\node[blk,right=of gc] (add) {$+$ input\\ (residual),\\ batch norm};
-\node[blk,below=10mm of tc] (sk) {skip output\\ (256 channels)};
+\begin{tikzpicture}[node distance=6mm and 6mm]
+\node[blk] (in) {input to layer\\ $32 \times 716 \times T$};
+\node[hi,right=of in] (tc) {gated dilated\\ time conv\\ $\tanh \odot \sigma$};
+\node[hi,right=of tc] (gc) {graph conv\\ $P_{\text{f}}, P_{\text{b}}, P_{\text{adp}}$\\ 1 and 2 steps};
+\node[blk,right=of gc] (add) {$+$ input,\\ batch norm};
+\node[blk,below=9mm of tc] (sk) {$1\times1$ to 256\\ (skip)};
+\node[blk,right=18mm of sk] (sum) {sum of the 8 skips $\to$ ReLU $\to$ 512 $\to$ 84 $\to$ quantile head};
 \draw[arr] (in) -- (tc); \draw[arr] (tc) -- (gc); \draw[arr] (gc) -- (add);
-\draw[arr] (tc) -- (sk);
-\draw[arr] (in.north) -- ++(0,6mm) -| (add.north);
-\node[font=\small,below=3mm of add] (nxt) {to next layer};
+\draw[arr] (tc) -- (sk); \draw[arr] (sk) -- (sum);
+\draw[arr] (in.north) -- ++(0,5mm) -| (add.north);
+\node[font=\small,align=center,right=4mm of add] (nxt) {next\\ layer};
 \draw[arr] (add) -- (nxt);
 \end{tikzpicture}
 \end{center}
-There are 8 such layers (4 blocks $\times$ 2 layers, dilations 1, 2 in each block). Every layer also sends a
-\emph{skip} output straight to the end. The skips are added up, passed through ReLU and two $1\times1$ layers
-($256 \to 512 \to 84$), giving $12 \text{ horizons} \times 7$ raw values per sensor, which the quantile head turns
-into ordered quantiles. All 716 sensors and all 12 horizons come out in one pass.
+
+\subsection{Part D: the output}
+After layer 8 one time step is left. The summed skips (256 channels per sensor) go through ReLU, a $1\times1$
+layer to 512 channels, ReLU, and a $1\times1$ layer to 84 channels. The 84 numbers per sensor are reshaped
+into 12 horizons $\times$ 7 values and turned into ordered quantiles by the median-plus-softplus-gaps head
+(maths notes, Section 4.4). Then they are converted back from scaled units: $\yhat = 183\, z + 252$.
+
+\subsection{Part E: what is learned, and how}
+\begin{center}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{lr}
+\toprule
+Learned parameters & approx.\ count \\
+\midrule
+start layer ($3 \to 32$) & 128 \\
+8 layers: filter and gate time convolutions & 33{,}000 \\
+8 layers: graph-convolution maps $W$ ($224 \to 32$) & 58{,}000 \\
+8 layers: skip layers ($32 \to 256$) & 68{,}000 \\
+8 layers: batch norm (+ unused residual layers) & 9{,}000 \\
+learned map vectors $E_1, E_2$ & 14{,}000 \\
+end layers ($256 \to 512 \to 84$) & 175{,}000 \\
+\midrule
+\textbf{total} & \textbf{about 360{,}000} \\
+\bottomrule
+\end{tabular}
+\end{center}
+Note what is \emph{not} learned per sensor: the convolution weights are shared by all 716 sensors. Only $E_1$,
+$E_2$ are specific to each sensor. This sharing is what lets one model of modest size serve the whole network.
+
+\paragraph{One training step.}
+\begin{enumerate}[nosep]
+\item Take a batch of 64 random moments from the training months.
+\item Forward pass: compute the $(64, 12, 716, 7)$ quantile forecasts.
+\item Cost: the average pinball loss over all observed targets and all 7 quantiles (missing targets skipped).
+\item Backward pass (backpropagation): compute the gradient of the cost with respect to all 360{,}000
+parameters, including $E_1, E_2$.
+\item If the gradient is very large (norm above 5), scale it down (\emph{gradient clipping}, avoids unstable jumps).
+\item Adam update with learning rate 0.001 and a small weight decay ($10^{-4}$, like regularisation $\lambda$ in the course).
+\end{enumerate}
+One epoch is one pass over the 29{,}161 training moments (E1, E2): 456 steps, 227 s on a Kaggle T4 GPU using
+mixed precision (16-bit numbers where safe, 2.3$\times$ faster than 32-bit). After each epoch the pinball loss
+on the validation month is checked; training stops after 10 epochs without improvement (at most 50), and the
+best epoch's weights are kept.
 
 \begin{intuition}
-Each layer asks two questions: ``what has been happening here lately?'' (time convolution) and ``what is
-happening around me?'' (graph convolution). After 8 rounds, a sensor's features carry information from several
-roads away and the whole 3-hour window. That is how a jam upstream can show up in the forecast before it arrives.
+Each of the 8 layers asks: ``what has been happening here over the last few steps?'' (gated time
+convolution) and ``what is reaching me from connected sensors, by road and by learned links?'' (graph
+diffusion). The answers are added to what the sensor already knew (residual) and reported to the output (skip).
+After 8 rounds, each sensor's numbers carry information from the whole 3-hour window and from sensors several
+roads away. That is how a jam upstream can show up in the forecast before it arrives.
 \end{intuition}
 
 \begin{inproject}
 Model code adapted from \texttt{nnzhan/Graph-WaveNet} (MIT), file \texttt{src/trafficuq/models/gwnet.py};
 settings follow the LargeST paper's San Diego setup. 32 residual and dilation channels, 256 skip channels,
-512 end channels; kernel 2; 4 blocks $\times$ 2 layers; graph order 2 with forward, backward and adaptive
-matrices; adaptive embeddings of size 10; dropout 0.3. Adam, learning rate 0.001, weight decay $10^{-4}$,
-batch 64, gradient clipping at 5, mixed precision. At most 50 epochs, early stopping after 10. Cost measured on
+512 end channels; kernel 2; 4 blocks $\times$ 2 layers (dilations 1, 2); graph order 2 with forward, backward
+and learned maps; learned vectors of size 10; dropout 0.3. Adam, learning rate 0.001, weight decay $10^{-4}$,
+batch 64, gradient clipping at 5, mixed precision. At most 50 epochs, early stopping after 10. Measured on
 Kaggle T4: 227 s per epoch, 6.0 GB GPU memory; predicting the 4-year test period takes 477 s.
 \end{inproject}
 
 \begin{strengths}
 \textbf{+} Uses the road network in both directions and learns hidden links; sees all sensors jointly;
 the strongest model family in the LargeST benchmark. \\
-\textbf{$-$} About $4\times$ the cost of STID per epoch; more to tune; the learned links can become stale when
-traffic patterns change (one of the things our drift experiments can reveal).
+\textbf{$-$} About $4\times$ the cost of STID per epoch; more settings to tune; the learned links and the
+road map are fixed after training, so they can become stale when traffic patterns change (one of the things
+our drift experiments can reveal).
 \end{strengths}
 
 %=====================================================================
