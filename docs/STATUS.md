@@ -1,6 +1,6 @@
 # Status
 
-_Updated 2026-12-04 20:10 IST_
+_Updated 2026-12-04 20:20 IST_
 
 **Done**
 - Plan (`01`), decisions and Kaggle limits (`02`); **all experiments run on Kaggle**.
@@ -45,6 +45,7 @@ _Updated 2026-12-04 20:10 IST_
 | C1 v2 (re-run with fix, code 248d0cc), pushed 18:04 | CPU | ~2.5 h | 0 (pushed) |
 | C2 LightGBM E1 (code 248d0cc), pushed 18:04 | CPU | ~5 h | 0 (pushed; tests 2 CPU sessions at once) |
 | S1 GWNet E1 s0‖s1 | T4 x2 | 2 | **3.23 h – done** (scoring pending) |
+| N1 score GWNet E1 s0 ‖ s1 (all conformal methods), pushed 20:1x | CPU | 2 processes | running (est. ~1.3 h) |
 | S2 GWNet E1 s2 ‖ E2 s0 | T4 x2 | 2 | not started (push refused at 19:04, max 2 GPU sessions); push when S3 or S4 ends |
 | S3 GWNet E2 s1 ‖ E2 s2, pushed 19:47 | T4 x2 | 2 | running (est. 3.38 h) |
 

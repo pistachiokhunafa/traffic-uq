@@ -111,5 +111,16 @@
     ],
     "estimate_h": 4,
     "what": "LightGBM-quantile E4 (4M rows/horizon) + conformal + scoring"
+  },
+  "N1": {
+    "cpu": true,
+    "inputs": [
+      "S1"
+    ],
+    "estimate_h": 1.4,
+    "what": "score GWNet E1 s0 and s1 (S1 outputs) with all conformal methods, both runs in parallel",
+    "commands": [
+      "cd {CODE} && (PYTHONDONTWRITEBYTECODE=1 {PY} scripts/score_conformal.py --data {DATA} --run {RUN:gwnet_E1_s0} --out {OUT}/scores/gwnet_E1_s0 > {OUT}/score_s0.log 2>&1) & p1=$!; cd {CODE} && (PYTHONDONTWRITEBYTECODE=1 {PY} scripts/score_conformal.py --data {DATA} --run {RUN:gwnet_E1_s1} --out {OUT}/scores/gwnet_E1_s1 > {OUT}/score_s1.log 2>&1) & p2=$!; wait $p1; r1=$?; wait $p2; r2=$?; tail -3 {OUT}/score_s0.log {OUT}/score_s1.log; exit $((r1+r2))"
+    ]
   }
 }

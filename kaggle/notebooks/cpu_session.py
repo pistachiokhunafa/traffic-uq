@@ -1,7 +1,7 @@
 # %% [markdown]
 # ## CPU session: baselines, conformal methods and scoring (no GPU quota)
 # Commands are filled in from kaggle/sessions.json. Placeholders: {DATA}, {OUT}, {TMP}, and
-# {RUN:<name>} = folder of a run called <name> found under /kaggle/input (outputs of GPU sessions).
+# {CODE}, {PY} (python), {RUN:<name>} = folder of a run called <name> found under /kaggle/input (outputs of GPU sessions).
 
 # %%
 import re
@@ -20,6 +20,7 @@ T0 = time.time()
 for c in COMMANDS:
     c = re.sub(r"\{RUN:([^}]+)\}", lambda m: run_dir(m.group(1)), c)
     c = c.replace("{DATA}", DATA).replace("{OUT}", OUT).replace("{TMP}", TMP)
+    c = c.replace("{CODE}", CODE).replace("{PY}", sys.executable)
     t = time.time()
     r = sh(f"cd {CODE} && PYTHONDONTWRITEBYTECODE=1 {sys.executable} {c}" if c.startswith("scripts/") else c)
     log.append({"cmd": c, "returncode": r.returncode, "seconds": round(time.time() - t, 1)})
