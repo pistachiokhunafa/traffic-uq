@@ -2,9 +2,22 @@
 
 One row per finished run; mirrors `results_summary.csv`. Coverage/width are for nominal 80% and 90%
 intervals, averaged over test months, nodes and horizons unless the row says otherwise.
-Flow units: vehicles per 15 min.
+Flow units: vehicles per 5 min, averaged over each 15-min step (LargeST convention: `resample("15T").mean()`).
 
 | date | exp | model | train | calib | test | conformal | seed | where | MAE | CRPS | cov80 | width80 | cov90 | width90 | runtime_min |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 
-_No model runs yet. Data inspection summaries: `data_inspection/`._
+_No model runs yet._
+
+## Data (D1, raw 5-min, San Diego 716 sensors)
+
+| year | missing % | sensors with no data | sensors >10% missing | median flow (veh/5 min) | stable-panel mean flow (veh/5 min) |
+|---|---|---|---|---|---|
+| 2017 | 2.7 | 11 | 36 | 222 | see `data_inspection/monthly_missing_and_flow.csv` |
+| 2018 | 1.4 | 8 | 11 | 223 | |
+| 2019 | 2.2 | 0 | 32 | 220 | |
+| 2020 | 4.1 | 19 | 45 | 166 | Apr 2020: 133 (−48% vs Apr 2019) |
+| 2021 | 6.0 | 43 | 43 | 201 | |
+
+Stable panel: 633 sensors with <5% missing in every year. Figures: `figures/d1_missing_by_month.png`,
+`figures/d1_monthly_mean_flow.png`, `figures/d1_missing_heatmap.png`.
