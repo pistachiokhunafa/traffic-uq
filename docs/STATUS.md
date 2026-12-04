@@ -1,6 +1,6 @@
 # Status
 
-_Updated 2026-12-04 18:05 IST_
+_Updated 2026-12-04 18:06 IST_
 
 **Done**
 - Plan (`01`), decisions and Kaggle limits (`02`); **all experiments run on Kaggle**.
@@ -41,5 +41,7 @@ _Updated 2026-12-04 18:05 IST_
 | S1 GWNet E1 s0, s1 | T4 x2 | 2 | queued (≤ 3.45) |
 | K3 cpu_tests v2 | CPU | – | 0 |
 | K4 cpu_tests v3 | CPU | – | 0 |
-| C1 seasonal-naive E1/E2/E4 (v1) | CPU | 2.55 h session | 0 – done; re-score needed (infinite-width flaw) |
+| C1 seasonal-naive E1/E2/E4 (v1) | CPU | 2.55 h session | 0 – done; superseded by v2 (infinite-width flaw) |
+| C1 v2 (re-run with fix, code 248d0cc), pushed 18:04 | CPU | ~2.5 h | 0 (pushed) |
+| C2 LightGBM E1 (code 248d0cc), pushed 18:04 | CPU | ~5 h | 0 (pushed; tests 2 CPU sessions at once) |
 | **total used / quota** | | | **1.21 h / 30 h** at 14:33 IST |
