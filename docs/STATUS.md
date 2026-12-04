@@ -1,6 +1,6 @@
 # Status
 
-_Updated 2026-12-04 14:37 IST_
+_Updated 2026-12-04 15:20 IST_
 
 **Done**
 - Plan (`01`), decisions and Kaggle limits (`02`); **all experiments run on Kaggle**.
@@ -20,7 +20,13 @@ _Updated 2026-12-04 14:37 IST_
 **Next**
 1. GPU schedule **approved** (`docs/03_gpu_schedule.md`: max 50 epochs, patience 10). After S4: S5, S1, S2, S3,
    S6, S7, then E3 sessions S8–S10 (one session at a time).
-2. CPU notebooks: metrics, seasonal-naive, LightGBM-quantile, conformal methods.
+2. CPU side **written, not yet run** (needs your go to push to Kaggle; no GPU quota):
+   - `src/trafficuq/metrics.py`, `conformal.py` (split CQR, ACI global/node, graph-pooled ACI, DtACI,
+     quantile tracking; all with delayed feedback), `runio.py`; tests in `tests/test_metrics_conformal.py`
+     (incl. synthetic drift test).
+   - `scripts/seasonal_naive.py`, `scripts/lgbm_quantile.py`, `scripts/score_conformal.py`.
+   - Kaggle: `cpu_tests` (+ full pipeline smoke test), CPU sessions C1 (seasonal-naive E1/E2/E4),
+     C2–C4 (LightGBM E1/E2/E4), each with all conformal methods and scoring.
 
 **GPU hours** (quota week ends Sat 2026-12-05 00:00 UTC = 05:30 IST)
 

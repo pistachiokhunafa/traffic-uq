@@ -1,0 +1,29 @@
+# %% [markdown]
+# ## CPU session: baselines, conformal methods and scoring (no GPU quota)
+# Commands are filled in from kaggle/sessions.json. Placeholders: {DATA}, {OUT}, {TMP}, and
+# {RUN:<name>} = folder of a run called <name> found under /kaggle/input (outputs of GPU sessions).
+
+# %%
+import re
+SESSION = "{{SESSION}}"
+COMMANDS = {{COMMANDS}}
+TMP = "/tmp/work"
+os.makedirs(TMP, exist_ok=True)
+
+def run_dir(name):
+    hits = [os.path.dirname(p) for p in glob.glob(f"/kaggle/input/**/{name}/config.json", recursive=True)]
+    assert hits, f"run {name} not found under /kaggle/input"
+    return hits[0]
+
+log = []
+T0 = time.time()
+for c in COMMANDS:
+    c = re.sub(r"\{RUN:([^}]+)\}", lambda m: run_dir(m.group(1)), c)
+    c = c.replace("{DATA}", DATA).replace("{OUT}", OUT).replace("{TMP}", TMP)
+    t = time.time()
+    r = sh(f"cd {CODE} && PYTHONDONTWRITEBYTECODE=1 {sys.executable} {c}" if c.startswith("scripts/") else c)
+    log.append({"cmd": c, "returncode": r.returncode, "seconds": round(time.time() - t, 1)})
+    json.dump({"session": SESSION, "code_commit": COMMIT, "system": SYS, "steps": log,
+               "session_s": round(time.time() - T0, 1)}, open(f"{OUT}/session_report.json", "w"), indent=1)
+    assert r.returncode == 0, c
+print(json.dumps(log, indent=1))

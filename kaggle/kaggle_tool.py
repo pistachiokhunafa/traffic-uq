@@ -3,7 +3,7 @@
   python kaggle_tool.py data            # create/version private dataset <user>/trafficuq-sd-data
   python kaggle_tool.py code            # create/version private dataset <user>/trafficuq-code (needs clean git tree)
   python kaggle_tool.py push NAME [--gpu]   # build notebooks/NAME.py -> kernels/NAME/, push (T4 x2 if --gpu)
-  python kaggle_tool.py session S4      # GPU session from sessions.json (template notebooks/gpu_session.py), T4 x2
+  python kaggle_tool.py session S4      # session from sessions.json: GPU (gpu_session.py, T4 x2) or CPU ("cpu": true)
   python kaggle_tool.py status NAME
   python kaggle_tool.py fetch NAME      # download outputs to <ssd>/kaggle_outputs/NAME/<timestamp>/
 
@@ -102,7 +102,7 @@ def cmd_code() -> None:
 
 def build_notebook(name: str, subst: dict | None = None) -> dict:
     cells = []
-    body = HERE / "notebooks" / (f"{name}.py" if not subst else "gpu_session.py")
+    body = HERE / "notebooks" / (f"{name}.py" if not subst else subst.pop("_TEMPLATE", "gpu_session.py"))
     for src in (HERE / "notebooks" / "_setup.py", body):
         text = src.read_text()
         for k, v in (subst or {}).items():
@@ -122,14 +122,15 @@ def build_notebook(name: str, subst: dict | None = None) -> dict:
             "nbformat": 4, "nbformat_minor": 5}
 
 
-def cmd_push(name: str, gpu: bool, subst: dict | None = None) -> None:
+def cmd_push(name: str, gpu: bool, subst: dict | None = None, kernel_sources: list | None = None) -> None:
     kd = HERE / "kernels" / name
     kd.mkdir(parents=True, exist_ok=True)
     (kd / "notebook.ipynb").write_text(json.dumps(build_notebook(name, subst), indent=1))
     meta = {"id": f"{USER}/trafficuq-{name.replace('_', '-')}", "title": f"trafficuq {name.replace('_', ' ')}",
             "code_file": "notebook.ipynb", "language": "python", "kernel_type": "notebook",
             "is_private": True, "enable_gpu": gpu, "enable_tpu": False, "enable_internet": False,
-            "dataset_sources": [DATA_SLUG, CODE_SLUG], "competition_sources": [], "kernel_sources": []}
+            "dataset_sources": [DATA_SLUG, CODE_SLUG], "competition_sources": [],
+            "kernel_sources": kernel_sources or []}
     if gpu:
         meta["machine_shape"] = "NvidiaTeslaT4"
     (kd / "kernel-metadata.json").write_text(json.dumps(meta, indent=2))
@@ -163,9 +164,15 @@ if __name__ == "__main__":
         cmd_push(sys.argv[2], "--gpu" in sys.argv)
     elif c == "session":
         cfg = json.loads((HERE / "sessions.json").read_text())
-        sess = cfg[sys.argv[2]]
-        cmd_push(f"gpu_{sys.argv[2]}", True, {"SESSION": sys.argv[2], "JOBS": json.dumps(sess["jobs"]),
-                                              "COMMON": sess.get("common", cfg["_common"])})
+        name = sys.argv[2]
+        sess = cfg[name]
+        if sess.get("cpu"):
+            cmd_push(f"cpu_{name}", False, {"_TEMPLATE": "cpu_session.py", "SESSION": name,
+                                            "COMMANDS": json.dumps(sess["commands"])},
+                     kernel_sources=[f"{USER}/trafficuq-gpu-{s.lower()}" for s in sess.get("inputs", [])])
+        else:
+            cmd_push(f"gpu_{name}", True, {"SESSION": name, "JOBS": json.dumps(sess["jobs"]),
+                                           "COMMON": sess.get("common", cfg["_common"])})
     elif c == "status":
         cmd_status(sys.argv[2])
     elif c == "fetch":

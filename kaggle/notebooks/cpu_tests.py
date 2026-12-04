@@ -53,3 +53,31 @@ res_q = {"returncode": r.returncode, "n_parallel": w["n_parallel"], "n_jobs": w[
 print(json.dumps(res_q, indent=1))
 json.dump(res_q, open(f"{OUT}/queue_test.json", "w"), indent=1)
 assert r.returncode == 0 and sequential_ok and parallel_ok and w["n_parallel"] == 2
+
+# %% [markdown]
+# ## CPU smoke test of the baseline + scoring pipeline (tiny; outputs deleted)
+# seasonal-naive and a tiny LightGBM on E1 (first 400 val/calib/test origins), then every conformal method.
+
+# %%
+t = time.time()
+cmds = [
+    f"scripts/seasonal_naive.py --data {DATA} --split E1 --out /tmp/pipe/snaive --limit-origins 400",
+    f"scripts/lgbm_quantile.py --data {DATA} --split E1 --out /tmp/pipe/lgbm --limit-origins 400 "
+    f"--max-train-rows 20000 --val-rows 5000 --rounds 20 --chunk-origins 200",
+    f"scripts/score_conformal.py --data {DATA} --run /tmp/pipe/snaive --out /tmp/pipe/score_snaive --horizons 1,4",
+    f"scripts/score_conformal.py --data {DATA} --run /tmp/pipe/lgbm --out /tmp/pipe/score_lgbm --horizons 1,4",
+]
+pipe = {}
+for c in cmds:
+    tc = time.time()
+    r = sh(f"cd {CODE} && PYTHONDONTWRITEBYTECODE=1 {sys.executable} {c}")
+    pipe[c.split()[0]] = pipe.get(c.split()[0], []) + [{"rc": r.returncode, "s": round(time.time() - tc, 1)}]
+    assert r.returncode == 0, c
+import pandas as pd
+m = pd.read_csv("/tmp/pipe/score_snaive/monthly.csv")
+pipe["methods_scored"] = sorted(m.method.unique().tolist())
+pipe["snaive_h1_cov90_by_method"] = m[(m.h == 1) & (m.alpha == 0.1) & (m.panel == "all")].groupby("method")["cov"].mean().round(3).to_dict()
+pipe["seconds"] = round(time.time() - t, 1)
+print(json.dumps(pipe, indent=1))
+json.dump(pipe, open(f"{OUT}/pipeline_smoke.json", "w"), indent=1)
+assert len(pipe["methods_scored"]) == 9
