@@ -114,3 +114,8 @@ Analysis code written: `scripts/stitch_runs.py` (E3 yearly-retrain assembly), `s
 - Done: S8 (GWNet R18/R20), L5, cpu_tests v6 (seasonal smoke OK), F1 v2 (holiday edge case found and fixed).
 - Running: GPU S5, S11 (pushed 16:05); CPU L6, F1 v3.
 - Next: S12 when S5 ends (with N6 to score S5); then S9; N7 after S11+S12; then model combination.
+
+### 2026-12-05 19:10 IST
+- Done: L6 (all LightGBM runs complete), F1 v3 (seasonal inputs verified on real data).
+- Running: GPU S5, S11. CPU: none (all CPU work waits for S5/S11/S12 outputs).
+- Next: S12 + N6 when S5 ends; S9 after; N7 after S11+S12; model combination.

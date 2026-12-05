@@ -5,6 +5,13 @@ D = data steps, E1 forward decay, E2 COVID break, E3 repair strategies, E4 more 
 
 ---
 
+## 2026-12-05 · L6, F1 v3 · LightGBM E4 complete (COVID appendix); seasonal inputs verified on real data
+- **F1 v3** (code `0285c21`): all 19 seasonal-input channels match the independent timestamp recomputation
+  exactly on 366 origins (incl. 1 Jan 2017). 3.5% of forecast steps fall on one of the 13 holidays a year.
+- **L6 ran** (Kaggle CPU, LightGBM E4 h=4, 12 + scoring, 3.1 h, exit 0). LightGBM is now complete for E1, E2, E4.
+- COVID appendix, E4 (train 2017–19, test 2020–21): MAE h=1 / 4 / 12 LightGBM 11.4 / 14.5 / 17.0 vs GWNet
+  11.8 / 18.3 / 30.4; Winkler h=12 after quantile tracking 100.6 vs 168.2.
+
 ## 2026-12-05 · S8, L5, K7, F1 v2 · GWNet yearly retrains; LightGBM E4 h=1,2; seasonal inputs pass smoke; holiday edge fixed; S11 pushed
 - **S8 ran:** `trafficuq-gpu-s8`, Kaggle T4 x2, 2 parallel, wall 3.54 h = **~3.5 GPU h**, both exit 0.
   - gwnet_R18_s0 (train 2018-01..10, test 2019): 46 ep (best 36, early stopping), 180 min; MAE h1/h4/h12
