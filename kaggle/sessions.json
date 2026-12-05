@@ -309,5 +309,20 @@
   "commands": [
    "cd {CODE}; PYTHONDONTWRITEBYTECODE=1 {PY} -u scripts/check_seasonal_inputs.py --data {DATA} --out {OUT}/feature_check --n-random 300"
   ]
+ },
+ "T1": {
+  "cpu": true,
+  "inputs": [
+   "S1",
+   "S2",
+   "S8"
+  ],
+  "estimate_h": 1.5,
+  "what": "E3 yearly retrain, GWNet seed 0: stitch 2018<-E1 (train 2017), 2019<-R18, 2020<-E2, 2021<-R20 by issue year; score",
+  "commands": [
+   "cd {CODE}; PYTHONDONTWRITEBYTECODE=1 {PY} -u scripts/stitch_runs.py --data {DATA} --out {TMP}/retrain_gwnet_E1_s0 --year 2018={RUN:gwnet_E1_s0} --year 2019={RUN:gwnet_R18_s0} --year 2020={RUN:gwnet_E2_s0} --year 2021={RUN:gwnet_R20_s0}",
+   "cd {CODE}; mkdir -p {OUT}/runs/retrain_gwnet_E1_s0; cp {TMP}/retrain_gwnet_E1_s0/*.json {OUT}/runs/retrain_gwnet_E1_s0/",
+   "cd {CODE}; PYTHONDONTWRITEBYTECODE=1 {PY} -u scripts/score_conformal.py --data {DATA} --run {TMP}/retrain_gwnet_E1_s0 --out {OUT}/scores/retrain_gwnet_E1_s0"
+  ]
  }
 }
