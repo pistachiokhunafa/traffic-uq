@@ -5,6 +5,20 @@ D = data steps, E1 forward decay, E2 COVID break, E3 repair strategies, E4 more 
 
 ---
 
+## 2026-12-05 · K5 · Kaggle CPU tests v4 (E3 code, analysis scripts): 2 bugs found and fixed
+- **Ran:** `trafficuq-cpu-tests` v4, code `3de49d4`, Kaggle CPU, 07:37–~09:20 IST.
+- **Passed:**
+  - 33/33 unit tests, including the month-plan no-leakage test (47 fine-tunes for E1) and graph pooling
+    (sparse equals dense).
+  - GWNet and STID smoke runs, job-queue test, fine-tune smoke for both models.
+- **Bug 1 (would have wasted GPU time):** `finetune_nn.py` read the GPU sessions' common `--epochs 50` as an
+  abbreviation of `--epochs-per-month`, so the smoke run fine-tuned 50 epochs per month instead of 1. In S9/S10
+  this would have meant ~10× the planned fine-tuning time. Fixed with `allow_abbrev=False` and explicit ignored
+  arguments; the smoke test now asserts the epoch count.
+- **Bug 2:** `stitch_runs.py` failed on test origins issued before the first listed year (31 Dec 2017 for E1).
+  Fixed: the first run covers them. The notebook stopped here, so aggregate_scores.py was not smoke-tested on
+  Kaggle (it already ran on the N1–N3 outputs).
+
 ## 2026-12-05 · N2, N3 · Conformal methods on GWNet E2 (2019) and E4 (2017–19), test 2020–2021
 - **Ran:** Kaggle CPU, code `90b8bdb` (sparse graph pooling). N2: 0.67 h, N3: 0.63 h, two runs scored in parallel
   each, so scoring is now ~4.5× faster than N1 (3.16 h). Read S3/S4 outputs through kernel_sources.

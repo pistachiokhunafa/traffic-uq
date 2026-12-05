@@ -66,7 +66,7 @@ def month_plan(time_index: pd.DatetimeIndex, test_orig: np.ndarray, test_start: 
 
 
 def main() -> None:
-    p = argparse.ArgumentParser()
+    p = argparse.ArgumentParser(allow_abbrev=False)   # --epochs must not be read as --epochs-per-month
     p.add_argument("--base-run", required=True)
     p.add_argument("--data", required=True)
     p.add_argument("--out", required=True)
@@ -82,7 +82,11 @@ def main() -> None:
     p.add_argument("--seed", type=int, default=None)
     p.add_argument("--origins-from-split", action="store_true",
                    help="take test origins from the split, not the base run (base runs with capped eval origins)")
+    for ign in ("--epochs", "--patience", "--pred-parts", "--max-eval-origins", "--split", "--model"):
+        p.add_argument(ign, default=None, help="accepted from GPU-session common args and ignored")
     a, ignored = p.parse_known_args()
+    ignored += [f"{k}={v}" for k, v in vars(a).items() if k in ("epochs", "patience", "pred_parts", "max_eval_origins",
+                                                               "split", "model") and v is not None]
     base = Path(a.base_run)
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)

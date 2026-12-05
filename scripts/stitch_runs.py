@@ -49,7 +49,7 @@ def main() -> None:
     src = np.full(len(base_orig), -1)
     row = np.full(len(base_orig), -1)
     for k, (y, r, pred, orig) in enumerate(runs):
-        sel = year >= y
+        sel = year >= y if k else np.ones(len(year), bool)   # first run also covers origins issued before its year
         pos = np.searchsorted(orig, base_orig[sel])
         ok = (pos < len(orig)) & (orig[np.minimum(pos, len(orig) - 1)] == base_orig[sel])
         idx = np.flatnonzero(sel)[ok]

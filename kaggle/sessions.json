@@ -245,5 +245,38 @@
     "commands": [
       "cd {CODE}; (PYTHONDONTWRITEBYTECODE=1 {PY} -u scripts/score_conformal.py --data {DATA} --run {RUN:gwnet_E4_s0} --out {OUT}/scores/gwnet_E4_s0 > {OUT}/score_gwnet_E4_s0.log 2>&1) & p0=$!; (PYTHONDONTWRITEBYTECODE=1 {PY} -u scripts/score_conformal.py --data {DATA} --run {RUN:gwnet_E4_s1} --out {OUT}/scores/gwnet_E4_s1 > {OUT}/score_gwnet_E4_s1.log 2>&1) & p1=$!; wait $p0; r0=$?; wait $p1; r1=$?; exit $((r0+r1))"
     ]
+  },
+  "N4": {
+    "cpu": true,
+    "inputs": [
+      "S6"
+    ],
+    "what": "score STID E1 s0-s2 (S6), 2 then 1 in parallel",
+    "estimate_h": 1.5,
+    "commands": [
+      "cd {CODE}; (PYTHONDONTWRITEBYTECODE=1 {PY} -u scripts/score_conformal.py --data {DATA} --run {RUN:stid_E1_s0} --out {OUT}/scores/stid_E1_s0 > {OUT}/score_stid_E1_s0.log 2>&1) & p0=$!; (PYTHONDONTWRITEBYTECODE=1 {PY} -u scripts/score_conformal.py --data {DATA} --run {RUN:stid_E1_s1} --out {OUT}/scores/stid_E1_s1 > {OUT}/score_stid_E1_s1.log 2>&1) & p1=$!; wait $p0; r0=$?; wait $p1; r1=$?; (PYTHONDONTWRITEBYTECODE=1 {PY} -u scripts/score_conformal.py --data {DATA} --run {RUN:stid_E1_s2} --out {OUT}/scores/stid_E1_s2 > {OUT}/score_stid_E1_s2.log 2>&1) & p2=$!; wait $p2; r2=$?; exit $((r0+r1+r2))"
+    ]
+  },
+  "N5": {
+    "cpu": true,
+    "inputs": [
+      "S2"
+    ],
+    "what": "score S2 runs (GWNet E1 s2, E2 s0; STID E2 s0-s2)",
+    "estimate_h": 1.5,
+    "commands": [
+      "cd {CODE}; (PYTHONDONTWRITEBYTECODE=1 {PY} -u scripts/score_conformal.py --data {DATA} --run {RUN:gwnet_E1_s2} --out {OUT}/scores/gwnet_E1_s2 > {OUT}/score_gwnet_E1_s2.log 2>&1) & p0=$!; (PYTHONDONTWRITEBYTECODE=1 {PY} -u scripts/score_conformal.py --data {DATA} --run {RUN:gwnet_E2_s0} --out {OUT}/scores/gwnet_E2_s0 > {OUT}/score_gwnet_E2_s0.log 2>&1) & p1=$!; wait $p0; r0=$?; wait $p1; r1=$?; (PYTHONDONTWRITEBYTECODE=1 {PY} -u scripts/score_conformal.py --data {DATA} --run {RUN:stid_E2_s0} --out {OUT}/scores/stid_E2_s0 > {OUT}/score_stid_E2_s0.log 2>&1) & p2=$!; (PYTHONDONTWRITEBYTECODE=1 {PY} -u scripts/score_conformal.py --data {DATA} --run {RUN:stid_E2_s1} --out {OUT}/scores/stid_E2_s1 > {OUT}/score_stid_E2_s1.log 2>&1) & p3=$!; wait $p2; r2=$?; wait $p3; r3=$?; (PYTHONDONTWRITEBYTECODE=1 {PY} -u scripts/score_conformal.py --data {DATA} --run {RUN:stid_E2_s2} --out {OUT}/scores/stid_E2_s2 > {OUT}/score_stid_E2_s2.log 2>&1) & p4=$!; wait $p4; r4=$?; exit $((r0+r1+r2+r3+r4))"
+    ]
+  },
+  "N6": {
+    "cpu": true,
+    "inputs": [
+      "S5"
+    ],
+    "what": "score S5 runs (GWNet E4 s2; STID E4 s0-s2)",
+    "estimate_h": 1.5,
+    "commands": [
+      "cd {CODE}; (PYTHONDONTWRITEBYTECODE=1 {PY} -u scripts/score_conformal.py --data {DATA} --run {RUN:gwnet_E4_s2} --out {OUT}/scores/gwnet_E4_s2 > {OUT}/score_gwnet_E4_s2.log 2>&1) & p0=$!; (PYTHONDONTWRITEBYTECODE=1 {PY} -u scripts/score_conformal.py --data {DATA} --run {RUN:stid_E4_s0} --out {OUT}/scores/stid_E4_s0 > {OUT}/score_stid_E4_s0.log 2>&1) & p1=$!; wait $p0; r0=$?; wait $p1; r1=$?; (PYTHONDONTWRITEBYTECODE=1 {PY} -u scripts/score_conformal.py --data {DATA} --run {RUN:stid_E4_s1} --out {OUT}/scores/stid_E4_s1 > {OUT}/score_stid_E4_s1.log 2>&1) & p2=$!; (PYTHONDONTWRITEBYTECODE=1 {PY} -u scripts/score_conformal.py --data {DATA} --run {RUN:stid_E4_s2} --out {OUT}/scores/stid_E4_s2 > {OUT}/score_stid_E4_s2.log 2>&1) & p3=$!; wait $p2; r2=$?; wait $p3; r3=$?; exit $((r0+r1+r2+r3))"
+    ]
   }
 }

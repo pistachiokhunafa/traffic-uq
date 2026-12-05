@@ -40,6 +40,7 @@ for m in ("gwnet", "stid"):
     smoke[f"ft_{m}"] = {"returncode": r.returncode, "seconds": round(time.time() - t, 1),
                         "log": [json.loads(l) for l in open(f"/tmp/smoke_ft_{m}/log.jsonl")]}
     assert r.returncode == 0
+    assert all(len(x.get("ft_pinball_by_epoch", [0])) == 1 for x in smoke[f"ft_{m}"]["log"]), "--epochs leaked into --epochs-per-month"
 json.dump(smoke, open(f"{OUT}/smoke_result.json", "w"), indent=1)
 assert all(v["returncode"] == 0 and v["quantiles_monotone"] and not v["any_nan"] for k, v in smoke.items() if not k.startswith("ft_"))
 
