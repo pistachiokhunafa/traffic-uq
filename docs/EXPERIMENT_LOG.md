@@ -5,6 +5,23 @@ D = data steps, E1 forward decay, E2 COVID break, E3 repair strategies, E4 more 
 
 ---
 
+## 2026-12-05 · Analysis · What LightGBM E1 uses: last week, not the graph
+- Share of total split gain per feature group, median (q=0.5) models of L1/L2 (read from the saved model files on
+  the Mac, no training). Table: `results/lgbm_E1_feature_gain.csv`.
+
+  | features | h=1 | h=2 | h=4 | h=12 |
+  |---|---|---|---|---|
+  | recent flow (last 3 h) | 78.9% | 45.6% | 7.1% | 1.8% |
+  | yesterday / last week / 2 weeks at the target time | 13.7% | 45.6% | 83.4% | 89.3% |
+  | neighbour flow (graph) | 0.1% | 0.1% | 0.1% | 0.2% |
+  | calendar | 2.9% | 3.7% | 3.9% | 3.4% |
+  | sensor info | 4.4% | 4.9% | 5.6% | 5.3% |
+
+  Last week alone: 9% at h=1, 46–48% at h=4–12.
+- **Lesson:** LightGBM's lead at 1–3 h comes from the seasonal lags. The graph features add nothing once a
+  sensor's own history is known. This supports S11/S12 (seasonal inputs for GWNet/STID) and says the graph in
+  GWNet may matter little at long horizons.
+
 ## 2026-12-05 · Holidays · Seasonal-input holiday flags extended
 - **Change (user request):** the three holiday channels of the seasonal inputs now also flag the day after
   Thanksgiving, Christmas Eve and New Year's Eve (13 days a year: 10 US federal + 3). Computed from timestamps

@@ -1,0 +1,6 @@
+group,h1,h2,h4,h12
+recent flow (last 3 h: lag0-11; d1),78.9,45.6,7.1,1.8
+neighbour flow (graph: nbf0-2; nbb0),0.1,0.1,0.1,0.2
+yesterday / last week / 2 weeks at target time,13.7,45.6,83.4,89.3
+calendar (tod; dow; holiday),2.9,3.7,3.9,3.4
+sensor info (id; freeway; lanes; direction; location),4.4,4.9,5.6,5.3
