@@ -138,3 +138,7 @@ Analysis code written: `scripts/stitch_runs.py` (E3 yearly-retrain assembly), `s
 - Done: N7a (GWNet + seasonal: best model and best calibrated), N6.
 - Running CPU: P1, P2. GPU S12, S9 queued since 20:30 (no start yet).
 - Next: M1 after P1+P2; N7b, M2 after S12; T2 after S9; final tables and report.
+
+### 2026-12-06 01:25 IST
+- S12 re-pushed 01:17 and RUNNING (Kaggle gave a T4, both job queues on GPU 0; est. 4–4.5 h). S9 still QUEUED.
+- Running CPU: P1, P2. Quota left (user, 01:10): 8.5 h.

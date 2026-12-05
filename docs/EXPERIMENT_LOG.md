@@ -5,6 +5,15 @@ D = data steps, E1 forward decay, E2 COVID break, E3 repair strategies, E4 more 
 
 ---
 
+## 2026-12-06 · S12 re-pushed (01:17 IST) after a stuck GPU queue
+- S12 (T4 x2, pushed 20:30) stayed QUEUED for 4.7 h with 8.5 GPU h quota left; S9 likewise. Queued sessions hold
+  the 2 GPU-session slots, so a re-push is refused until one is cancelled. User cancelled S12 in the web UI.
+- Re-pushed requesting a P100 with both queues on one GPU ("0a" GWNet+seas s2, "0b" STID+seas ×3; launcher now
+  supports shared-GPU queues, `--max-train-minutes 480` on GWNet). Kaggle answered "Sessions run on the default GPU
+  (NvidiaTeslaT4) instead" and **started it at once**. Both queues share GPU 0, so GWNet s2 runs slower while STID
+  runs (estimate ~4–4.5 h instead of 3.5 h). Left running rather than risk another queue.
+- Lesson: when T4 x2 sessions queue for hours, cancelling and re-pushing can start them immediately.
+
 ## 2026-12-06 · N7a, N6 · GWNet + seasonal inputs is the best model and best calibrated
 - **N7a ran** (Kaggle CPU, code `0285c21`, 0.75 h, exit 0): all conformal methods on gwnet_seas_E1_s0, s1.
   **N6 ran** (1.25 h, exit 0): gwnet_E4_s2, stid_E4_s0–s2 (COVID appendix).
