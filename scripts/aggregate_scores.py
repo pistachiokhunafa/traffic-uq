@@ -44,8 +44,11 @@ def load(dirs: list[Path]) -> tuple[pd.DataFrame, pd.DataFrame]:
                    "strategy": rc.get("strategy", "none"), "seed": rc.get("seed", 0)}
             df = pd.read_csv(m).assign(**lab)
             mons.append(df)
-            if (sd / "dispersion.csv").exists() and (sd / "dispersion.csv").stat().st_size > 0:  # empty on tiny runs
-                disp.append(pd.read_csv(sd / "dispersion.csv").assign(**lab))
+            if (sd / "dispersion.csv").exists():
+                try:
+                    disp.append(pd.read_csv(sd / "dispersion.csv").assign(**lab))
+                except pd.errors.EmptyDataError:                      # no rows on tiny smoke runs
+                    pass
     if not mons:
         raise SystemExit("no monthly.csv found")
     return pd.concat(mons, ignore_index=True), (pd.concat(disp, ignore_index=True) if disp else pd.DataFrame())

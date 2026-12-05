@@ -37,6 +37,8 @@ def holiday_flags(time: pd.DatetimeIndex) -> np.ndarray:
     """(T,) float32, 1 on holiday_days()."""
     days = holiday_days(str(time[0].date()), str(time[-1].date()))
     return np.isin(time.normalize().date, list(days)).astype(np.float32)
+
+
 OUT_LEN = 12
 
 

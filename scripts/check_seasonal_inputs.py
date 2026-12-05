@@ -45,7 +45,7 @@ def main() -> None:
     dt = np.diff(d.time.values).astype("timedelta64[m]").astype(int)
     rep["time_index"] = {"start": str(d.time[0]), "end": str(d.time[-1]), "steps": T, "tz": str(d.time.tz),
                          "regular_15min": bool((dt == 15).all()), "step_minutes_seen": sorted(set(dt.tolist()))}
-    fed = USFederalHolidayCalendar().holidays(start="2017-01-01", end="2021-12-31")
+    fed = USFederalHolidayCalendar().holidays(start="2016-12-01", end="2021-12-31")
     extra = []                                                            # written out independently of data.py
     for y in range(2016, 2022):
         th = [dd for dd in pd.date_range(f"{y}-11-22", f"{y}-11-28") if dd.day_of_week == 3][0]

@@ -26,6 +26,7 @@ import time
 from pathlib import Path
 
 import numpy as np
+import pandas as pd
 import torch
 
 HERE = Path(__file__).resolve().parent
@@ -94,7 +95,8 @@ class Batcher:
       13-15  missing flags: recent flow, yesterday (j=0), last week (j=0)
       16-18  holiday flags of the day of t+k, of t+k-96 and of t+k-672 (US federal holidays plus the day
              after Thanksgiving, Christmas Eve and New Year's Eve: data.holiday_days)
-    Latest value used: t+12-96+2 = t-82 (no look-ahead). Indices before the data start count as missing.
+    Latest value used: t+12-96+2 = t-82 (no look-ahead). Flow before the data start counts as missing;
+    holiday flags follow the calendar there too.
     """
 
     def __init__(self, d, scaler: Scaler, device, inputs: str = "recent"):
@@ -105,7 +107,11 @@ class Batcher:
         self.z = torch.nan_to_num(z, nan=0.0)                                  # missing input -> mean
         self.tod = torch.as_tensor(d.cal["tod"].values / 96.0, dtype=torch.float32, device=device)
         self.dow = torch.as_tensor(d.cal["dow"].values / 7.0, dtype=torch.float32, device=device)
-        self.hol = torch.as_tensor(holiday_flags(d.time), device=device)        # federal + 3 extra days
+        # holiday flags by calendar date, also for days before the data start (padded by one week + 30 min)
+        self.hol_pad = WEEK + max(SEAS_J)
+        t_ext = pd.date_range(d.time[0] - pd.Timedelta(minutes=15 * self.hol_pad), periods=len(d.time) + self.hol_pad,
+                              freq="15min")
+        self.hol = torch.as_tensor(holiday_flags(t_ext), device=device)        # federal + 3 extra days
         self.xoff = torch.arange(-IN_LEN + 1, 1, device=device)
         self.yoff = torch.arange(1, OUT_LEN + 1, device=device)
         self.n = flow.shape[1]
@@ -140,7 +146,7 @@ class Batcher:
         chans += [self.miss[xi].permute(0, 2, 1), miss["yday"], miss["week"]]
         for lag in (0, DAY, WEEK):
             tl = ti - lag
-            h = torch.where(tl >= 0, self.hol[tl.clamp_min(0)], torch.zeros_like(tl, dtype=torch.float32))
+            h = self.hol[tl + self.hol_pad]
             chans.append(h[:, None, :].expand(b, self.n, OUT_LEN))
         x = torch.stack(chans, dim=1)
         assert x.shape[1] == N_SEASONAL_CH
