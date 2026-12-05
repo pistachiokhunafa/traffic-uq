@@ -70,3 +70,8 @@ Analysis code written: `scripts/stitch_runs.py` (E3 yearly-retrain assembly), `s
 - Done: N2, N3 (GWNet E2/E4 scored, 0.67 h / 0.63 h). C3/C4 killed at 12 h as expected.
 - Running: GPU S2(+S7), S6; CPU cpu_tests v4, L1–L4 (pushed 08:29).
 - Next: L5, L6 when CPU slots free; S5 when a GPU slot frees; scoring of S2/S6 outputs; S8–S10.
+
+### 2026-12-05 09:30 IST
+- Done: S6 (STID E1 ×3), cpu_tests v4 (2 bugs fixed: fine-tune epochs, stitch first year).
+- Running: GPU S2(+S7), S5 (pushed 09:24, ~10.9 h); CPU L1–L4, N4 (score S6).
+- Next: cpu_tests v5 and L5, L6 when CPU slots free; N5 after S2; S8 when S2's GPU slot frees; N6 after S5; S9, S10.

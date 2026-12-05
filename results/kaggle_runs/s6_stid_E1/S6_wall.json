@@ -1,0 +1,26 @@
+{
+  "phase": "S6",
+  "n_parallel": 2,
+  "n_jobs": 3,
+  "phase_wall_s": 3742.1,
+  "jobs": {
+    "stid_E1_s0": {
+      "gpu": "0",
+      "returncode": 0,
+      "wall_s": 1975.4,
+      "start_offset_s": 0.0
+    },
+    "stid_E1_s1": {
+      "gpu": "1",
+      "returncode": 0,
+      "wall_s": 2252.9,
+      "start_offset_s": 0.0
+    },
+    "stid_E1_s2": {
+      "gpu": "0",
+      "returncode": 0,
+      "wall_s": 1766.8,
+      "start_offset_s": 1975.4
+    }
+  }
+}

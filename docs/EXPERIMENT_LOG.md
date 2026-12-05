@@ -5,6 +5,13 @@ D = data steps, E1 forward decay, E2 COVID break, E3 repair strategies, E4 more 
 
 ---
 
+## 2026-12-05 · S6 · STID-quantile E1, seeds 0, 1, 2
+- **Ran:** `trafficuq-gpu-s6`, code `3de49d4`, Kaggle T4 x2 (GPU 0: s0 → s2, GPU 1: s1): **1.04 GPU h** (estimate 1.60).
+- stid_E1_s0: 36 ep (best 26, early_stopping), 51.03 s/ep; MAE h1/h4/h12 12.98/18.14/26.99; cov90 0.882/0.862/0.818
+- stid_E1_s1: 40 ep (best 30, early_stopping), 52.79 s/ep; MAE h1/h4/h12 12.53/18.06/26.46; cov90 0.905/0.860/0.832
+- stid_E1_s2: 32 ep (best 22, early_stopping), 51.04 s/ep; MAE h1/h4/h12 12.81/18.32/26.98; cov90 0.888/0.849/0.816
+- Test 2018–2021, uncalibrated quick metrics. Predictions stay on Kaggle; scored by N4.
+
 ## 2026-12-05 · K5 · Kaggle CPU tests v4 (E3 code, analysis scripts): 2 bugs found and fixed
 - **Ran:** `trafficuq-cpu-tests` v4, code `3de49d4`, Kaggle CPU, 07:37–~09:20 IST.
 - **Passed:**

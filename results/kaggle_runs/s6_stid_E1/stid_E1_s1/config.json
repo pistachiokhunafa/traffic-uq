@@ -1,0 +1,46 @@
+{
+  "model": "stid",
+  "data": "/tmp/sd-data",
+  "split": "E1",
+  "seed": 1,
+  "out": "/kaggle/working/runs/stid_E1_s1",
+  "epochs": 50,
+  "patience": 10,
+  "bs": 64,
+  "lr": 0.002,
+  "wd": 0.0001,
+  "dropout": 0.15,
+  "nhid": 32,
+  "clip": 5.0,
+  "amp": true,
+  "max_train_minutes": 1000000000.0,
+  "max_train_batches": 0,
+  "max_eval_origins": 0,
+  "pred_parts": "val,calib,test",
+  "save_horizons": "1,2,4,12",
+  "device": "auto",
+  "code_commit": "3de49d41a24ff9655bc3c8b9ecad5b35c019288e",
+  "device_name": "Tesla T4",
+  "cuda_visible_devices": "1",
+  "n_params": 136532,
+  "quantiles": [
+    0.05,
+    0.1,
+    0.25,
+    0.5,
+    0.75,
+    0.9,
+    0.95
+  ],
+  "scaler": [
+    251.94508009649454,
+    182.39009257367968
+  ],
+  "n_origins": {
+    "train": 29161,
+    "val": 2869,
+    "calib": 2965,
+    "test": 140245
+  },
+  "torch": "2.11.0+cu130"
+}
