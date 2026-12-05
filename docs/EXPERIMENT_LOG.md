@@ -5,6 +5,20 @@ D = data steps, E1 forward decay, E2 COVID break, E3 repair strategies, E4 more 
 
 ---
 
+## 2026-12-05 · Design · Seasonal inputs for the neural models (GWNet+seas, STID+seas)
+- **Why:** LightGBM beats GWNet/STID at 3 h (MAE 17.9 vs 22.2, no-COVID E1) and is the only model that sees
+  yesterday and last week. User's design: for every forecast step, the readings yesterday and one week
+  earlier at ±30 min (5 each), the previous 3 hours, and holidays.
+- **Inputs** (`train_nn.py --inputs seasonal`, 19 channels on the 12-step axis; slot k aligned with forecast
+  step t+k): previous 3 h of flow, time of day, day of week; yesterday t+k−96+j and last week t+k−672+j for
+  j = −2…+2; missing flags (recent, yesterday, last week); holiday flags of the forecast day, of yesterday's day
+  and of last week's day. Latest value used: t−82, so no look-ahead (unit test changes all flows after the origin
+  and checks the inputs are identical). GWNet: input width 3 → 19, rest unchanged. STID: one extra embedding of
+  the 16 extra channels (hidden 4×32 → 5×32). Default `--inputs recent` gives the original models unchanged.
+- **Plan:** E1 only (main, no-COVID results). S11: GWNet+seas s0 ‖ s1; S12: GWNet+seas s2 ‖ STID+seas s0–s2;
+  ~3.5 h each, ~7 GPU h in all; N7 scores them. Not pushed: waiting for approval and quota.
+- cpu_tests v6 pushed 15:2x IST (code `0c094be`) with a seasonal train/predict smoke for both models.
+
 ## 2026-12-05 · Decision · COVID months dropped from main results; tables rebuilt
 - **Why:** user decision. March 2020 – December 2021 follows a different distribution (lockdown, recovery),
   so the main results cover normal operation only: E1 test months Jan 2018 – Feb 2020 (26 months).

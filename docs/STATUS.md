@@ -93,3 +93,8 @@ Analysis code written: `scripts/stitch_runs.py` (E3 yearly-retrain assembly), `s
 ### 2026-12-05 14:30 IST
 - Decision: main results exclude COVID (Mar 2020 – Dec 2021); E2/E4 kept as a COVID appendix. Tables and
   figures rebuilt (`results/tables/` main, `results/tables_covid_appendix/`). Nothing on Kaggle changed.
+
+### 2026-12-05 15:25 IST
+- New: seasonal inputs for GWNet/STID coded and unit-tested; cpu_tests v6 (Kaggle smoke) running.
+- Running: GPU S5, S8; CPU L1, N5, L5, L6, cpu_tests v6.
+- Next: S11/S12 (seasonal-input models, ~7 GPU h) after approval; N6 after S5; S9, S10.
