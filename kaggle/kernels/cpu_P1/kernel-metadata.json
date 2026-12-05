@@ -1,0 +1,19 @@
+{
+  "id": "vishalkumar5459/trafficuq-cpu-P1",
+  "title": "trafficuq cpu P1",
+  "code_file": "notebook.ipynb",
+  "language": "python",
+  "kernel_type": "notebook",
+  "is_private": true,
+  "enable_gpu": false,
+  "enable_tpu": false,
+  "enable_internet": false,
+  "dataset_sources": [
+    "vishalkumar5459/trafficuq-sd-data",
+    "vishalkumar5459/trafficuq-code"
+  ],
+  "competition_sources": [],
+  "kernel_sources": [
+    "vishalkumar5459/trafficuq-cpu-l1"
+  ]
+}
