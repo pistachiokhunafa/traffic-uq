@@ -5,6 +5,21 @@ D = data steps, E1 forward decay, E2 COVID break, E3 repair strategies, E4 more 
 
 ---
 
+## 2026-12-05 · F1 · Seasonal-input cross-check on real data: all 19 channels match exactly
+- **Ran:** `trafficuq-cpu-f1`, Kaggle CPU, code `6ff64d7`, a few minutes. 366 forecast origins (300 random +
+  edge cases: first week of 2017, holidays, DST days, year ends) × 716 sensors × 12 steps.
+- **Result:** maximum difference 0.0 on every channel between the model inputs and an independent
+  timestamp-based recomputation. Time index is a regular 15-min grid (2017-01-01 00:00 to 2021-12-31 23:45, no
+  gaps, no time zone), so 96 / 672 steps back is exactly 1 day / 1 week.
+- Missing inputs: 1.8% (recent, yesterday and last week alike). 2.8% of forecast steps fall on a holiday.
+  Holidays = US federal (10 per year, incl. Columbus and Veterans Day; day after Thanksgiving and Christmas Eve
+  are not flagged).
+- **How informative each input is** (used directly as the forecast; MAE, E1 test, no COVID; h=1 / 4 / 12):
+  last reading 18.3 / 43.3 / 106.7; yesterday 39.3 / 39.6 / 39.0; **last week 24.0 / 23.8 / 23.5**; mean of
+  last week's 5 readings 23.4 / 23.3 / 22.8. Last week is about as good as the trained neural models at 3 h
+  (21.9), so it should help them most at long horizons. Yesterday is weaker (weekday vs weekend mix-ups), but the
+  model can learn when to trust it from the day-of-week input.
+
 ## 2026-12-05 · L1, N5, F1 · LightGBM E1 complete; S2 runs scored; feature cross-check; E3 scope cut
 - **L1 ran** (Kaggle CPU, LightGBM E1 h=1, 2 + scoring, 5.3 h, all steps exit 0). **N5 ran** (Kaggle CPU, code
   `5db8924`, all conformal methods on gwnet_E1_s2, gwnet_E2_s0, stid_E2_s0–s2, exit 0).
