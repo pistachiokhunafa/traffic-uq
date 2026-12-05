@@ -1,6 +1,6 @@
 # Status
 
-_Updated 2026-12-04 21:20 IST_
+_Updated 2026-12-05 08:00 IST_
 
 **Done**
 - Plan (`01`), decisions and Kaggle limits (`02`); **all experiments run on Kaggle**.
@@ -58,3 +58,10 @@ Kaggle quota at 19:47 IST: 9.67 h used, 20.33 h left.
 
 E3 code written (R18/R20 splits, finetune_nn.py, S8–S10 in sessions.json); code dataset at 20ef6f3. cpu_tests v4 (E3 smoke) push refused (max 5 CPU sessions); push when a CPU session ends.
 Analysis code written: `scripts/stitch_runs.py` (E3 yearly-retrain assembly), `scripts/aggregate_scores.py` (tables + figures); smoke-tested in cpu_tests v4.
+
+### 2026-12-05 08:00 IST
+- Done overnight: S3 (3.33 GPU h), S4 (9.88 GPU h), C1 v2, N1 (GWNet E1 scored). C2 killed at the 12 h CPU limit;
+  C3/C4 will be too (~08:25). Replaced by L1–L6 (lighter LightGBM, split by horizon).
+- Running: GPU S2(+S7), S6 (pushed 07:37); CPU cpu_tests v4 (07:37), N2, N3 (07:42), C3, C4 (to be killed).
+- Next: L1–L6 when CPU slots free; S5 when a GPU slot frees; then S8–S10.
+- Quota week 5–11 Dec: 30 h, reset Sat 12 Dec 05:30 IST.

@@ -9,9 +9,27 @@ Flow units: vehicles per 5 min, averaged over each 15-min step (LargeST conventi
 
 | 2026-12-04 | S1 | GWNet-quantile | 2017-01..10 | 2017-12 | 2018-2021 | none (raw) | 0 | Kaggle T4 (2 parallel) | 20.9 | 12.73 | 0.728 | – | 0.841 | – | 179.1 |
 | 2026-12-04 | S1 | GWNet-quantile | 2017-01..10 | 2017-12 | 2018-2021 | none (raw) | 1 | Kaggle T4 (2 parallel) | 20.33 | 12.53 | 0.722 | – | 0.835 | – | 193.9 |
+| 2026-12-05 | S3 (E2) | GWNet-quantile | 2019-01..10 | 2019-12 | 2020-2021 | none (raw) | 1 | Kaggle T4 (2 parallel) | 23.57 | 14.74 | 0.672 | – | 0.791 | – | 199.6 |
+| 2026-12-05 | S3 (E2) | GWNet-quantile | 2019-01..10 | 2019-12 | 2020-2021 | none (raw) | 2 | Kaggle T4 (2 parallel) | 22.56 | 13.77 | 0.716 | – | 0.833 | – | 190.8 |
+| 2026-12-05 | S4 (E4) | GWNet-quantile | 2017-01..2019-10 | 2019-12 | 2020-2021 | none (raw) | 0 | Kaggle T4 (2 parallel) | 22.64 | 14.25 | 0.662 | – | 0.782 | – | 489.0 |
+| 2026-12-05 | S4 (E4) | GWNet-quantile | 2017-01..2019-10 | 2019-12 | 2020-2021 | none (raw) | 1 | Kaggle T4 (2 parallel) | 21.95 | 13.55 | 0.673 | – | 0.797 | – | 592.4 |
 
 S1 rows: uncalibrated quick metrics from training (mean over horizons 1–12, whole test period 2018–2021, all sensors); widths, RMSE and conformal methods come with the scoring run. Per-horizon numbers: `kaggle_runs/s1_gwnet_E1/`.
 Uncalibrated 90% coverage falls from 0.90 (h=1) to 0.80 (h=12) in test vs 0.86–0.87 at h=12 in validation: drift after 2017.
+
+## Conformal methods, GWNet E1 (N1; 2 seeds; 90% interval; test 2018–2021; all sensors)
+Full tables: `tables/overall.csv`, `tables/by_year.csv`, `tables/seeds.csv`, `tables/dispersion.csv`.
+Figures: `figures/coverage_monthly_gwnet_E1.png`, `figures/winkler_E1.png`.
+
+| method | coverage h=1 / 4 / 12 | width h=4 | Winkler h=1 / 4 / 12 |
+|---|---|---|---|
+| raw | 0.898 / 0.856 / 0.801 | 63.4 | 73.6 / 111.3 / 181.7 |
+| split CQR (per sensor) | 0.894 / 0.876 / 0.854 | 76.2 | 82.6 / 117.8 / 177.5 |
+| ACI global | 0.899 / 0.899 / 0.899 | 71.0 | 73.5 / 109.3 / 171.8 |
+| ACI per sensor (delayed) | 0.899 / 0.899 / 0.899 | 82.5 | 97.2 / 131.4 / 187.1 |
+| graph-pooled ACI | 0.899 / 0.899 / 0.899 | 81.6 | 96.9 / 130.8 / 182.9 |
+| DtACI (CONTINA-style) | 0.895 / 0.890 / 0.876 | 83.2 | 82.3 / 117.9 / 174.2 |
+| quantile tracking | 0.899 / 0.899 / 0.899 | 72.8 | 72.9 / 106.5 / 154.5 |
 
 ## GPU timing (K2, Kaggle T4 x2, AMP, 2 epochs)
 | model | split | mode | s/epoch (train+val) | GPU mem | predict E1 test |

@@ -1,0 +1,25 @@
+{
+ "session": "N1",
+ "code_commit": "248d0cc48853c2ad1bc88b56d44f407a7cc0da8b",
+ "system": {
+  "code_commit": "248d0cc48853c2ad1bc88b56d44f407a7cc0da8b",
+  "data": "/kaggle/input/datasets/vishalkumar5459/trafficuq-sd-data",
+  "data_copy_s": 2.3,
+  "python": "3.13.18",
+  "torch": "2.11.0+cpu",
+  "cpu_count": 4,
+  "ram_gb": 33.7,
+  "disk_working_free_gb": 20.9,
+  "disk_tmp_free_gb": 2697.8,
+  "gpus": [],
+  "gpu_mem_gb": []
+ },
+ "steps": [
+  {
+   "cmd": "cd /tmp/trafficuq && (PYTHONDONTWRITEBYTECODE=1 /usr/bin/python3 scripts/score_conformal.py --data /tmp/sd-data --run /kaggle/input/notebooks/vishalkumar5459/trafficuq-gpu-s1/runs/gwnet_E1_s0 --out /kaggle/working/scores/gwnet_E1_s0 > /kaggle/working/score_s0.log 2>&1) & p1=$!; cd /tmp/trafficuq && (PYTHONDONTWRITEBYTECODE=1 /usr/bin/python3 scripts/score_conformal.py --data /tmp/sd-data --run /kaggle/input/notebooks/vishalkumar5459/trafficuq-gpu-s1/runs/gwnet_E1_s1 --out /kaggle/working/scores/gwnet_E1_s1 > /kaggle/working/score_s1.log 2>&1) & p2=$!; wait $p1; r1=$?; wait $p2; r2=$?; tail -3 /kaggle/working/score_s0.log /kaggle/working/score_s1.log; exit $((r1+r2))",
+   "returncode": 0,
+   "seconds": 11374.7
+  }
+ ],
+ "session_s": 11375.3
+}

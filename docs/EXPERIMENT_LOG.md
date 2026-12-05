@@ -5,6 +5,26 @@ D = data steps, E1 forward decay, E2 COVID break, E3 repair strategies, E4 more 
 
 ---
 
+## 2026-12-05 · S3, S4 · GWNet-quantile E2 s1/s2 and E4 s0/s1
+- **S3** (`trafficuq-gpu-s3`, code `248d0cc`, T4 x2, 2 parallel): **3.33 GPU h**. Both seeds ran all 50 epochs
+  (best 48, 46), 224–234 s/epoch.
+- **S4** (`trafficuq-gpu-s4`, code `b88d3af`: the dataset version when it was pushed; same training code): **9.88 GPU h**.
+  Early stopping at epochs 40 and 46 (best 30, 36), 727–767 s/epoch. The 630-minute guard was not needed.
+- **Test 2020–2021**, uncalibrated, h=1 / 4 / 12:
+
+  | run | MAE | 90% coverage |
+  |---|---|---|
+  | E2 s1 | 12.18 / 19.21 / 32.88 | 0.898 / 0.823 / 0.725 |
+  | E2 s2 | 12.38 / 18.52 / 30.91 | 0.914 / 0.874 / 0.773 |
+  | E4 s0 | 11.87 / 18.48 / 31.17 | 0.887 / 0.816 / 0.722 |
+  | E4 s1 | 11.75 / 18.17 / 29.60 | 0.906 / 0.823 / 0.746 |
+
+- **Lessons:**
+  - The COVID test years break the uncalibrated intervals much more than E1's drift does (90% coverage 0.72–0.77
+    at 3 h).
+  - More history (E4) improves MAE only slightly.
+  - Predictions stay on Kaggle (read by N2/N3 through kernel_sources); only small files were downloaded.
+
 ## 2026-12-05 · Overnight: S3, S4, C1 v2, N1 done; C2 killed at 12 h; fixes for speed
 - **N1** (Kaggle CPU, code `248d0cc`, 3.16 h): GWNet E1 s0 and s1 scored with all 9 methods. First valid test of
   graph-pooled ACI. 90% interval, all sensors, test 2018–2021, mean of 2 seeds:

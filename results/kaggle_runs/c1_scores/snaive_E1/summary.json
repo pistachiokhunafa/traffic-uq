@@ -1,0 +1,407 @@
+{
+  "run": "/tmp/work/snaive_E1",
+  "run_config": {
+    "model": "seasonal_naive",
+    "split": "E1",
+    "seed": 0,
+    "code_commit": "248d0cc48853c2ad1bc88b56d44f407a7cc0da8b",
+    "save_horizons": "1,2,4,12",
+    "quantiles": [
+      0.05,
+      0.1,
+      0.25,
+      0.5,
+      0.75,
+      0.9,
+      0.95
+    ],
+    "residual_table": "per sensor x hour of day, training residuals vs one week earlier"
+  },
+  "code_commit": "248d0cc48853c2ad1bc88b56d44f407a7cc0da8b",
+  "methods": [
+    "raw",
+    "split_global",
+    "split_node",
+    "aci_global",
+    "aci_node",
+    "aci_node_immediate",
+    "dtaci_node",
+    "qt_node",
+    "graph_aci"
+  ],
+  "alphas": [
+    0.2,
+    0.1
+  ],
+  "horizons": [
+    1,
+    2,
+    4,
+    12
+  ],
+  "gamma": 0.005,
+  "interval_cap": "per-sensor training maximum; lower bound 0",
+  "diagnostics": {
+    "raw_h1_a0.2": {
+      "seconds": 1.9,
+      "share_infinite": 0.0,
+      "share_empty": 0.0
+    },
+    "split_global_h1_a0.2": {
+      "seconds": 2.7,
+      "share_infinite": 0.0,
+      "share_empty": 0.0
+    },
+    "split_node_h1_a0.2": {
+      "seconds": 2.8,
+      "share_infinite": 0.015363128491620111,
+      "share_empty": 0.0009284828963519746
+    },
+    "aci_global_h1_a0.2": {
+      "seconds": 26.5,
+      "share_infinite": 0.0,
+      "share_empty": 0.013894848022345573
+    },
+    "aci_node_h1_a0.2": {
+      "seconds": 18.7,
+      "share_infinite": 0.015363128491620111,
+      "share_empty": 0.003506134814752555
+    },
+    "aci_node_immediate_h1_a0.2": {
+      "seconds": 18.5,
+      "share_infinite": 0.015363128491620111,
+      "share_empty": 0.003506134814752555
+    },
+    "dtaci_node_h1_a0.2": {
+      "seconds": 107.5,
+      "share_infinite": 0.015414574773476027,
+      "share_empty": 0.0030720082632727124
+    },
+    "qt_node_h1_a0.2": {
+      "seconds": 9.3,
+      "share_infinite": 0.0,
+      "share_empty": 0.005636604417927047
+    },
+    "graph_aci_h1_a0.2": {
+      "seconds": 19.3,
+      "share_infinite": 0.015363128491620111,
+      "share_empty": 0.003506134814752555
+    },
+    "raw_h1_a0.1": {
+      "seconds": 1.9,
+      "share_infinite": 0.0,
+      "share_empty": 0.0
+    },
+    "split_global_h1_a0.1": {
+      "seconds": 2.8,
+      "share_infinite": 0.0,
+      "share_empty": 0.0
+    },
+    "split_node_h1_a0.1": {
+      "seconds": 2.9,
+      "share_infinite": 0.015363128491620111,
+      "share_empty": 0.00040699924374164846
+    },
+    "aci_global_h1_a0.1": {
+      "seconds": 26.7,
+      "share_infinite": 0.0,
+      "share_empty": 0.011066487597223614
+    },
+    "aci_node_h1_a0.1": {
+      "seconds": 19.4,
+      "share_infinite": 0.015363128491620111,
+      "share_empty": 0.0009141823038732497
+    },
+    "aci_node_immediate_h1_a0.1": {
+      "seconds": 19.1,
+      "share_infinite": 0.015363128491620111,
+      "share_empty": 0.0009141823038732497
+    },
+    "dtaci_node_h1_a0.1": {
+      "seconds": 101.8,
+      "share_infinite": 0.01536569781812395,
+      "share_empty": 0.0024598712030482967
+    },
+    "qt_node_h1_a0.1": {
+      "seconds": 7.5,
+      "share_infinite": 0.0,
+      "share_empty": 0.0033630990140757267
+    },
+    "graph_aci_h1_a0.1": {
+      "seconds": 19.1,
+      "share_infinite": 0.015363128491620111,
+      "share_empty": 0.0009141823038732497
+    },
+    "raw_h2_a0.2": {
+      "seconds": 2.0,
+      "share_infinite": 0.0,
+      "share_empty": 0.0
+    },
+    "split_global_h2_a0.2": {
+      "seconds": 2.9,
+      "share_infinite": 0.0,
+      "share_empty": 0.0
+    },
+    "split_node_h2_a0.2": {
+      "seconds": 3.1,
+      "share_infinite": 0.015363128491620111,
+      "share_empty": 0.0009284729377221148
+    },
+    "aci_global_h2_a0.2": {
+      "seconds": 26.6,
+      "share_infinite": 0.0,
+      "share_empty": 0.013901390842163484
+    },
+    "aci_node_h2_a0.2": {
+      "seconds": 18.8,
+      "share_infinite": 0.015363128491620111,
+      "share_empty": 0.003677771800386833
+    },
+    "aci_node_immediate_h2_a0.2": {
+      "seconds": 18.9,
+      "share_infinite": 0.015363128491620111,
+      "share_empty": 0.0035044418476763827
+    },
+    "dtaci_node_h2_a0.2": {
+      "seconds": 108.3,
+      "share_infinite": 0.015483299278138756,
+      "share_empty": 0.003893475723150887
+    },
+    "qt_node_h2_a0.2": {
+      "seconds": 7.4,
+      "share_infinite": 0.0,
+      "share_empty": 0.01008011518549641
+    },
+    "graph_aci_h2_a0.2": {
+      "seconds": 21.3,
+      "share_infinite": 0.015363128491620111,
+      "share_empty": 0.003677771800386833
+    },
+    "raw_h2_a0.1": {
+      "seconds": 2.0,
+      "share_infinite": 0.0,
+      "share_empty": 0.0
+    },
+    "split_global_h2_a0.1": {
+      "seconds": 2.8,
+      "share_infinite": 0.0,
+      "share_empty": 0.0
+    },
+    "split_node_h2_a0.1": {
+      "seconds": 2.9,
+      "share_infinite": 0.015363128491620111,
+      "share_empty": 0.00040699924374164846
+    },
+    "aci_global_h2_a0.1": {
+      "seconds": 27.3,
+      "share_infinite": 0.0,
+      "share_empty": 0.011058381272517707
+    },
+    "aci_node_h2_a0.1": {
+      "seconds": 18.6,
+      "share_infinite": 0.015363128491620111,
+      "share_empty": 0.0009786644322156896
+    },
+    "aci_node_immediate_h2_a0.1": {
+      "seconds": 18.9,
+      "share_infinite": 0.015363128491620111,
+      "share_empty": 0.0009131366477379669
+    },
+    "dtaci_node_h2_a0.1": {
+      "seconds": 98.0,
+      "share_infinite": 0.01536872524160134,
+      "share_empty": 0.0033408414763389928
+    },
+    "qt_node_h2_a0.1": {
+      "seconds": 7.3,
+      "share_infinite": 0.0,
+      "share_empty": 0.005030811004923348
+    },
+    "graph_aci_h2_a0.1": {
+      "seconds": 18.7,
+      "share_infinite": 0.015363128491620111,
+      "share_empty": 0.0009786644322156896
+    },
+    "raw_h4_a0.2": {
+      "seconds": 2.0,
+      "share_infinite": 0.0,
+      "share_empty": 0.0
+    },
+    "split_global_h4_a0.2": {
+      "seconds": 3.1,
+      "share_infinite": 0.0,
+      "share_empty": 0.0
+    },
+    "split_node_h4_a0.2": {
+      "seconds": 3.2,
+      "share_infinite": 0.015363128491620111,
+      "share_empty": 0.0009284530204623951
+    },
+    "aci_global_h4_a0.2": {
+      "seconds": 27.0,
+      "share_infinite": 0.0,
+      "share_empty": 0.013917354525828802
+    },
+    "aci_node_h4_a0.2": {
+      "seconds": 19.0,
+      "share_infinite": 0.015363128491620111,
+      "share_empty": 0.003911202084301395
+    },
+    "aci_node_immediate_h4_a0.2": {
+      "seconds": 19.1,
+      "share_infinite": 0.015363128491620111,
+      "share_empty": 0.003504372137267364
+    },
+    "dtaci_node_h4_a0.2": {
+      "seconds": 100.1,
+      "share_infinite": 0.015634969210904064,
+      "share_empty": 0.0070910623089561345
+    },
+    "qt_node_h4_a0.2": {
+      "seconds": 7.8,
+      "share_infinite": 0.0,
+      "share_empty": 0.0115795263317128
+    },
+    "graph_aci_h4_a0.2": {
+      "seconds": 19.1,
+      "share_infinite": 0.015363128491620111,
+      "share_empty": 0.003911202084301395
+    },
+    "raw_h4_a0.1": {
+      "seconds": 2.1,
+      "share_infinite": 0.0,
+      "share_empty": 0.0
+    },
+    "split_global_h4_a0.1": {
+      "seconds": 2.9,
+      "share_infinite": 0.0,
+      "share_empty": 0.0
+    },
+    "split_node_h4_a0.1": {
+      "seconds": 3.1,
+      "share_infinite": 0.015363128491620111,
+      "share_empty": 0.000407088871410387
+    },
+    "aci_global_h4_a0.1": {
+      "seconds": 28.5,
+      "share_infinite": 0.0,
+      "share_empty": 0.011037936205415462
+    },
+    "aci_node_h4_a0.1": {
+      "seconds": 19.6,
+      "share_infinite": 0.015363128491620111,
+      "share_empty": 0.001086476559078277
+    },
+    "aci_node_immediate_h4_a0.1": {
+      "seconds": 19.3,
+      "share_infinite": 0.015363128491620111,
+      "share_empty": 0.0009136544964906784
+    },
+    "dtaci_node_h4_a0.1": {
+      "seconds": 107.8,
+      "share_infinite": 0.015372648941766116,
+      "share_empty": 0.006692966080309179
+    },
+    "qt_node_h4_a0.1": {
+      "seconds": 7.5,
+      "share_infinite": 0.0,
+      "share_empty": 0.009927957279867972
+    },
+    "graph_aci_h4_a0.1": {
+      "seconds": 19.4,
+      "share_infinite": 0.015363128491620111,
+      "share_empty": 0.001086476559078277
+    },
+    "raw_h12_a0.2": {
+      "seconds": 2.0,
+      "share_infinite": 0.0,
+      "share_empty": 0.0
+    },
+    "split_global_h12_a0.2": {
+      "seconds": 2.9,
+      "share_infinite": 0.0,
+      "share_empty": 0.0
+    },
+    "split_node_h12_a0.2": {
+      "seconds": 2.9,
+      "share_infinite": 0.015363128491620111,
+      "share_empty": 0.0009282339306054787
+    },
+    "aci_global_h12_a0.2": {
+      "seconds": 27.0,
+      "share_infinite": 0.0,
+      "share_empty": 0.01393639542612081
+    },
+    "aci_node_h12_a0.2": {
+      "seconds": 19.2,
+      "share_infinite": 0.015363128491620111,
+      "share_empty": 0.004503611098773475
+    },
+    "aci_node_immediate_h12_a0.2": {
+      "seconds": 19.1,
+      "share_infinite": 0.015363128491620111,
+      "share_empty": 0.003531071223921585
+    },
+    "dtaci_node_h12_a0.2": {
+      "seconds": 112.6,
+      "share_infinite": 0.01669570271179466,
+      "share_empty": 0.019937884042112258
+    },
+    "qt_node_h12_a0.2": {
+      "seconds": 7.6,
+      "share_infinite": 0.0,
+      "share_empty": 0.01617350203783443
+    },
+    "graph_aci_h12_a0.2": {
+      "seconds": 81.3,
+      "share_infinite": 0.015363128491620111,
+      "share_empty": 0.0038929977089176143
+    },
+    "raw_h12_a0.1": {
+      "seconds": 2.0,
+      "share_infinite": 0.0,
+      "share_empty": 0.0
+    },
+    "split_global_h12_a0.1": {
+      "seconds": 3.0,
+      "share_infinite": 0.0,
+      "share_empty": 0.0
+    },
+    "split_node_h12_a0.1": {
+      "seconds": 3.0,
+      "share_infinite": 0.015363128491620111,
+      "share_empty": 0.00040698928511178863
+    },
+    "aci_global_h12_a0.1": {
+      "seconds": 27.5,
+      "share_infinite": 0.0,
+      "share_empty": 0.010965606676743473
+    },
+    "aci_node_h12_a0.1": {
+      "seconds": 19.8,
+      "share_infinite": 0.015363128491620111,
+      "share_empty": 0.00116171400766934
+    },
+    "aci_node_immediate_h12_a0.1": {
+      "seconds": 19.7,
+      "share_infinite": 0.015363128491620111,
+      "share_empty": 0.0009161839884750768
+    },
+    "dtaci_node_h12_a0.1": {
+      "seconds": 111.3,
+      "share_infinite": 0.015438336064321595,
+      "share_empty": 0.02251958912286579
+    },
+    "qt_node_h12_a0.1": {
+      "seconds": 7.5,
+      "share_infinite": 0.0,
+      "share_empty": 0.01186715147932459
+    },
+    "graph_aci_h12_a0.1": {
+      "seconds": 30.9,
+      "share_infinite": 0.015363128491620111,
+      "share_empty": 0.0010766473914066187
+    }
+  },
+  "total_s": 4530.7
+}
