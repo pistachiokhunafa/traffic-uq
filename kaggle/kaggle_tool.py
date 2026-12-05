@@ -122,6 +122,11 @@ def build_notebook(name: str, subst: dict | None = None) -> dict:
             "nbformat": 4, "nbformat_minor": 5}
 
 
+def src_slug(s: str) -> str:
+    """Session input -> kernel slug: 'S1' = GPU session trafficuq-gpu-s1; 'cpu-l1' = that kernel as named."""
+    return f"{USER}/trafficuq-{s.lower()}" if "-" in s else f"{USER}/trafficuq-gpu-{s.lower()}"
+
+
 def cmd_push(name: str, gpu: bool, subst: dict | None = None, kernel_sources: list | None = None) -> None:
     kd = HERE / "kernels" / name
     kd.mkdir(parents=True, exist_ok=True)
@@ -169,11 +174,11 @@ if __name__ == "__main__":
         if sess.get("cpu"):
             cmd_push(f"cpu_{name}", False, {"_TEMPLATE": "cpu_session.py", "SESSION": name,
                                             "COMMANDS": json.dumps(sess["commands"])},
-                     kernel_sources=[f"{USER}/trafficuq-gpu-{s.lower()}" for s in sess.get("inputs", [])])
+                     kernel_sources=[src_slug(s) for s in sess.get("inputs", [])])
         else:
             cmd_push(f"gpu_{name}", True, {"SESSION": name, "JOBS": json.dumps(sess["jobs"]),
                                            "COMMON": sess.get("common", cfg["_common"])},
-                     kernel_sources=[f"{USER}/trafficuq-gpu-{s.lower()}" for s in sess.get("inputs", [])])
+                     kernel_sources=[src_slug(s) for s in sess.get("inputs", [])])
     elif c == "status":
         cmd_status(sys.argv[2])
     elif c == "fetch":

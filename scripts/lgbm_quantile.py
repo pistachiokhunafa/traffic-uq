@@ -18,6 +18,7 @@ Usage: python lgbm_quantile.py --data DIR --split E1 --out DIR [--max-train-rows
 from __future__ import annotations
 
 import argparse
+import json
 import sys
 import time
 from pathlib import Path
@@ -113,6 +114,8 @@ def main() -> None:
     p.add_argument("--horizons", default=",".join(map(str, SAVE_HORIZONS)),
                    help="subset of saved horizons (to split one split over several sessions)")
     p.add_argument("--max-bin", type=int, default=255)
+    p.add_argument("--load-models", default=None,
+                   help="run folder of an earlier fit (its models/ and config.json): skip training, only predict")
     a = p.parse_args()
     out = Path(a.out)
     (out / "models").mkdir(parents=True, exist_ok=True)
@@ -129,27 +132,38 @@ def main() -> None:
                   num_threads=a.threads, seed=a.seed, verbose=-1, max_bin=a.max_bin)
     hz = [int(x) for x in a.horizons.split(",")]
     models, train_log = {}, []
-    for h in hz:
-        tt, ii = sample(orig["train"], d.n_nodes, a.max_train_rows, rng)
-        X, y = fb.rows(tt, ii, h)
-        keep = ~np.isnan(y)
-        X, y = X[keep], y[keep]
-        tv, iv = sample(orig["val"], d.n_nodes, a.val_rows, rng)
-        Xv, yv = fb.rows(tv, iv, h)
-        kv = ~np.isnan(yv)
-        dtr = lgb.Dataset(X, y, feature_name=FEATURES, categorical_feature=CATEGORICAL, free_raw_data=False)
-        dva = lgb.Dataset(Xv[kv], yv[kv], reference=dtr)
-        for q in QUANTILES:
-            ts = time.time()
-            m = lgb.train({**params, "alpha": q}, dtr, num_boost_round=a.rounds, valid_sets=[dva],
-                          callbacks=[lgb.early_stopping(30, verbose=False)])
-            m.save_model(str(out / "models" / f"h{h}_q{q}.txt"))
-            models[(h, q)] = m
-            rec = {"h": h, "q": q, "rows": int(len(y)), "best_iter": int(m.best_iteration),
-                   "val_pinball": float(m.best_score["valid_0"]["quantile"]), "train_s": round(time.time() - ts, 1)}
-            train_log.append(rec)
-            print(rec, flush=True)
-        del X, y, Xv, yv, dtr, dva
+    if a.load_models:                                   # predict-only: same models, same features
+        src = Path(a.load_models)
+        old = json.loads((src / "config.json").read_text())
+        assert old["split"] == a.split and [int(x) for x in str(old["save_horizons"]).split(",")] == hz, \
+            "load-models: split / horizons differ from the saved fit"
+        for h in hz:
+            for q in QUANTILES:
+                models[(h, q)] = lgb.Booster(model_file=str(src / "models" / f"h{h}_q{q}.txt"))
+        train_log = [{"loaded_from": str(src), "code_commit_of_fit": old.get("code_commit")}]
+        params = old.get("params", params)
+    else:
+        for h in hz:
+            tt, ii = sample(orig["train"], d.n_nodes, a.max_train_rows, rng)
+            X, y = fb.rows(tt, ii, h)
+            keep = ~np.isnan(y)
+            X, y = X[keep], y[keep]
+            tv, iv = sample(orig["val"], d.n_nodes, a.val_rows, rng)
+            Xv, yv = fb.rows(tv, iv, h)
+            kv = ~np.isnan(yv)
+            dtr = lgb.Dataset(X, y, feature_name=FEATURES, categorical_feature=CATEGORICAL, free_raw_data=False)
+            dva = lgb.Dataset(Xv[kv], yv[kv], reference=dtr)
+            for q in QUANTILES:
+                ts = time.time()
+                m = lgb.train({**params, "alpha": q}, dtr, num_boost_round=a.rounds, valid_sets=[dva],
+                              callbacks=[lgb.early_stopping(30, verbose=False)])
+                m.save_model(str(out / "models" / f"h{h}_q{q}.txt"))  # saved up to the best iteration
+                models[(h, q)] = m
+                rec = {"h": h, "q": q, "rows": int(len(y)), "best_iter": int(m.best_iteration),
+                       "val_pinball": float(m.best_score["valid_0"]["quantile"]), "train_s": round(time.time() - ts, 1)}
+                train_log.append(rec)
+                print(rec, flush=True)
+            del X, y, Xv, yv, dtr, dva
     train_s = time.time() - t0 - feat_s
 
     pred_s, crossing = {}, {}
@@ -167,7 +181,7 @@ def main() -> None:
             for k, h in enumerate(hz):
                 X, _ = fb.rows(tt, ii, h)
                 qs = np.stack([models[(h, q)].predict(X, num_threads=a.threads,
-                                                      num_iteration=models[(h, q)].best_iteration)
+                                                      num_iteration=models[(h, q)].best_iteration or None)
                                for q in QUANTILES], axis=-1)
                 n_cross += int((np.diff(qs, axis=-1) < 0).any(-1).sum())
                 n_tot += len(qs)

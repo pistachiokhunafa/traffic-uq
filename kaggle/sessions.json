@@ -334,5 +334,27 @@
   "commands": [
    "cd {CODE}; (PYTHONDONTWRITEBYTECODE=1 {PY} -u scripts/score_conformal.py --data {DATA} --run {RUN:gwnet_seas_E1_s2} --out {OUT}/scores/gwnet_seas_E1_s2 > {OUT}/score_gwnet_seas_E1_s2.log 2>&1) & p0=$!; (PYTHONDONTWRITEBYTECODE=1 {PY} -u scripts/score_conformal.py --data {DATA} --run {RUN:stid_seas_E1_s0} --out {OUT}/scores/stid_seas_E1_s0 > {OUT}/score_stid_seas_E1_s0.log 2>&1) & p1=$!; wait $p0; r0=$?; wait $p1; r1=$?; (PYTHONDONTWRITEBYTECODE=1 {PY} -u scripts/score_conformal.py --data {DATA} --run {RUN:stid_seas_E1_s1} --out {OUT}/scores/stid_seas_E1_s1 > {OUT}/score_stid_seas_E1_s1.log 2>&1) & p0=$!; (PYTHONDONTWRITEBYTECODE=1 {PY} -u scripts/score_conformal.py --data {DATA} --run {RUN:stid_seas_E1_s2} --out {OUT}/scores/stid_seas_E1_s2 > {OUT}/score_stid_seas_E1_s2.log 2>&1) & p1=$!; wait $p0; r2=$?; wait $p1; r3=$?; exit $((r0+r1+r2+r3))"
   ]
+ },
+ "P1": {
+  "cpu": true,
+  "inputs": [
+   "cpu-l1"
+  ],
+  "estimate_h": 3.0,
+  "what": "LightGBM E1 1,2: re-predict val/calib/test from the saved cpu-l1 models (predictions were not kept), for model combination",
+  "commands": [
+   "cd {CODE}; PYTHONDONTWRITEBYTECODE=1 {PY} -u scripts/lgbm_quantile.py --data {DATA} --split E1 --horizons 1,2 --out {OUT}/runs/lgbmp_E1_h12 --load-models {RUN:lgbm_E1_h12}"
+  ]
+ },
+ "P2": {
+  "cpu": true,
+  "inputs": [
+   "cpu-l2"
+  ],
+  "estimate_h": 3.0,
+  "what": "LightGBM E1 4,12: re-predict val/calib/test from the saved cpu-l2 models (predictions were not kept), for model combination",
+  "commands": [
+   "cd {CODE}; PYTHONDONTWRITEBYTECODE=1 {PY} -u scripts/lgbm_quantile.py --data {DATA} --split E1 --horizons 4,12 --out {OUT}/runs/lgbmp_E1_h412 --load-models {RUN:lgbm_E1_h412}"
+  ]
  }
 }
