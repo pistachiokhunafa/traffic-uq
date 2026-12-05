@@ -21,6 +21,12 @@ Flow units: vehicles per 5 min, averaged over each 15-min step (LargeST conventi
 | 2026-12-05 | S2 (E2) | STID-quantile | 2019-01..10 | 2019-12 | 2020-2021 | none (raw) | 0 | Kaggle T4 (2 parallel queues) | 23.32 | 14.30 | 0.694 | – | 0.813 | – | 31.2 |
 | 2026-12-05 | S2 (E2) | STID-quantile | 2019-01..10 | 2019-12 | 2020-2021 | none (raw) | 1 | Kaggle T4 (2 parallel queues) | 23.31 | 14.31 | 0.701 | – | 0.819 | – | 36.3 |
 | 2026-12-05 | S2 (E2) | STID-quantile | 2019-01..10 | 2019-12 | 2020-2021 | none (raw) | 2 | Kaggle T4 (2 parallel queues) | 23.80 | 14.83 | 0.661 | – | 0.784 | – | 32.0 |
+| 2026-12-05 | S11 (E1) | GWNet-quantile + seasonal inputs | 2017-01..10 | 2017-12 | 2018-2021 | none (raw) | 0 | Kaggle T4 (2 parallel queues) | 14.58 | 8.71 | 0.776 | – | 0.887 | – | 189.7 |
+| 2026-12-05 | S11 (E1) | GWNet-quantile + seasonal inputs | 2017-01..10 | 2017-12 | 2018-2021 | none (raw) | 1 | Kaggle T4 (2 parallel queues) | 14.52 | 8.70 | 0.778 | – | 0.887 | – | 198.7 |
+| 2026-12-05 | S5 (E4) | GWNet-quantile | 2017-01..2019-10 | 2019-12 | 2020-2021 | none (raw) | 2 | Kaggle T4 (2 parallel queues) | 21.09 | 12.89 | 0.703 | – | 0.820 | – | 553.7 |
+| 2026-12-05 | S5 (E4) | STID-quantile | 2017-01..2019-10 | 2019-12 | 2020-2021 | none (raw) | 0 | Kaggle T4 (2 parallel queues) | 23.06 | 14.00 | 0.703 | – | 0.823 | – | 50.4 |
+| 2026-12-05 | S5 (E4) | STID-quantile | 2017-01..2019-10 | 2019-12 | 2020-2021 | none (raw) | 1 | Kaggle T4 (2 parallel queues) | 22.45 | 13.57 | 0.711 | – | 0.831 | – | 67.8 |
+| 2026-12-05 | S5 (E4) | STID-quantile | 2017-01..2019-10 | 2019-12 | 2020-2021 | none (raw) | 2 | Kaggle T4 (2 parallel queues) | 23.07 | 14.24 | 0.704 | – | 0.823 | – | 88.0 |
 
 S1 rows: uncalibrated quick metrics from training (mean over horizons 1–12, whole test period 2018–2021, all sensors); widths, RMSE and conformal methods come with the scoring run. Per-horizon numbers: `kaggle_runs/s1_gwnet_E1/`.
 Uncalibrated 90% coverage falls from 0.90 (h=1) to 0.80 (h=12) in test vs 0.86–0.87 at h=12 in validation: drift after 2017.
