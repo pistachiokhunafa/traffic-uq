@@ -5,6 +5,16 @@ D = data steps, E1 forward decay, E2 COVID break, E3 repair strategies, E4 more 
 
 ---
 
+## 2026-12-05 · P1, P2 pushed; T2, M1, M2 defined
+- LightGBM predictions were not kept by L1–L6 (only models and scores), but the combination needs them.
+  `lgbm_quantile.py --load-models RUN` re-predicts from the saved models without training (same features,
+  models saved up to their best iteration). **P1/P2 pushed 20:55 IST** (Kaggle CPU, code `5689dd8`): LightGBM E1
+  h=1,2 and h=4,12 from the L1/L2 models, predictions kept in the output for later sessions.
+- `kaggle_tool.py`: CPU kernels can now be session inputs (e.g. "cpu-p1").
+- Defined, waiting for inputs: **T2** (after S9: STID yearly retrain stitched and scored; both monthly fine-tunes
+  scored), **M1** (after P1+P2: GWNet+seas s0, s1 combined with LightGBM, scored), **M2** (after S12+P1+P2: s2),
+  **N7b** (after S12).
+
 ## 2026-12-05 · T1 · E3 yearly retrain, GWNet seed 0: retraining removes the 2019 drift
 - **Ran:** `trafficuq-cpu-t1`, Kaggle CPU, code `0285c21`, 1.33 h, all steps exit 0. Stitched 140,245 test origins by
   issue year (2018: 35,053 from the 2017 model incl. origins issued 31 Dec 2017; 2019: 35,028 from R18;

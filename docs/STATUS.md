@@ -129,3 +129,7 @@ Analysis code written: `scripts/stitch_runs.py` (E3 yearly-retrain assembly), `s
 ### 2026-12-05 20:45 IST
 - Done: T1 (GWNet yearly retrain: 2019 MAE h12 23.9 -> 21.6; best with quantile tracking).
 - Waiting in Kaggle's GPU queue: S12, S9. Running CPU: N6, N7a.
+
+### 2026-12-05 21:00 IST
+- Running CPU: N6, N7a, P1, P2. Queued GPU: S12, S9.
+- Ready to push when inputs exist: T2 (after S9), M1 (after P1+P2), M2 and N7b (after S12).
