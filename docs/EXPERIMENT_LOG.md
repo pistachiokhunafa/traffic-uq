@@ -5,6 +5,16 @@ D = data steps, E1 forward decay, E2 COVID break, E3 repair strategies, E4 more 
 
 ---
 
+## 2026-12-05 · T1 pushed; combination script ready
+- **T1 pushed** 19:20 IST (Kaggle CPU, code `0285c21`): E3 yearly retrain for GWNet seed 0. Stitches by issue year
+  2018 ← gwnet_E1_s0 (train 2017), 2019 ← gwnet_R18_s0, 2020 ← gwnet_E2_s0, 2021 ← gwnet_R20_s0, then scores all
+  conformal methods. Main results use it up to Feb 2020 (2019 = the retrained model); 2020–21 go to the appendix.
+- **`scripts/combine_runs.py`** (for the later model-combination step): quantile averaging of two forecasters,
+  one weight per horizon chosen on the validation month by pinball loss (grid 0, 0.1, …, 1); calibration month and
+  test untouched by tuning; output in the common run format for score_conformal.py. Handles LightGBM runs split
+  by horizon. Synthetic test (A sharp at short horizons, B at long ones): weights 1.0 / 0.9 / 0.7 / 0.1 for h=1/2/4/12,
+  blend beats both at h=2 and 4; quantiles stay monotone. Not run on real data yet (after the separate runs).
+
 ## 2026-12-05 · L6, F1 v3 · LightGBM E4 complete (COVID appendix); seasonal inputs verified on real data
 - **F1 v3** (code `0285c21`): all 19 seasonal-input channels match the independent timestamp recomputation
   exactly on 366 origins (incl. 1 Jan 2017). 3.5% of forecast steps fall on one of the 13 holidays a year.
