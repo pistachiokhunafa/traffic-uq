@@ -141,16 +141,17 @@
  },
  "S9": {
   "jobs": [
-   "0|stid_R18_s0|--model stid --split R18 --seed 0",
-   "0|ft_stid_E1_s0|--base-run {RUN:stid_E1_s0} --epochs-per-month 5 --lr-factor 0.1 --max-months 27",
-   "1|ft_gwnet_E1_s0|--base-run {RUN:gwnet_E1_s0} --epochs-per-month 5 --lr-factor 0.1 --max-months 27"
+   "0a|stid_R18_s0|--model stid --split R18 --seed 0",
+   "0a|ft_stid_E1_s0|--base-run {RUN:stid_E1_s0} --epochs-per-month 5 --lr-factor 0.1 --max-months 27",
+   "0b|ft_gwnet_E1_s0|--base-run {RUN:gwnet_E1_s0} --epochs-per-month 5 --lr-factor 0.1 --max-months 27"
   ],
   "inputs": [
    "S6",
    "S1"
   ],
-  "estimate_h": 1.2,
-  "note": "E3, no-COVID scope (decision 2026-12-05): STID R18 retrain + monthly fine-tune of STID and GWNet E1 for issue months Dec 2017 - Feb 2020 (27 months, 25 fine-tunes). S9+S10 merged; E2 fine-tunes and STID R20 dropped (COVID appendix only)."
+  "estimate_h": 1.8,
+  "note": "E3, no-COVID scope (decision 2026-12-05): STID R18 retrain + monthly fine-tune of STID and GWNet E1 for issue months Dec 2017 - Feb 2020 (27 months, 25 fine-tunes). S9+S10 merged; E2 fine-tunes and STID R20 dropped (COVID appendix only). Single-GPU version (queues 0a/0b on one GPU): the T4 x2 version queued for hours.",
+  "accelerator": "NvidiaTeslaP100"
  },
  "S10": {
   "merged_into": "S9",
