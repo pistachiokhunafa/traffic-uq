@@ -65,3 +65,8 @@ Analysis code written: `scripts/stitch_runs.py` (E3 yearly-retrain assembly), `s
 - Running: GPU S2(+S7), S6 (pushed 07:37); CPU cpu_tests v4 (07:37), N2, N3 (07:42), C3, C4 (to be killed).
 - Next: L1–L6 when CPU slots free; S5 when a GPU slot frees; then S8–S10.
 - Quota week 5–11 Dec: 30 h, reset Sat 12 Dec 05:30 IST.
+
+### 2026-12-05 08:35 IST
+- Done: N2, N3 (GWNet E2/E4 scored, 0.67 h / 0.63 h). C3/C4 killed at 12 h as expected.
+- Running: GPU S2(+S7), S6; CPU cpu_tests v4, L1–L4 (pushed 08:29).
+- Next: L5, L6 when CPU slots free; S5 when a GPU slot frees; scoring of S2/S6 outputs; S8–S10.

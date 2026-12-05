@@ -5,6 +5,31 @@ D = data steps, E1 forward decay, E2 COVID break, E3 repair strategies, E4 more 
 
 ---
 
+## 2026-12-05 · N2, N3 · Conformal methods on GWNet E2 (2019) and E4 (2017–19), test 2020–2021
+- **Ran:** Kaggle CPU, code `90b8bdb` (sparse graph pooling). N2: 0.67 h, N3: 0.63 h, two runs scored in parallel
+  each, so scoring is now ~4.5× faster than N1 (3.16 h). Read S3/S4 outputs through kernel_sources.
+- **Key numbers** (90%, all sensors, mean of 2 seeds; Winkler h=1 / 4 / 12):
+
+  | method | E2 | E4 |
+  |---|---|---|
+  | raw (cov h=12) | 70.9 / 115.2 / 226.1 (0.750) | 68.0 / 115.3 / 216.3 (0.735) |
+  | split CQR per sensor (cov h=12) | 71.3 / 114.6 / 211.7 (0.802) | 68.5 / 113.5 / 204.0 (0.784) |
+  | ACI per sensor, delayed | 71.4 / 112.6 / 199.5 | 68.6 / 111.1 / 189.2 |
+  | graph-pooled ACI | 71.3 / 111.7 / **193.9** | 68.6 / 109.9 / **183.3** |
+  | DtACI (CONTINA-style; cov h=12) | 71.0 / 113.2 / 196.3 (0.872) | 68.3 / 111.0 / 184.2 (0.876) |
+  | **quantile tracking** | **70.2 / 109.5 / 179.0** | **67.4 / 107.2 / 168.2** |
+  | ACI per sensor, immediate feedback (not deployable) | 71.4 / 109.5 / 170.5 | 68.6 / 107.3 / 160.6 |
+
+- **Lessons:**
+  - Graph pooling beats per-sensor ACI by about 3% at 3 h in both COVID splits (1–2% in E1), but quantile
+    tracking is better still. The same ranking holds in all three splits.
+  - **Assuming immediate feedback overstates ACI** at 3 h by about 15% in Winkler score (170 vs 200 in E2). The
+    delay-aware evaluation matters.
+  - In 2020, 53% (E2) and 83% (E4) of sensors are more than 5 pp under target with raw intervals; split CQR still
+    leaves 41–68%. Per-sensor online methods: < 1%.
+  - E4's longer history gives slightly narrower intervals and better Winkler scores than E2, but worse raw
+    calibration in 2020.
+
 ## 2026-12-05 · S3, S4 · GWNet-quantile E2 s1/s2 and E4 s0/s1
 - **S3** (`trafficuq-gpu-s3`, code `248d0cc`, T4 x2, 2 parallel): **3.33 GPU h**. Both seeds ran all 50 epochs
   (best 48, 46), 224–234 s/epoch.
