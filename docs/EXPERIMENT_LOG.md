@@ -5,6 +5,14 @@ D = data steps, E1 forward decay, E2 COVID break, E3 repair strategies, E4 more 
 
 ---
 
+## 2026-12-05 · Holidays · Seasonal-input holiday flags extended
+- **Change (user request):** the three holiday channels of the seasonal inputs now also flag the day after
+  Thanksgiving, Christmas Eve and New Year's Eve (13 days a year: 10 US federal + 3). Computed from timestamps
+  in `trafficuq.data.holiday_days`, so the Kaggle data set is unchanged. Only the seasonal-input models use it;
+  LightGBM (already run) and the original models keep the federal list in `calendar.csv`.
+- Tests: `test_holiday_days_extra` (e.g. 23 Nov 2018, 29 Nov 2019, 27 Nov 2020 flagged); seasonal-input test uses
+  the new flags. F1 re-run on Kaggle (v2, code `3ad84ac`) with an independent re-implementation of the 3 extra days.
+
 ## 2026-12-05 · F1 · Seasonal-input cross-check on real data: all 19 channels match exactly
 - **Ran:** `trafficuq-cpu-f1`, Kaggle CPU, code `6ff64d7`, a few minutes. 366 forecast origins (300 random +
   edge cases: first week of 2017, holidays, DST days, year ends) × 716 sensors × 12 steps.
