@@ -115,9 +115,10 @@ def _fake_sd(T=2000, N=4, seed=0):
     flow = rng.uniform(10, 500, size=(T, N)).astype(np.float32)
     flow[rng.random(flow.shape) < 0.05] = np.nan
     t = np.arange(T)
-    cal = pd.DataFrame({"tod": t % 96, "dow": (t // 96) % 7, "holiday": ((t // 96) % 10 == 3).astype(int)})
+    cal = pd.DataFrame({"tod": t % 96, "dow": (t // 96) % 7, "holiday": 0})
     adj = np.eye(N, dtype=np.float32) + np.eye(N, k=1, dtype=np.float32)
-    return SimpleNamespace(flow=flow, cal=cal, adj=adj, n_nodes=N)
+    time = pd.date_range("2018-11-15", periods=T, freq="15min")            # covers Thanksgiving 2018 (22 Nov)
+    return SimpleNamespace(flow=flow, cal=cal, adj=adj, n_nodes=N, time=time)
 
 
 def test_seasonal_inputs_no_lookahead_and_layout():
@@ -138,8 +139,9 @@ def test_seasonal_inputs_no_lookahead_and_layout():
         assert np.isclose(x[1, c, n, k].item(), z(d.flow[t + k + 1 - 96 + j, n]))  # yesterday
     for c, j in zip(range(8, 13), (-2, -1, 0, 1, 2)):
         assert np.isclose(x[1, c, n, k].item(), z(d.flow[t + k + 1 - 672 + j, n]))  # last week
-    assert x[1, 16, n, k].item() == d.cal.holiday[t + k + 1]
-    assert x[1, 17, n, k].item() == d.cal.holiday[t + k + 1 - 96]
+    from trafficuq.data import holiday_flags
+    hf = holiday_flags(d.time)
+    assert x[1, 16, n, k].item() == hf[t + k + 1] and x[1, 17, n, k].item() == hf[t + k + 1 - 96]
     assert (x[2, 14 + 1] == 1).all() and (x[2, 8:13] == 0).all()                     # week before data start
     d2 = _fake_sd()
     d2.flow[1501:] = 9999.0                                                           # change the future
@@ -150,3 +152,14 @@ def test_seasonal_inputs_no_lookahead_and_layout():
         assert q.shape == (3, 12, 4, 7)
     x3, _ = Batcher(d, sc, torch.device("cpu"))(idx)                                  # original inputs unchanged
     assert x3.shape == (3, 3, 4, 12) and torch.equal(x3, x[:, :3])
+
+
+def test_holiday_days_extra():
+    from trafficuq.data import holiday_days
+    h = holiday_days("2017-01-01", "2021-12-31")
+    d = lambda s: pd.Timestamp(s).date()
+    for s in ("2018-11-22", "2018-11-23", "2018-12-24", "2018-12-25", "2018-12-31", "2019-01-01",
+              "2019-11-29", "2020-11-27", "2017-07-04"):
+        assert d(s) in h, s
+    assert d("2018-11-21") not in h and d("2019-11-30") not in h
+    assert sum(1 for x in h if x.year == 2019) == 13          # 10 federal + 3 extra

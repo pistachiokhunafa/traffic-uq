@@ -30,7 +30,7 @@ import torch
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / "src"))
-from trafficuq.data import IN_LEN, OUT_LEN, SPLITS, Scaler, load_sd, period_bounds, split_origins  # noqa: E402
+from trafficuq.data import IN_LEN, OUT_LEN, SPLITS, Scaler, holiday_flags, load_sd, period_bounds, split_origins  # noqa: E402
 from trafficuq.losses import QUANTILES, masked_pinball  # noqa: E402
 from trafficuq.models.gwnet import QuantileGWNet, double_transition  # noqa: E402
 from trafficuq.models.stid import QuantileSTID  # noqa: E402
@@ -92,7 +92,8 @@ class Batcher:
     on the input steps t-12+k):
       3-7    yesterday at t+k-96+j, j = -2..+2 (+-30 min)     8-12  last week at t+k-672+j, j = -2..+2
       13-15  missing flags: recent flow, yesterday (j=0), last week (j=0)
-      16-18  holiday flags of the day of t+k, of t+k-96 and of t+k-672
+      16-18  holiday flags of the day of t+k, of t+k-96 and of t+k-672 (US federal holidays plus the day
+             after Thanksgiving, Christmas Eve and New Year's Eve: data.holiday_days)
     Latest value used: t+12-96+2 = t-82 (no look-ahead). Indices before the data start count as missing.
     """
 
@@ -104,7 +105,7 @@ class Batcher:
         self.z = torch.nan_to_num(z, nan=0.0)                                  # missing input -> mean
         self.tod = torch.as_tensor(d.cal["tod"].values / 96.0, dtype=torch.float32, device=device)
         self.dow = torch.as_tensor(d.cal["dow"].values / 7.0, dtype=torch.float32, device=device)
-        self.hol = torch.as_tensor(d.cal["holiday"].values.astype(np.float32), device=device)
+        self.hol = torch.as_tensor(holiday_flags(d.time), device=device)        # federal + 3 extra days
         self.xoff = torch.arange(-IN_LEN + 1, 1, device=device)
         self.yoff = torch.arange(1, OUT_LEN + 1, device=device)
         self.n = flow.shape[1]

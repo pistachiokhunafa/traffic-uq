@@ -17,6 +17,26 @@ import numpy as np
 import pandas as pd
 
 IN_LEN = 12
+
+
+def holiday_days(start="2016-12-01", end="2022-01-31") -> set:
+    """Days with holiday-like traffic: US federal holidays (observed dates, as in calendar.csv) plus the day
+    after Thanksgiving, Christmas Eve and New Year's Eve (added 2026-12-05 for the seasonal inputs)."""
+    from pandas.tseries.holiday import USFederalHolidayCalendar
+    fed = USFederalHolidayCalendar().holidays(start=start, end=end)
+    days = set(fed.date)
+    for y in range(pd.Timestamp(start).year, pd.Timestamp(end).year + 1):
+        nov = pd.date_range(f"{y}-11-01", f"{y}-11-30")
+        thanks = nov[nov.day_of_week == 3][3]                       # 4th Thursday of November
+        days |= {(thanks + pd.Timedelta(days=1)).date(), pd.Timestamp(f"{y}-12-24").date(),
+                 pd.Timestamp(f"{y}-12-31").date()}
+    return days
+
+
+def holiday_flags(time: pd.DatetimeIndex) -> np.ndarray:
+    """(T,) float32, 1 on holiday_days()."""
+    days = holiday_days(str(time[0].date()), str(time[-1].date()))
+    return np.isin(time.normalize().date, list(days)).astype(np.float32)
 OUT_LEN = 12
 
 
