@@ -36,17 +36,20 @@ March 2020 – December 2021 is excluded (decision 2026-12-05, `docs/02_decision
 `tables/` (main), `tables_covid_appendix/` (all months, E1/E2/E4). Figures: `figures/` (main),
 `figures/covid_appendix/`. Winkler h=1 / 4 / 12 (coverage h=12):
 
-| method | GWNet (3 seeds) | STID (3 seeds) | LightGBM (1 seed) |
-|---|---|---|---|
-| raw | 73.8 / 100.8 / 139.0 (0.859) | 74.6 / 100.6 / 138.9 (0.877) | 74.7 / 97.3 / 115.9 (0.881) |
-| split CQR per sensor | 79.1 / 104.6 / 137.5 (0.900) | 79.8 / 104.8 / 139.9 (0.900) | 80.0 / 102.6 / 121.8 (0.920) |
-| ACI per sensor, delayed | 87.0 / 112.0 / 143.7 (0.899) | 87.7 / 111.8 / 145.1 (0.899) | 88.0 / 109.8 / 128.1 (0.899) |
-| graph-pooled ACI | 86.5 / 111.2 / 143.0 (0.899) | 87.2 / 111.0 / 144.6 (0.899) | 87.5 / 109.2 / 126.9 (0.899) |
-| DtACI (CONTINA-style) | 79.0 / 105.7 / 140.6 (0.879) | 79.6 / 105.5 / 141.6 (0.878) | 79.9 / 103.4 / 124.3 (0.877) |
-| **quantile tracking** | **73.2 / 98.1 / 127.9 (0.899)** | **73.9 / 98.0 / 129.8 (0.899)** | **74.2 / 96.0 / 113.5 (0.899)** |
+| method | **GWNet + seasonal inputs** (2 seeds) | GWNet (3 seeds) | STID (3 seeds) | LightGBM (1 seed) |
+|---|---|---|---|---|
+| raw | 69.1 / 87.0 / 104.9 (0.883) | 73.8 / 100.8 / 139.0 (0.859) | 74.6 / 100.6 / 138.9 (0.877) | 74.7 / 97.3 / 115.9 (0.881) |
+| split CQR per sensor | 74.6 / 92.3 / 110.2 (0.916) | 79.1 / 104.6 / 137.5 (0.900) | 79.8 / 104.8 / 139.9 (0.900) | 80.0 / 102.6 / 121.8 (0.920) |
+| ACI per sensor, delayed | 82.7 / 100.4 / 119.0 | 87.0 / 112.0 / 143.7 | 87.7 / 111.8 / 145.1 | 88.0 / 109.8 / 128.1 |
+| graph-pooled ACI | 82.2 / 99.8 / 122.4 | 86.5 / 111.2 / 143.0 | 87.2 / 111.0 / 144.6 | 87.5 / 109.2 / 126.9 |
+| DtACI (CONTINA-style) | 74.6 / 94.4 / 116.7 (0.880) | 79.0 / 105.7 / 140.6 (0.879) | 79.6 / 105.5 / 141.6 (0.878) | 79.9 / 103.4 / 124.3 (0.877) |
+| **quantile tracking** | **68.7 / 86.4 / 103.6** | 73.2 / 98.1 / 127.9 | 73.9 / 98.0 / 129.8 | 74.2 / 96.0 / 113.5 |
 
-MAE (raw median) h=1 / 4 / 12: GWNet 12.7 / 16.7 / 21.9; STID 12.8 / 16.6 / 22.0; LightGBM 12.6 / 15.8 / 17.9;
-seasonal-naive 23.7. The models are equal at 15 min; LightGBM pulls ahead with the horizon.
+MAE (raw median) h=1 / 2 / 4 / 12: **GWNet + seasonal 11.9 / 13.1 / 14.3 / 16.8**; GWNet 12.7 / 14.4 / 16.7 / 21.9;
+STID 12.8 / 14.5 / 16.6 / 22.0; LightGBM 12.6 / 14.2 / 15.8 / 17.9; seasonal-naive 23.7.
+CRPS h=12: GWNet + seasonal 10.2, LightGBM 11.0, GWNet 13.3. Sensors > 5 pp under target at h=12, raw:
+GWNet + seasonal 8.7% (2018) / 14.0% (2019) vs GWNet 20.6% / 32.9%.
+E3 yearly retrain (GWNet seed 0, T1): see EXPERIMENT_LOG (2019 MAE h=12 23.9 -> 21.6).
 
 **The sections below are older and include COVID months (full test periods); they now belong to the COVID appendix.**
 

@@ -5,6 +5,22 @@ D = data steps, E1 forward decay, E2 COVID break, E3 repair strategies, E4 more 
 
 ---
 
+## 2026-12-06 · N7a, N6 · GWNet + seasonal inputs is the best model and best calibrated
+- **N7a ran** (Kaggle CPU, code `0285c21`, 0.75 h, exit 0): all conformal methods on gwnet_seas_E1_s0, s1.
+  **N6 ran** (1.25 h, exit 0): gwnet_E4_s2, stid_E4_s0–s2 (COVID appendix).
+- **Main results** (no COVID, 2 seeds; GWNet + seasonal vs the previous best, LightGBM):
+  - MAE h=1 / 4 / 12: **11.9 / 14.3 / 16.8** vs 12.6 / 15.8 / 17.9; original GWNet 12.7 / 16.7 / 21.9.
+  - Winkler (90%) after quantile tracking h=1 / 4 / 12: **68.7 / 86.4 / 103.6** vs 74.2 / 96.0 / 113.5 (−7 to −10%);
+    original GWNet 73.2 / 98.1 / 127.9 (−19% at 3 h).
+  - Raw 90% coverage at 3 h 0.883 (GWNet 0.859). Sensors > 5 pp under target at 3 h, raw: 8.7% / 14.0% in
+    2018 / 2019 (GWNet 20.6% / 32.9%).
+- **Lessons:**
+  - Giving the graph model yesterday and last week makes it best at every horizon; the remaining calibration gain
+    is smaller because the raw model is already better calibrated (quantile tracking −1% at 3 h vs −8% for GWNet).
+  - Ranking of methods is unchanged: quantile tracking ≥ raw > split CQR > DtACI > ACI. Graph-pooled ACI is now
+    slightly worse than per-sensor ACI at 3 h (122.4 vs 119.0); it helped only for the weaker models.
+- S12 and S9 still QUEUED on Kaggle's GPU queue at 01:07 IST (pushed 20:30).
+
 ## 2026-12-05 · P1, P2 pushed; T2, M1, M2 defined
 - LightGBM predictions were not kept by L1–L6 (only models and scores), but the combination needs them.
   `lgbm_quantile.py --load-models RUN` re-predicts from the saved models without training (same features,

@@ -1,0 +1,25 @@
+{
+ "session": "N6",
+ "code_commit": "403999809e057bab7cd101587245f06a60952ae0",
+ "system": {
+  "code_commit": "403999809e057bab7cd101587245f06a60952ae0",
+  "data": "/kaggle/input/datasets/vishalkumar5459/trafficuq-sd-data",
+  "data_copy_s": 2.3,
+  "python": "3.13.18",
+  "torch": "2.11.0+cpu",
+  "cpu_count": 4,
+  "ram_gb": 33.7,
+  "disk_working_free_gb": 20.9,
+  "disk_tmp_free_gb": 2697.8,
+  "gpus": [],
+  "gpu_mem_gb": []
+ },
+ "steps": [
+  {
+   "cmd": "cd /tmp/trafficuq; (PYTHONDONTWRITEBYTECODE=1 /usr/bin/python3 -u scripts/score_conformal.py --data /tmp/sd-data --run /kaggle/input/notebooks/vishalkumar5459/trafficuq-gpu-s5/runs/gwnet_E4_s2 --out /kaggle/working/scores/gwnet_E4_s2 > /kaggle/working/score_gwnet_E4_s2.log 2>&1) & p0=$!; (PYTHONDONTWRITEBYTECODE=1 /usr/bin/python3 -u scripts/score_conformal.py --data /tmp/sd-data --run /kaggle/input/notebooks/vishalkumar5459/trafficuq-gpu-s5/runs/stid_E4_s0 --out /kaggle/working/scores/stid_E4_s0 > /kaggle/working/score_stid_E4_s0.log 2>&1) & p1=$!; wait $p0; r0=$?; wait $p1; r1=$?; (PYTHONDONTWRITEBYTECODE=1 /usr/bin/python3 -u scripts/score_conformal.py --data /tmp/sd-data --run /kaggle/input/notebooks/vishalkumar5459/trafficuq-gpu-s5/runs/stid_E4_s1 --out /kaggle/working/scores/stid_E4_s1 > /kaggle/working/score_stid_E4_s1.log 2>&1) & p2=$!; (PYTHONDONTWRITEBYTECODE=1 /usr/bin/python3 -u scripts/score_conformal.py --data /tmp/sd-data --run /kaggle/input/notebooks/vishalkumar5459/trafficuq-gpu-s5/runs/stid_E4_s2 --out /kaggle/working/scores/stid_E4_s2 > /kaggle/working/score_stid_E4_s2.log 2>&1) & p3=$!; wait $p2; r2=$?; wait $p3; r3=$?; exit $((r0+r1+r2+r3))",
+   "returncode": 0,
+   "seconds": 4508.7
+  }
+ ],
+ "session_s": 4509.9
+}

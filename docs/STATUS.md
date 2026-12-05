@@ -133,3 +133,8 @@ Analysis code written: `scripts/stitch_runs.py` (E3 yearly-retrain assembly), `s
 ### 2026-12-05 21:00 IST
 - Running CPU: N6, N7a, P1, P2. Queued GPU: S12, S9.
 - Ready to push when inputs exist: T2 (after S9), M1 (after P1+P2), M2 and N7b (after S12).
+
+### 2026-12-06 01:10 IST
+- Done: N7a (GWNet + seasonal: best model and best calibrated), N6.
+- Running CPU: P1, P2. GPU S12, S9 queued since 20:30 (no start yet).
+- Next: M1 after P1+P2; N7b, M2 after S12; T2 after S9; final tables and report.
