@@ -72,7 +72,7 @@ def main() -> None:
     p.add_argument("--clip", type=float, default=5.0)
     p.add_argument("--amp", action="store_true")
     p.add_argument("--save-horizons", default=None, help="default: the base run's")
-    p.add_argument("--max-months", type=int, default=0, help="only the first N months (smoke tests)")
+    p.add_argument("--max-months", type=int, default=0, help="only the first N issue months (smoke tests; 27 = Dec 2017 - Feb 2020 for E1, the no-COVID scope)")
     p.add_argument("--max-train-batches", type=int, default=0, help="cap batches per fine-tune epoch (smoke tests)")
     p.add_argument("--device", default="auto")
     p.add_argument("--seed", type=int, default=None)

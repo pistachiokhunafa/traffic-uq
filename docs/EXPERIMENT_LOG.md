@@ -5,6 +5,22 @@ D = data steps, E1 forward decay, E2 COVID break, E3 repair strategies, E4 more 
 
 ---
 
+## 2026-12-05 · L1, N5, F1 · LightGBM E1 complete; S2 runs scored; feature cross-check; E3 scope cut
+- **L1 ran** (Kaggle CPU, LightGBM E1 h=1, 2 + scoring, 5.3 h, all steps exit 0). **N5 ran** (Kaggle CPU, code
+  `5db8924`, all conformal methods on gwnet_E1_s2, gwnet_E2_s0, stid_E2_s0–s2, exit 0).
+- **Main table (no COVID) now complete for E1:** GWNet 3 seeds, STID 3, LightGBM all horizons. MAE h=1 / 4 / 12:
+  GWNet 12.7 / 16.7 / 21.9, STID 12.8 / 16.6 / 22.0, LightGBM 12.6 / 15.8 / 17.9: equal at 15 min, LightGBM ahead
+  at long horizons. Quantile tracking best for every model (Winkler h=12: 127.9 / 129.8 / 113.5).
+- **F1 pushed** (Kaggle CPU, code `6ff64d7`): `scripts/check_seasonal_inputs.py` recomputes every seasonal input
+  channel independently from timestamps (pandas, 1 day / 7 days back) for 300 random origins plus edge cases
+  (first week of 2017, holidays, DST days, year ends) and compares with Batcher; also checks the time grid is a
+  regular 15-min grid, lists the holidays, and reports each input's MAE used directly as a forecast.
+  Dry run on synthetic data: all channels match.
+- **E3 scope cut** (user approved option 1, 2026-12-05): S9 and S10 merged into one session S9: STID R18 retrain,
+  monthly fine-tune of STID and GWNet E1 for issue months Dec 2017 – Feb 2020 only (`--max-months 27`,
+  25 fine-tunes, verified). E2 fine-tunes and STID R20 dropped (COVID appendix only). Saves ~1.5 GPU h and frees
+  room for S11/S12 (seasonal inputs) this week.
+
 ## 2026-12-05 · Design · Seasonal inputs for the neural models (GWNet+seas, STID+seas)
 - **Why:** LightGBM beats GWNet/STID at 3 h (MAE 17.9 vs 22.2, no-COVID E1) and is the only model that sees
   yesterday and last week. User's design: for every forecast step, the readings yesterday and one week
@@ -17,7 +33,7 @@ D = data steps, E1 forward decay, E2 COVID break, E3 repair strategies, E4 more 
   the 16 extra channels (hidden 4×32 → 5×32). Default `--inputs recent` gives the original models unchanged.
 - **Plan:** E1 only (main, no-COVID results). S11: GWNet+seas s0 ‖ s1; S12: GWNet+seas s2 ‖ STID+seas s0–s2;
   ~3.5 h each, ~7 GPU h in all; N7 scores them. Not pushed: waiting for approval and quota.
-- cpu_tests v6 pushed 15:2x IST (code `0c094be`) with a seasonal train/predict smoke for both models.
+- cpu_tests v6 pushed 14:35 IST (code `0c094be`) with a seasonal train/predict smoke for both models.
 
 ## 2026-12-05 · Decision · COVID months dropped from main results; tables rebuilt
 - **Why:** user decision. March 2020 – December 2021 follows a different distribution (lockdown, recovery),

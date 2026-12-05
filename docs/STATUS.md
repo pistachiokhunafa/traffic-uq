@@ -98,3 +98,8 @@ Analysis code written: `scripts/stitch_runs.py` (E3 yearly-retrain assembly), `s
 - New: seasonal inputs for GWNet/STID coded and unit-tested; cpu_tests v6 (Kaggle smoke) running.
 - Running: GPU S5, S8; CPU L1, N5, L5, L6, cpu_tests v6.
 - Next: S11/S12 (seasonal-input models, ~7 GPU h) after approval; N6 after S5; S9, S10.
+
+### 2026-12-05 15:00 IST
+- Done: L1 (LightGBM E1 complete), N5 (S2 runs scored).
+- Running: GPU S5, S8; CPU L5, L6, cpu_tests v6, F1 (feature cross-check).
+- Next, when GPU slots free: S11, S12 (seasonal inputs; approved), then S9 (merged E3 E1 session). N6 after S5.

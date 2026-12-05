@@ -67,7 +67,6 @@
   "S5",
   "S8",
   "S9",
-  "S10",
   "S11",
   "S12"
  ],
@@ -143,28 +142,19 @@
  "S9": {
   "jobs": [
    "0|stid_R18_s0|--model stid --split R18 --seed 0",
-   "0|ft_stid_E1_s0|--base-run {RUN:stid_E1_s0} --epochs-per-month 5 --lr-factor 0.1",
-   "1|stid_R20_s0|--model stid --split R20 --seed 0",
-   "1|ft_stid_E2_s0|--base-run {RUN:stid_E2_s0} --epochs-per-month 5 --lr-factor 0.1"
+   "0|ft_stid_E1_s0|--base-run {RUN:stid_E1_s0} --epochs-per-month 5 --lr-factor 0.1 --max-months 27",
+   "1|ft_gwnet_E1_s0|--base-run {RUN:gwnet_E1_s0} --epochs-per-month 5 --lr-factor 0.1 --max-months 27"
   ],
   "inputs": [
    "S6",
-   "S2"
+   "S1"
   ],
-  "estimate_h": 1.08,
-  "note": "E3 STID yearly retrain + monthly fine-tune; needs S6 and S2 outputs"
+  "estimate_h": 1.2,
+  "note": "E3, no-COVID scope (decision 2026-12-05): STID R18 retrain + monthly fine-tune of STID and GWNet E1 for issue months Dec 2017 - Feb 2020 (27 months, 25 fine-tunes). S9+S10 merged; E2 fine-tunes and STID R20 dropped (COVID appendix only)."
  },
  "S10": {
-  "jobs": [
-   "0|ft_gwnet_E1_s0|--base-run {RUN:gwnet_E1_s0} --epochs-per-month 5 --lr-factor 0.1",
-   "1|ft_gwnet_E2_s0|--base-run {RUN:gwnet_E2_s0} --epochs-per-month 5 --lr-factor 0.1"
-  ],
-  "inputs": [
-   "S1",
-   "S2"
-  ],
-  "estimate_h": 1.64,
-  "note": "E3 GWNet monthly fine-tune (47 / 23 months); needs S1 and S2 outputs"
+  "merged_into": "S9",
+  "note": "dropped: E2 fine-tunes are COVID-only; GWNet E1 fine-tune moved to S9"
  },
  "L1": {
   "cpu": true,
