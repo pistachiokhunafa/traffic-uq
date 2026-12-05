@@ -30,6 +30,17 @@ for m in ("gwnet", "stid"):
                 "quantiles_monotone": bool((np.diff(p, axis=-1) >= 0).all()), "any_nan": bool(np.isnan(p).any()),
                 "summary": json.load(open(f"/tmp/smoke_{m}/summary.json"))}
 print(json.dumps({k: {kk: vv for kk, vv in v.items() if kk != "summary"} for k, v in smoke.items()}, indent=1))
+# seasonal inputs (yesterday / last week +-30 min, holiday and missing flags): train + predict smoke
+for m in ("gwnet", "stid"):
+    t = time.time()
+    r = sh(f"cd {CODE} && PYTHONDONTWRITEBYTECODE=1 {sys.executable} scripts/train_nn.py --model {m} --data {DATA} "
+           f"--split E1 --seed 0 --out /tmp/smoke_seas_{m} --epochs 1 --max-train-batches 3 --max-eval-origins 64 "
+           f"--pred-parts calib --device cpu --inputs seasonal")
+    p = np.load(f"/tmp/smoke_seas_{m}/pred_calib.npy").astype("float32")
+    smoke[f"seas_{m}"] = {"returncode": r.returncode, "seconds": round(time.time() - t, 1), "pred_shape": list(p.shape),
+                          "quantiles_monotone": bool((np.diff(p, axis=-1) >= 0).all()), "any_nan": bool(np.isnan(p).any()),
+                          "summary": json.load(open(f"/tmp/smoke_seas_{m}/summary.json"))}
+    assert json.load(open(f"/tmp/smoke_seas_{m}/config.json"))["inputs"] == "seasonal"
 json.dump(smoke, open(f"{OUT}/smoke_result.json", "w"), indent=1)
 # E3 fine-tuning smoke: continue the smoke runs for 3 months (2 fine-tunes, 2 batches each)
 for m in ("gwnet", "stid"):

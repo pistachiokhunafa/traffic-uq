@@ -1,7 +1,8 @@
 """Train a 7-quantile neural forecaster (Graph WaveNet or STID) on LargeST San Diego, one split and seed.
 
 Runs on one GPU (pick it with CUDA_VISIBLE_DEVICES), or CPU/MPS for smoke tests. All data sits on the
-device; batches are gathered by index (no DataLoader). Inputs = scaled flow, time-of-day, day-of-week.
+device; batches are gathered by index (no DataLoader). Inputs = scaled flow, time-of-day, day-of-week
+(--inputs recent), plus yesterday/last week +-30 min and holiday flags with --inputs seasonal (see Batcher).
 GWNet follows LargeST's SD setting (batch 64, lr 1e-3, wd 1e-4, dropout 0.3, clip 5, doubletransition +
 adaptive adjacency). STID follows the paper (3 residual MLP layers, 32-d embeddings, dropout 0.15,
 lr 2e-3, wd 1e-4). Loss: masked pinball over 7 quantiles. The code version (git commit) is recorded.
@@ -71,22 +72,51 @@ def parse() -> argparse.Namespace:
     p.add_argument("--pred-parts", default="val,calib,test")
     p.add_argument("--save-horizons", default="1,2,4,12", help="1-based horizons to save")
     p.add_argument("--device", default="auto")
+    p.add_argument("--inputs", default="recent", choices=["recent", "seasonal"],
+                   help="recent: last 3 h (original models); seasonal: + yesterday/last week +-30 min, holidays")
     return p.parse_args()
 
 
-class Batcher:
-    """Builds model inputs (B, 3, N, 12) and targets (B, 12, N) on the device from origin indices."""
+SEAS_J = (-2, -1, 0, 1, 2)          # +-30 min around each forecast step, in 15-min steps
+DAY, WEEK = 96, 672
+N_SEASONAL_CH = 19
+SEASONAL_CHANNELS = (["flow", "tod", "dow"] + [f"yday_{j:+d}" for j in SEAS_J] + [f"week_{j:+d}" for j in SEAS_J]
+                     + ["miss_flow", "miss_yday", "miss_week", "hol_target", "hol_yday", "hol_week"])
 
-    def __init__(self, d, scaler: Scaler, device):
+
+class Batcher:
+    """Builds model inputs and targets (B, 12, N) on the device from origin indices.
+
+    inputs="recent" (original): (B, 3, N, 12) = scaled flow at t-11..t, time of day, day of week.
+    inputs="seasonal": (B, 19, N, 12); slot k = 1..12 is aligned with forecast step t+k (channels 0-2 as above,
+    on the input steps t-12+k):
+      3-7    yesterday at t+k-96+j, j = -2..+2 (+-30 min)     8-12  last week at t+k-672+j, j = -2..+2
+      13-15  missing flags: recent flow, yesterday (j=0), last week (j=0)
+      16-18  holiday flags of the day of t+k, of t+k-96 and of t+k-672
+    Latest value used: t+12-96+2 = t-82 (no look-ahead). Indices before the data start count as missing.
+    """
+
+    def __init__(self, d, scaler: Scaler, device, inputs: str = "recent"):
         flow = torch.from_numpy(np.asarray(d.flow, dtype=np.float32)).to(device)
         self.target = flow                                                     # NaN = missing
         z = (flow - scaler.mean) / scaler.std
+        self.miss = torch.isnan(z).to(torch.float32)
         self.z = torch.nan_to_num(z, nan=0.0)                                  # missing input -> mean
         self.tod = torch.as_tensor(d.cal["tod"].values / 96.0, dtype=torch.float32, device=device)
         self.dow = torch.as_tensor(d.cal["dow"].values / 7.0, dtype=torch.float32, device=device)
+        self.hol = torch.as_tensor(d.cal["holiday"].values.astype(np.float32), device=device)
         self.xoff = torch.arange(-IN_LEN + 1, 1, device=device)
         self.yoff = torch.arange(1, OUT_LEN + 1, device=device)
         self.n = flow.shape[1]
+        self.inputs = inputs
+
+    def _past(self, ti: torch.Tensor):
+        """(B, 12) time indices -> scaled flow (B, N, 12) and missing flag; indices < 0 are missing."""
+        ok = ti >= 0
+        tc = ti.clamp_min(0)
+        f = (self.z[tc] * ok[..., None]).permute(0, 2, 1)
+        m = torch.where(ok[..., None], self.miss[tc], torch.ones_like(self.miss[tc])).permute(0, 2, 1)
+        return f, m
 
     def __call__(self, idx: torch.Tensor):
         xi = idx[:, None] + self.xoff                                           # (B, 12)
@@ -94,9 +124,35 @@ class Batcher:
         f = self.z[xi].permute(0, 2, 1)                                         # (B, N, 12)
         tod = self.tod[xi][:, None, :].expand(b, self.n, IN_LEN)
         dow = self.dow[xi][:, None, :].expand(b, self.n, IN_LEN)
-        x = torch.stack([f, tod, dow], dim=1)                                   # (B, 3, N, 12)
         y = self.target[idx[:, None] + self.yoff]                               # (B, 12, N)
+        if self.inputs == "recent":
+            return torch.stack([f, tod, dow], dim=1), y                         # (B, 3, N, 12)
+        ti = idx[:, None] + self.yoff                                           # forecast steps t+1..t+12
+        chans = [f, tod, dow]
+        miss = {}
+        for lag, name in ((DAY, "yday"), (WEEK, "week")):
+            for j in SEAS_J:
+                v, m = self._past(ti - lag + j)
+                chans.append(v)
+                if j == 0:
+                    miss[name] = m
+        chans += [self.miss[xi].permute(0, 2, 1), miss["yday"], miss["week"]]
+        for lag in (0, DAY, WEEK):
+            tl = ti - lag
+            h = torch.where(tl >= 0, self.hol[tl.clamp_min(0)], torch.zeros_like(tl, dtype=torch.float32))
+            chans.append(h[:, None, :].expand(b, self.n, OUT_LEN))
+        x = torch.stack(chans, dim=1)
+        assert x.shape[1] == N_SEASONAL_CH
         return x, y
+
+
+def build_model(name: str, d, inputs: str, nhid: int, dropout: float):
+    in_dim = N_SEASONAL_CH if inputs == "seasonal" else 3
+    if name == "gwnet":
+        return QuantileGWNet(d.n_nodes, double_transition(d.adj), in_dim=in_dim, horizon=OUT_LEN,
+                             n_quantiles=len(QUANTILES), nhid=nhid, dropout=dropout)
+    return QuantileSTID(d.n_nodes, input_len=IN_LEN, horizon=OUT_LEN, n_quantiles=len(QUANTILES),
+                        dropout=dropout, extra_channels=in_dim - 3)
 
 
 def main() -> None:
@@ -123,13 +179,8 @@ def main() -> None:
     if a.max_eval_origins:
         orig = {k: (v if k == "train" else v[:a.max_eval_origins]) for k, v in orig.items()}
     scaler = Scaler.fit(d.flow, *period_bounds(d.time, *split.train))
-    batch = Batcher(d, scaler, dev)
-    if a.model == "gwnet":
-        model = QuantileGWNet(d.n_nodes, double_transition(d.adj), in_dim=3, horizon=OUT_LEN,
-                              n_quantiles=len(QUANTILES), nhid=a.nhid, dropout=a.dropout).to(dev)
-    else:
-        model = QuantileSTID(d.n_nodes, input_len=IN_LEN, horizon=OUT_LEN, n_quantiles=len(QUANTILES),
-                             dropout=a.dropout).to(dev)
+    batch = Batcher(d, scaler, dev, a.inputs)
+    model = build_model(a.model, d, a.inputs, a.nhid, a.dropout).to(dev)
     opt = torch.optim.Adam(model.parameters(), lr=a.lr, weight_decay=a.wd)
     gscaler = torch.amp.GradScaler("cuda", enabled=use_amp)
     n_params = sum(p.numel() for p in model.parameters())
@@ -138,7 +189,7 @@ def main() -> None:
            "n_params": n_params, "quantiles": QUANTILES, "scaler": [scaler.mean, scaler.std],
            "n_origins": {k: int(len(v)) for k, v in orig.items()}, "torch": torch.__version__}
     (out / "config.json").write_text(json.dumps(cfg, indent=2))
-    tag = f"{a.model} {a.split} s{a.seed}"
+    tag = f"{a.model}{'+seas' if a.inputs == 'seasonal' else ''} {a.split} s{a.seed}"
     print(f"[{tag}] {gpu}, params {n_params:,}, train origins {len(orig['train']):,}", flush=True)
     setup_s = time.time() - t0
 

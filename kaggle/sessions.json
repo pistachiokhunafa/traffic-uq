@@ -1,282 +1,314 @@
 {
-  "_common": "--amp --epochs 50 --patience 10 --pred-parts val,calib,test --save-horizons 1,2,4,12",
-  "S4": {
-    "jobs": [
-      "0|gwnet_E4_s0|--model gwnet --split E4 --seed 0 --max-train-minutes 630",
-      "1|gwnet_E4_s1|--model gwnet --split E4 --seed 1 --max-train-minutes 630"
-    ],
-    "estimate_h": 10.88
-  },
-  "S1": {
-    "jobs": [
-      "0|gwnet_E1_s0|--model gwnet --split E1 --seed 0",
-      "1|gwnet_E1_s1|--model gwnet --split E1 --seed 1"
-    ],
-    "estimate_h": 3.45
-  },
-  "S2": {
-    "jobs": [
-      "0|gwnet_E1_s2|--model gwnet --split E1 --seed 2",
-      "0|stid_E2_s0|--model stid --split E2 --seed 0",
-      "1|gwnet_E2_s0|--model gwnet --split E2 --seed 0",
-      "1|stid_E2_s1|--model stid --split E2 --seed 1",
-      "1|stid_E2_s2|--model stid --split E2 --seed 2"
-    ],
-    "estimate_h": 4.7,
-    "note": "S2 + S7 merged (2026-12-04): output ~16.8 GB of 20.9 GB; S6 cannot join (would be ~34 GB)"
-  },
-  "S3": {
-    "jobs": [
-      "0|gwnet_E2_s1|--model gwnet --split E2 --seed 1",
-      "1|gwnet_E2_s2|--model gwnet --split E2 --seed 2"
-    ],
-    "estimate_h": 3.38
-  },
-  "S5": {
-    "jobs": [
-      "0|gwnet_E4_s2|--model gwnet --split E4 --seed 2 --max-train-minutes 630",
-      "1|stid_E4_s0|--model stid --split E4 --seed 0",
-      "1|stid_E4_s1|--model stid --split E4 --seed 1",
-      "1|stid_E4_s2|--model stid --split E4 --seed 2"
-    ],
-    "estimate_h": 10.88
-  },
-  "S6": {
-    "jobs": [
-      "0|stid_E1_s0|--model stid --split E1 --seed 0",
-      "0|stid_E1_s2|--model stid --split E1 --seed 2",
-      "1|stid_E1_s1|--model stid --split E1 --seed 1"
-    ],
-    "estimate_h": 1.6
-  },
-  "S7": {
-    "jobs": [
-      "0|stid_E2_s0|--model stid --split E2 --seed 0",
-      "0|stid_E2_s1|--model stid --split E2 --seed 1",
-      "1|stid_E2_s2|--model stid --split E2 --seed 2"
-    ],
-    "estimate_h": 1.57,
-    "note": "merged into S2; do not push separately"
-  },
-  "_order": [
-    "S4",
-    "S1",
-    "S3",
-    "S2",
-    "S6",
-    "S5",
-    "S8",
-    "S9",
-    "S10"
+ "_common": "--amp --epochs 50 --patience 10 --pred-parts val,calib,test --save-horizons 1,2,4,12",
+ "S4": {
+  "jobs": [
+   "0|gwnet_E4_s0|--model gwnet --split E4 --seed 0 --max-train-minutes 630",
+   "1|gwnet_E4_s1|--model gwnet --split E4 --seed 1 --max-train-minutes 630"
   ],
-  "_note": "GPU sessions S1-S10 (T4 x2). CPU sessions C* run on Kaggle CPU (no GPU quota); scoring of neural runs (sessions N*) mounts the GPU session outputs via kernel_sources and is added once those finish.",
-  "C1": {
-    "cpu": true,
-    "commands": [
-      "scripts/seasonal_naive.py --data {DATA} --split E1 --out {TMP}/snaive_E1",
-      "mkdir -p {OUT}/runs/snaive_E1 && cp {TMP}/snaive_E1/config.json {TMP}/snaive_E1/summary.json {OUT}/runs/snaive_E1/",
-      "scripts/score_conformal.py --data {DATA} --run {TMP}/snaive_E1 --out {OUT}/scores/snaive_E1",
-      "scripts/seasonal_naive.py --data {DATA} --split E2 --out {TMP}/snaive_E2",
-      "mkdir -p {OUT}/runs/snaive_E2 && cp {TMP}/snaive_E2/config.json {TMP}/snaive_E2/summary.json {OUT}/runs/snaive_E2/",
-      "scripts/score_conformal.py --data {DATA} --run {TMP}/snaive_E2 --out {OUT}/scores/snaive_E2",
-      "scripts/seasonal_naive.py --data {DATA} --split E4 --out {TMP}/snaive_E4",
-      "mkdir -p {OUT}/runs/snaive_E4 && cp {TMP}/snaive_E4/config.json {TMP}/snaive_E4/summary.json {OUT}/runs/snaive_E4/",
-      "scripts/score_conformal.py --data {DATA} --run {TMP}/snaive_E4 --out {OUT}/scores/snaive_E4"
-    ],
-    "estimate_h": 1.5,
-    "what": "seasonal-naive E1/E2/E4 + all conformal methods + scoring"
-  },
-  "C2": {
-    "cpu": true,
-    "commands": [
-      "scripts/lgbm_quantile.py --data {DATA} --split E1 --out {TMP}/lgbm_E1",
-      "mkdir -p {OUT}/runs/lgbm_E1 && cp {TMP}/lgbm_E1/config.json {TMP}/lgbm_E1/summary.json {OUT}/runs/lgbm_E1/ && cp -r {TMP}/lgbm_E1/models {OUT}/runs/lgbm_E1/",
-      "scripts/score_conformal.py --data {DATA} --run {TMP}/lgbm_E1 --out {OUT}/scores/lgbm_E1"
-    ],
-    "estimate_h": 5,
-    "what": "LightGBM-quantile E1 (4M rows/horizon) + conformal + scoring",
-    "note": "v1 (2026-12-04) hit the 12 h CPU limit: 28 models x up to 600 trees, 100M prediction rows per horizon (E1). Replaced by L1-L6."
-  },
-  "C3": {
-    "cpu": true,
-    "commands": [
-      "scripts/lgbm_quantile.py --data {DATA} --split E2 --out {TMP}/lgbm_E2",
-      "mkdir -p {OUT}/runs/lgbm_E2 && cp {TMP}/lgbm_E2/config.json {TMP}/lgbm_E2/summary.json {OUT}/runs/lgbm_E2/ && cp -r {TMP}/lgbm_E2/models {OUT}/runs/lgbm_E2/",
-      "scripts/score_conformal.py --data {DATA} --run {TMP}/lgbm_E2 --out {OUT}/scores/lgbm_E2"
-    ],
-    "estimate_h": 3.5,
-    "what": "LightGBM-quantile E2 (4M rows/horizon) + conformal + scoring",
-    "note": "v1 (2026-12-04) hit the 12 h CPU limit: 28 models x up to 600 trees, 100M prediction rows per horizon (E1). Replaced by L1-L6."
-  },
-  "C4": {
-    "cpu": true,
-    "commands": [
-      "scripts/lgbm_quantile.py --data {DATA} --split E4 --out {TMP}/lgbm_E4",
-      "mkdir -p {OUT}/runs/lgbm_E4 && cp {TMP}/lgbm_E4/config.json {TMP}/lgbm_E4/summary.json {OUT}/runs/lgbm_E4/ && cp -r {TMP}/lgbm_E4/models {OUT}/runs/lgbm_E4/",
-      "scripts/score_conformal.py --data {DATA} --run {TMP}/lgbm_E4 --out {OUT}/scores/lgbm_E4"
-    ],
-    "estimate_h": 4,
-    "what": "LightGBM-quantile E4 (4M rows/horizon) + conformal + scoring",
-    "note": "v1 (2026-12-04) hit the 12 h CPU limit: 28 models x up to 600 trees, 100M prediction rows per horizon (E1). Replaced by L1-L6."
-  },
-  "N1": {
-    "cpu": true,
-    "inputs": [
-      "S1"
-    ],
-    "estimate_h": 1.4,
-    "what": "score GWNet E1 s0 and s1 (S1 outputs) with all conformal methods, both runs in parallel",
-    "commands": [
-      "cd {CODE} && (PYTHONDONTWRITEBYTECODE=1 {PY} scripts/score_conformal.py --data {DATA} --run {RUN:gwnet_E1_s0} --out {OUT}/scores/gwnet_E1_s0 > {OUT}/score_s0.log 2>&1) & p1=$!; cd {CODE} && (PYTHONDONTWRITEBYTECODE=1 {PY} scripts/score_conformal.py --data {DATA} --run {RUN:gwnet_E1_s1} --out {OUT}/scores/gwnet_E1_s1 > {OUT}/score_s1.log 2>&1) & p2=$!; wait $p1; r1=$?; wait $p2; r2=$?; tail -3 {OUT}/score_s0.log {OUT}/score_s1.log; exit $((r1+r2))"
-    ]
-  },
-  "S8": {
-    "jobs": [
-      "0|gwnet_R18_s0|--model gwnet --split R18 --seed 0",
-      "1|gwnet_R20_s0|--model gwnet --split R20 --seed 0"
-    ],
-    "estimate_h": 3.38,
-    "note": "E3 yearly retrain, GWNet"
-  },
-  "S9": {
-    "jobs": [
-      "0|stid_R18_s0|--model stid --split R18 --seed 0",
-      "0|ft_stid_E1_s0|--base-run {RUN:stid_E1_s0} --epochs-per-month 5 --lr-factor 0.1",
-      "1|stid_R20_s0|--model stid --split R20 --seed 0",
-      "1|ft_stid_E2_s0|--base-run {RUN:stid_E2_s0} --epochs-per-month 5 --lr-factor 0.1"
-    ],
-    "inputs": [
-      "S6",
-      "S2"
-    ],
-    "estimate_h": 1.08,
-    "note": "E3 STID yearly retrain + monthly fine-tune; needs S6 and S2 outputs"
-  },
-  "S10": {
-    "jobs": [
-      "0|ft_gwnet_E1_s0|--base-run {RUN:gwnet_E1_s0} --epochs-per-month 5 --lr-factor 0.1",
-      "1|ft_gwnet_E2_s0|--base-run {RUN:gwnet_E2_s0} --epochs-per-month 5 --lr-factor 0.1"
-    ],
-    "inputs": [
-      "S1",
-      "S2"
-    ],
-    "estimate_h": 1.64,
-    "note": "E3 GWNet monthly fine-tune (47 / 23 months); needs S1 and S2 outputs"
-  },
-  "L1": {
-    "cpu": true,
-    "commands": [
-      "scripts/lgbm_quantile.py --data {DATA} --split E1 --out {TMP}/lgbm_E1_h12 --horizons 1,2 --max-train-rows 2000000 --rounds 300 --lr 0.15 --leaves 63 --max-bin 63",
-      "mkdir -p {OUT}/runs/lgbm_E1_h12 && cp {TMP}/lgbm_E1_h12/config.json {TMP}/lgbm_E1_h12/summary.json {OUT}/runs/lgbm_E1_h12/ && cp -r {TMP}/lgbm_E1_h12/models {OUT}/runs/lgbm_E1_h12/",
-      "scripts/score_conformal.py --data {DATA} --run {TMP}/lgbm_E1_h12 --out {OUT}/scores/lgbm_E1_h12"
-    ],
-    "estimate_h": 3.0,
-    "what": "LightGBM-quantile E1, horizons 1,2 (2M rows, 300 rounds, lr 0.15, 63 leaves) + conformal + scoring"
-  },
-  "L2": {
-    "cpu": true,
-    "commands": [
-      "scripts/lgbm_quantile.py --data {DATA} --split E1 --out {TMP}/lgbm_E1_h412 --horizons 4,12 --max-train-rows 2000000 --rounds 300 --lr 0.15 --leaves 63 --max-bin 63",
-      "mkdir -p {OUT}/runs/lgbm_E1_h412 && cp {TMP}/lgbm_E1_h412/config.json {TMP}/lgbm_E1_h412/summary.json {OUT}/runs/lgbm_E1_h412/ && cp -r {TMP}/lgbm_E1_h412/models {OUT}/runs/lgbm_E1_h412/",
-      "scripts/score_conformal.py --data {DATA} --run {TMP}/lgbm_E1_h412 --out {OUT}/scores/lgbm_E1_h412"
-    ],
-    "estimate_h": 3.0,
-    "what": "LightGBM-quantile E1, horizons 4,12 (2M rows, 300 rounds, lr 0.15, 63 leaves) + conformal + scoring"
-  },
-  "L3": {
-    "cpu": true,
-    "commands": [
-      "scripts/lgbm_quantile.py --data {DATA} --split E2 --out {TMP}/lgbm_E2_h12 --horizons 1,2 --max-train-rows 2000000 --rounds 300 --lr 0.15 --leaves 63 --max-bin 63",
-      "mkdir -p {OUT}/runs/lgbm_E2_h12 && cp {TMP}/lgbm_E2_h12/config.json {TMP}/lgbm_E2_h12/summary.json {OUT}/runs/lgbm_E2_h12/ && cp -r {TMP}/lgbm_E2_h12/models {OUT}/runs/lgbm_E2_h12/",
-      "scripts/score_conformal.py --data {DATA} --run {TMP}/lgbm_E2_h12 --out {OUT}/scores/lgbm_E2_h12"
-    ],
-    "estimate_h": 1.8,
-    "what": "LightGBM-quantile E2, horizons 1,2 (2M rows, 300 rounds, lr 0.15, 63 leaves) + conformal + scoring"
-  },
-  "L4": {
-    "cpu": true,
-    "commands": [
-      "scripts/lgbm_quantile.py --data {DATA} --split E2 --out {TMP}/lgbm_E2_h412 --horizons 4,12 --max-train-rows 2000000 --rounds 300 --lr 0.15 --leaves 63 --max-bin 63",
-      "mkdir -p {OUT}/runs/lgbm_E2_h412 && cp {TMP}/lgbm_E2_h412/config.json {TMP}/lgbm_E2_h412/summary.json {OUT}/runs/lgbm_E2_h412/ && cp -r {TMP}/lgbm_E2_h412/models {OUT}/runs/lgbm_E2_h412/",
-      "scripts/score_conformal.py --data {DATA} --run {TMP}/lgbm_E2_h412 --out {OUT}/scores/lgbm_E2_h412"
-    ],
-    "estimate_h": 1.8,
-    "what": "LightGBM-quantile E2, horizons 4,12 (2M rows, 300 rounds, lr 0.15, 63 leaves) + conformal + scoring"
-  },
-  "L5": {
-    "cpu": true,
-    "commands": [
-      "scripts/lgbm_quantile.py --data {DATA} --split E4 --out {TMP}/lgbm_E4_h12 --horizons 1,2 --max-train-rows 2000000 --rounds 300 --lr 0.15 --leaves 63 --max-bin 63",
-      "mkdir -p {OUT}/runs/lgbm_E4_h12 && cp {TMP}/lgbm_E4_h12/config.json {TMP}/lgbm_E4_h12/summary.json {OUT}/runs/lgbm_E4_h12/ && cp -r {TMP}/lgbm_E4_h12/models {OUT}/runs/lgbm_E4_h12/",
-      "scripts/score_conformal.py --data {DATA} --run {TMP}/lgbm_E4_h12 --out {OUT}/scores/lgbm_E4_h12"
-    ],
-    "estimate_h": 2.0,
-    "what": "LightGBM-quantile E4, horizons 1,2 (2M rows, 300 rounds, lr 0.15, 63 leaves) + conformal + scoring"
-  },
-  "L6": {
-    "cpu": true,
-    "commands": [
-      "scripts/lgbm_quantile.py --data {DATA} --split E4 --out {TMP}/lgbm_E4_h412 --horizons 4,12 --max-train-rows 2000000 --rounds 300 --lr 0.15 --leaves 63 --max-bin 63",
-      "mkdir -p {OUT}/runs/lgbm_E4_h412 && cp {TMP}/lgbm_E4_h412/config.json {TMP}/lgbm_E4_h412/summary.json {OUT}/runs/lgbm_E4_h412/ && cp -r {TMP}/lgbm_E4_h412/models {OUT}/runs/lgbm_E4_h412/",
-      "scripts/score_conformal.py --data {DATA} --run {TMP}/lgbm_E4_h412 --out {OUT}/scores/lgbm_E4_h412"
-    ],
-    "estimate_h": 2.0,
-    "what": "LightGBM-quantile E4, horizons 4,12 (2M rows, 300 rounds, lr 0.15, 63 leaves) + conformal + scoring"
-  },
-  "N2": {
-    "cpu": true,
-    "inputs": [
-      "S3"
-    ],
-    "what": "score GWNet E2 s1, s2 (S3)",
-    "estimate_h": 1.0,
-    "commands": [
-      "cd {CODE}; (PYTHONDONTWRITEBYTECODE=1 {PY} -u scripts/score_conformal.py --data {DATA} --run {RUN:gwnet_E2_s1} --out {OUT}/scores/gwnet_E2_s1 > {OUT}/score_gwnet_E2_s1.log 2>&1) & p0=$!; (PYTHONDONTWRITEBYTECODE=1 {PY} -u scripts/score_conformal.py --data {DATA} --run {RUN:gwnet_E2_s2} --out {OUT}/scores/gwnet_E2_s2 > {OUT}/score_gwnet_E2_s2.log 2>&1) & p1=$!; wait $p0; r0=$?; wait $p1; r1=$?; exit $((r0+r1))"
-    ]
-  },
-  "N3": {
-    "cpu": true,
-    "inputs": [
-      "S4"
-    ],
-    "what": "score GWNet E4 s0, s1 (S4)",
-    "estimate_h": 1.0,
-    "commands": [
-      "cd {CODE}; (PYTHONDONTWRITEBYTECODE=1 {PY} -u scripts/score_conformal.py --data {DATA} --run {RUN:gwnet_E4_s0} --out {OUT}/scores/gwnet_E4_s0 > {OUT}/score_gwnet_E4_s0.log 2>&1) & p0=$!; (PYTHONDONTWRITEBYTECODE=1 {PY} -u scripts/score_conformal.py --data {DATA} --run {RUN:gwnet_E4_s1} --out {OUT}/scores/gwnet_E4_s1 > {OUT}/score_gwnet_E4_s1.log 2>&1) & p1=$!; wait $p0; r0=$?; wait $p1; r1=$?; exit $((r0+r1))"
-    ]
-  },
-  "N4": {
-    "cpu": true,
-    "inputs": [
-      "S6"
-    ],
-    "what": "score STID E1 s0-s2 (S6), 2 then 1 in parallel",
-    "estimate_h": 1.5,
-    "commands": [
-      "cd {CODE}; (PYTHONDONTWRITEBYTECODE=1 {PY} -u scripts/score_conformal.py --data {DATA} --run {RUN:stid_E1_s0} --out {OUT}/scores/stid_E1_s0 > {OUT}/score_stid_E1_s0.log 2>&1) & p0=$!; (PYTHONDONTWRITEBYTECODE=1 {PY} -u scripts/score_conformal.py --data {DATA} --run {RUN:stid_E1_s1} --out {OUT}/scores/stid_E1_s1 > {OUT}/score_stid_E1_s1.log 2>&1) & p1=$!; wait $p0; r0=$?; wait $p1; r1=$?; (PYTHONDONTWRITEBYTECODE=1 {PY} -u scripts/score_conformal.py --data {DATA} --run {RUN:stid_E1_s2} --out {OUT}/scores/stid_E1_s2 > {OUT}/score_stid_E1_s2.log 2>&1) & p2=$!; wait $p2; r2=$?; exit $((r0+r1+r2))"
-    ]
-  },
-  "N5": {
-    "cpu": true,
-    "inputs": [
-      "S2"
-    ],
-    "what": "score S2 runs (GWNet E1 s2, E2 s0; STID E2 s0-s2)",
-    "estimate_h": 1.5,
-    "commands": [
-      "cd {CODE}; (PYTHONDONTWRITEBYTECODE=1 {PY} -u scripts/score_conformal.py --data {DATA} --run {RUN:gwnet_E1_s2} --out {OUT}/scores/gwnet_E1_s2 > {OUT}/score_gwnet_E1_s2.log 2>&1) & p0=$!; (PYTHONDONTWRITEBYTECODE=1 {PY} -u scripts/score_conformal.py --data {DATA} --run {RUN:gwnet_E2_s0} --out {OUT}/scores/gwnet_E2_s0 > {OUT}/score_gwnet_E2_s0.log 2>&1) & p1=$!; wait $p0; r0=$?; wait $p1; r1=$?; (PYTHONDONTWRITEBYTECODE=1 {PY} -u scripts/score_conformal.py --data {DATA} --run {RUN:stid_E2_s0} --out {OUT}/scores/stid_E2_s0 > {OUT}/score_stid_E2_s0.log 2>&1) & p2=$!; (PYTHONDONTWRITEBYTECODE=1 {PY} -u scripts/score_conformal.py --data {DATA} --run {RUN:stid_E2_s1} --out {OUT}/scores/stid_E2_s1 > {OUT}/score_stid_E2_s1.log 2>&1) & p3=$!; wait $p2; r2=$?; wait $p3; r3=$?; (PYTHONDONTWRITEBYTECODE=1 {PY} -u scripts/score_conformal.py --data {DATA} --run {RUN:stid_E2_s2} --out {OUT}/scores/stid_E2_s2 > {OUT}/score_stid_E2_s2.log 2>&1) & p4=$!; wait $p4; r4=$?; exit $((r0+r1+r2+r3+r4))"
-    ]
-  },
-  "N6": {
-    "cpu": true,
-    "inputs": [
-      "S5"
-    ],
-    "what": "score S5 runs (GWNet E4 s2; STID E4 s0-s2)",
-    "estimate_h": 1.5,
-    "commands": [
-      "cd {CODE}; (PYTHONDONTWRITEBYTECODE=1 {PY} -u scripts/score_conformal.py --data {DATA} --run {RUN:gwnet_E4_s2} --out {OUT}/scores/gwnet_E4_s2 > {OUT}/score_gwnet_E4_s2.log 2>&1) & p0=$!; (PYTHONDONTWRITEBYTECODE=1 {PY} -u scripts/score_conformal.py --data {DATA} --run {RUN:stid_E4_s0} --out {OUT}/scores/stid_E4_s0 > {OUT}/score_stid_E4_s0.log 2>&1) & p1=$!; wait $p0; r0=$?; wait $p1; r1=$?; (PYTHONDONTWRITEBYTECODE=1 {PY} -u scripts/score_conformal.py --data {DATA} --run {RUN:stid_E4_s1} --out {OUT}/scores/stid_E4_s1 > {OUT}/score_stid_E4_s1.log 2>&1) & p2=$!; (PYTHONDONTWRITEBYTECODE=1 {PY} -u scripts/score_conformal.py --data {DATA} --run {RUN:stid_E4_s2} --out {OUT}/scores/stid_E4_s2 > {OUT}/score_stid_E4_s2.log 2>&1) & p3=$!; wait $p2; r2=$?; wait $p3; r3=$?; exit $((r0+r1+r2+r3))"
-    ]
-  }
+  "estimate_h": 10.88
+ },
+ "S1": {
+  "jobs": [
+   "0|gwnet_E1_s0|--model gwnet --split E1 --seed 0",
+   "1|gwnet_E1_s1|--model gwnet --split E1 --seed 1"
+  ],
+  "estimate_h": 3.45
+ },
+ "S2": {
+  "jobs": [
+   "0|gwnet_E1_s2|--model gwnet --split E1 --seed 2",
+   "0|stid_E2_s0|--model stid --split E2 --seed 0",
+   "1|gwnet_E2_s0|--model gwnet --split E2 --seed 0",
+   "1|stid_E2_s1|--model stid --split E2 --seed 1",
+   "1|stid_E2_s2|--model stid --split E2 --seed 2"
+  ],
+  "estimate_h": 4.7,
+  "note": "S2 + S7 merged (2026-12-04): output ~16.8 GB of 20.9 GB; S6 cannot join (would be ~34 GB)"
+ },
+ "S3": {
+  "jobs": [
+   "0|gwnet_E2_s1|--model gwnet --split E2 --seed 1",
+   "1|gwnet_E2_s2|--model gwnet --split E2 --seed 2"
+  ],
+  "estimate_h": 3.38
+ },
+ "S5": {
+  "jobs": [
+   "0|gwnet_E4_s2|--model gwnet --split E4 --seed 2 --max-train-minutes 630",
+   "1|stid_E4_s0|--model stid --split E4 --seed 0",
+   "1|stid_E4_s1|--model stid --split E4 --seed 1",
+   "1|stid_E4_s2|--model stid --split E4 --seed 2"
+  ],
+  "estimate_h": 10.88
+ },
+ "S6": {
+  "jobs": [
+   "0|stid_E1_s0|--model stid --split E1 --seed 0",
+   "0|stid_E1_s2|--model stid --split E1 --seed 2",
+   "1|stid_E1_s1|--model stid --split E1 --seed 1"
+  ],
+  "estimate_h": 1.6
+ },
+ "S7": {
+  "jobs": [
+   "0|stid_E2_s0|--model stid --split E2 --seed 0",
+   "0|stid_E2_s1|--model stid --split E2 --seed 1",
+   "1|stid_E2_s2|--model stid --split E2 --seed 2"
+  ],
+  "estimate_h": 1.57,
+  "note": "merged into S2; do not push separately"
+ },
+ "_order": [
+  "S4",
+  "S1",
+  "S3",
+  "S2",
+  "S6",
+  "S5",
+  "S8",
+  "S9",
+  "S10",
+  "S11",
+  "S12"
+ ],
+ "_note": "GPU sessions S1-S10 (T4 x2). CPU sessions C* run on Kaggle CPU (no GPU quota); scoring of neural runs (sessions N*) mounts the GPU session outputs via kernel_sources and is added once those finish.",
+ "C1": {
+  "cpu": true,
+  "commands": [
+   "scripts/seasonal_naive.py --data {DATA} --split E1 --out {TMP}/snaive_E1",
+   "mkdir -p {OUT}/runs/snaive_E1 && cp {TMP}/snaive_E1/config.json {TMP}/snaive_E1/summary.json {OUT}/runs/snaive_E1/",
+   "scripts/score_conformal.py --data {DATA} --run {TMP}/snaive_E1 --out {OUT}/scores/snaive_E1",
+   "scripts/seasonal_naive.py --data {DATA} --split E2 --out {TMP}/snaive_E2",
+   "mkdir -p {OUT}/runs/snaive_E2 && cp {TMP}/snaive_E2/config.json {TMP}/snaive_E2/summary.json {OUT}/runs/snaive_E2/",
+   "scripts/score_conformal.py --data {DATA} --run {TMP}/snaive_E2 --out {OUT}/scores/snaive_E2",
+   "scripts/seasonal_naive.py --data {DATA} --split E4 --out {TMP}/snaive_E4",
+   "mkdir -p {OUT}/runs/snaive_E4 && cp {TMP}/snaive_E4/config.json {TMP}/snaive_E4/summary.json {OUT}/runs/snaive_E4/",
+   "scripts/score_conformal.py --data {DATA} --run {TMP}/snaive_E4 --out {OUT}/scores/snaive_E4"
+  ],
+  "estimate_h": 1.5,
+  "what": "seasonal-naive E1/E2/E4 + all conformal methods + scoring"
+ },
+ "C2": {
+  "cpu": true,
+  "commands": [
+   "scripts/lgbm_quantile.py --data {DATA} --split E1 --out {TMP}/lgbm_E1",
+   "mkdir -p {OUT}/runs/lgbm_E1 && cp {TMP}/lgbm_E1/config.json {TMP}/lgbm_E1/summary.json {OUT}/runs/lgbm_E1/ && cp -r {TMP}/lgbm_E1/models {OUT}/runs/lgbm_E1/",
+   "scripts/score_conformal.py --data {DATA} --run {TMP}/lgbm_E1 --out {OUT}/scores/lgbm_E1"
+  ],
+  "estimate_h": 5,
+  "what": "LightGBM-quantile E1 (4M rows/horizon) + conformal + scoring",
+  "note": "v1 (2026-12-04) hit the 12 h CPU limit: 28 models x up to 600 trees, 100M prediction rows per horizon (E1). Replaced by L1-L6."
+ },
+ "C3": {
+  "cpu": true,
+  "commands": [
+   "scripts/lgbm_quantile.py --data {DATA} --split E2 --out {TMP}/lgbm_E2",
+   "mkdir -p {OUT}/runs/lgbm_E2 && cp {TMP}/lgbm_E2/config.json {TMP}/lgbm_E2/summary.json {OUT}/runs/lgbm_E2/ && cp -r {TMP}/lgbm_E2/models {OUT}/runs/lgbm_E2/",
+   "scripts/score_conformal.py --data {DATA} --run {TMP}/lgbm_E2 --out {OUT}/scores/lgbm_E2"
+  ],
+  "estimate_h": 3.5,
+  "what": "LightGBM-quantile E2 (4M rows/horizon) + conformal + scoring",
+  "note": "v1 (2026-12-04) hit the 12 h CPU limit: 28 models x up to 600 trees, 100M prediction rows per horizon (E1). Replaced by L1-L6."
+ },
+ "C4": {
+  "cpu": true,
+  "commands": [
+   "scripts/lgbm_quantile.py --data {DATA} --split E4 --out {TMP}/lgbm_E4",
+   "mkdir -p {OUT}/runs/lgbm_E4 && cp {TMP}/lgbm_E4/config.json {TMP}/lgbm_E4/summary.json {OUT}/runs/lgbm_E4/ && cp -r {TMP}/lgbm_E4/models {OUT}/runs/lgbm_E4/",
+   "scripts/score_conformal.py --data {DATA} --run {TMP}/lgbm_E4 --out {OUT}/scores/lgbm_E4"
+  ],
+  "estimate_h": 4,
+  "what": "LightGBM-quantile E4 (4M rows/horizon) + conformal + scoring",
+  "note": "v1 (2026-12-04) hit the 12 h CPU limit: 28 models x up to 600 trees, 100M prediction rows per horizon (E1). Replaced by L1-L6."
+ },
+ "N1": {
+  "cpu": true,
+  "inputs": [
+   "S1"
+  ],
+  "estimate_h": 1.4,
+  "what": "score GWNet E1 s0 and s1 (S1 outputs) with all conformal methods, both runs in parallel",
+  "commands": [
+   "cd {CODE} && (PYTHONDONTWRITEBYTECODE=1 {PY} scripts/score_conformal.py --data {DATA} --run {RUN:gwnet_E1_s0} --out {OUT}/scores/gwnet_E1_s0 > {OUT}/score_s0.log 2>&1) & p1=$!; cd {CODE} && (PYTHONDONTWRITEBYTECODE=1 {PY} scripts/score_conformal.py --data {DATA} --run {RUN:gwnet_E1_s1} --out {OUT}/scores/gwnet_E1_s1 > {OUT}/score_s1.log 2>&1) & p2=$!; wait $p1; r1=$?; wait $p2; r2=$?; tail -3 {OUT}/score_s0.log {OUT}/score_s1.log; exit $((r1+r2))"
+  ]
+ },
+ "S8": {
+  "jobs": [
+   "0|gwnet_R18_s0|--model gwnet --split R18 --seed 0",
+   "1|gwnet_R20_s0|--model gwnet --split R20 --seed 0"
+  ],
+  "estimate_h": 3.38,
+  "note": "E3 yearly retrain, GWNet"
+ },
+ "S9": {
+  "jobs": [
+   "0|stid_R18_s0|--model stid --split R18 --seed 0",
+   "0|ft_stid_E1_s0|--base-run {RUN:stid_E1_s0} --epochs-per-month 5 --lr-factor 0.1",
+   "1|stid_R20_s0|--model stid --split R20 --seed 0",
+   "1|ft_stid_E2_s0|--base-run {RUN:stid_E2_s0} --epochs-per-month 5 --lr-factor 0.1"
+  ],
+  "inputs": [
+   "S6",
+   "S2"
+  ],
+  "estimate_h": 1.08,
+  "note": "E3 STID yearly retrain + monthly fine-tune; needs S6 and S2 outputs"
+ },
+ "S10": {
+  "jobs": [
+   "0|ft_gwnet_E1_s0|--base-run {RUN:gwnet_E1_s0} --epochs-per-month 5 --lr-factor 0.1",
+   "1|ft_gwnet_E2_s0|--base-run {RUN:gwnet_E2_s0} --epochs-per-month 5 --lr-factor 0.1"
+  ],
+  "inputs": [
+   "S1",
+   "S2"
+  ],
+  "estimate_h": 1.64,
+  "note": "E3 GWNet monthly fine-tune (47 / 23 months); needs S1 and S2 outputs"
+ },
+ "L1": {
+  "cpu": true,
+  "commands": [
+   "scripts/lgbm_quantile.py --data {DATA} --split E1 --out {TMP}/lgbm_E1_h12 --horizons 1,2 --max-train-rows 2000000 --rounds 300 --lr 0.15 --leaves 63 --max-bin 63",
+   "mkdir -p {OUT}/runs/lgbm_E1_h12 && cp {TMP}/lgbm_E1_h12/config.json {TMP}/lgbm_E1_h12/summary.json {OUT}/runs/lgbm_E1_h12/ && cp -r {TMP}/lgbm_E1_h12/models {OUT}/runs/lgbm_E1_h12/",
+   "scripts/score_conformal.py --data {DATA} --run {TMP}/lgbm_E1_h12 --out {OUT}/scores/lgbm_E1_h12"
+  ],
+  "estimate_h": 3.0,
+  "what": "LightGBM-quantile E1, horizons 1,2 (2M rows, 300 rounds, lr 0.15, 63 leaves) + conformal + scoring"
+ },
+ "L2": {
+  "cpu": true,
+  "commands": [
+   "scripts/lgbm_quantile.py --data {DATA} --split E1 --out {TMP}/lgbm_E1_h412 --horizons 4,12 --max-train-rows 2000000 --rounds 300 --lr 0.15 --leaves 63 --max-bin 63",
+   "mkdir -p {OUT}/runs/lgbm_E1_h412 && cp {TMP}/lgbm_E1_h412/config.json {TMP}/lgbm_E1_h412/summary.json {OUT}/runs/lgbm_E1_h412/ && cp -r {TMP}/lgbm_E1_h412/models {OUT}/runs/lgbm_E1_h412/",
+   "scripts/score_conformal.py --data {DATA} --run {TMP}/lgbm_E1_h412 --out {OUT}/scores/lgbm_E1_h412"
+  ],
+  "estimate_h": 3.0,
+  "what": "LightGBM-quantile E1, horizons 4,12 (2M rows, 300 rounds, lr 0.15, 63 leaves) + conformal + scoring"
+ },
+ "L3": {
+  "cpu": true,
+  "commands": [
+   "scripts/lgbm_quantile.py --data {DATA} --split E2 --out {TMP}/lgbm_E2_h12 --horizons 1,2 --max-train-rows 2000000 --rounds 300 --lr 0.15 --leaves 63 --max-bin 63",
+   "mkdir -p {OUT}/runs/lgbm_E2_h12 && cp {TMP}/lgbm_E2_h12/config.json {TMP}/lgbm_E2_h12/summary.json {OUT}/runs/lgbm_E2_h12/ && cp -r {TMP}/lgbm_E2_h12/models {OUT}/runs/lgbm_E2_h12/",
+   "scripts/score_conformal.py --data {DATA} --run {TMP}/lgbm_E2_h12 --out {OUT}/scores/lgbm_E2_h12"
+  ],
+  "estimate_h": 1.8,
+  "what": "LightGBM-quantile E2, horizons 1,2 (2M rows, 300 rounds, lr 0.15, 63 leaves) + conformal + scoring"
+ },
+ "L4": {
+  "cpu": true,
+  "commands": [
+   "scripts/lgbm_quantile.py --data {DATA} --split E2 --out {TMP}/lgbm_E2_h412 --horizons 4,12 --max-train-rows 2000000 --rounds 300 --lr 0.15 --leaves 63 --max-bin 63",
+   "mkdir -p {OUT}/runs/lgbm_E2_h412 && cp {TMP}/lgbm_E2_h412/config.json {TMP}/lgbm_E2_h412/summary.json {OUT}/runs/lgbm_E2_h412/ && cp -r {TMP}/lgbm_E2_h412/models {OUT}/runs/lgbm_E2_h412/",
+   "scripts/score_conformal.py --data {DATA} --run {TMP}/lgbm_E2_h412 --out {OUT}/scores/lgbm_E2_h412"
+  ],
+  "estimate_h": 1.8,
+  "what": "LightGBM-quantile E2, horizons 4,12 (2M rows, 300 rounds, lr 0.15, 63 leaves) + conformal + scoring"
+ },
+ "L5": {
+  "cpu": true,
+  "commands": [
+   "scripts/lgbm_quantile.py --data {DATA} --split E4 --out {TMP}/lgbm_E4_h12 --horizons 1,2 --max-train-rows 2000000 --rounds 300 --lr 0.15 --leaves 63 --max-bin 63",
+   "mkdir -p {OUT}/runs/lgbm_E4_h12 && cp {TMP}/lgbm_E4_h12/config.json {TMP}/lgbm_E4_h12/summary.json {OUT}/runs/lgbm_E4_h12/ && cp -r {TMP}/lgbm_E4_h12/models {OUT}/runs/lgbm_E4_h12/",
+   "scripts/score_conformal.py --data {DATA} --run {TMP}/lgbm_E4_h12 --out {OUT}/scores/lgbm_E4_h12"
+  ],
+  "estimate_h": 2.0,
+  "what": "LightGBM-quantile E4, horizons 1,2 (2M rows, 300 rounds, lr 0.15, 63 leaves) + conformal + scoring"
+ },
+ "L6": {
+  "cpu": true,
+  "commands": [
+   "scripts/lgbm_quantile.py --data {DATA} --split E4 --out {TMP}/lgbm_E4_h412 --horizons 4,12 --max-train-rows 2000000 --rounds 300 --lr 0.15 --leaves 63 --max-bin 63",
+   "mkdir -p {OUT}/runs/lgbm_E4_h412 && cp {TMP}/lgbm_E4_h412/config.json {TMP}/lgbm_E4_h412/summary.json {OUT}/runs/lgbm_E4_h412/ && cp -r {TMP}/lgbm_E4_h412/models {OUT}/runs/lgbm_E4_h412/",
+   "scripts/score_conformal.py --data {DATA} --run {TMP}/lgbm_E4_h412 --out {OUT}/scores/lgbm_E4_h412"
+  ],
+  "estimate_h": 2.0,
+  "what": "LightGBM-quantile E4, horizons 4,12 (2M rows, 300 rounds, lr 0.15, 63 leaves) + conformal + scoring"
+ },
+ "N2": {
+  "cpu": true,
+  "inputs": [
+   "S3"
+  ],
+  "what": "score GWNet E2 s1, s2 (S3)",
+  "estimate_h": 1.0,
+  "commands": [
+   "cd {CODE}; (PYTHONDONTWRITEBYTECODE=1 {PY} -u scripts/score_conformal.py --data {DATA} --run {RUN:gwnet_E2_s1} --out {OUT}/scores/gwnet_E2_s1 > {OUT}/score_gwnet_E2_s1.log 2>&1) & p0=$!; (PYTHONDONTWRITEBYTECODE=1 {PY} -u scripts/score_conformal.py --data {DATA} --run {RUN:gwnet_E2_s2} --out {OUT}/scores/gwnet_E2_s2 > {OUT}/score_gwnet_E2_s2.log 2>&1) & p1=$!; wait $p0; r0=$?; wait $p1; r1=$?; exit $((r0+r1))"
+  ]
+ },
+ "N3": {
+  "cpu": true,
+  "inputs": [
+   "S4"
+  ],
+  "what": "score GWNet E4 s0, s1 (S4)",
+  "estimate_h": 1.0,
+  "commands": [
+   "cd {CODE}; (PYTHONDONTWRITEBYTECODE=1 {PY} -u scripts/score_conformal.py --data {DATA} --run {RUN:gwnet_E4_s0} --out {OUT}/scores/gwnet_E4_s0 > {OUT}/score_gwnet_E4_s0.log 2>&1) & p0=$!; (PYTHONDONTWRITEBYTECODE=1 {PY} -u scripts/score_conformal.py --data {DATA} --run {RUN:gwnet_E4_s1} --out {OUT}/scores/gwnet_E4_s1 > {OUT}/score_gwnet_E4_s1.log 2>&1) & p1=$!; wait $p0; r0=$?; wait $p1; r1=$?; exit $((r0+r1))"
+  ]
+ },
+ "N4": {
+  "cpu": true,
+  "inputs": [
+   "S6"
+  ],
+  "what": "score STID E1 s0-s2 (S6), 2 then 1 in parallel",
+  "estimate_h": 1.5,
+  "commands": [
+   "cd {CODE}; (PYTHONDONTWRITEBYTECODE=1 {PY} -u scripts/score_conformal.py --data {DATA} --run {RUN:stid_E1_s0} --out {OUT}/scores/stid_E1_s0 > {OUT}/score_stid_E1_s0.log 2>&1) & p0=$!; (PYTHONDONTWRITEBYTECODE=1 {PY} -u scripts/score_conformal.py --data {DATA} --run {RUN:stid_E1_s1} --out {OUT}/scores/stid_E1_s1 > {OUT}/score_stid_E1_s1.log 2>&1) & p1=$!; wait $p0; r0=$?; wait $p1; r1=$?; (PYTHONDONTWRITEBYTECODE=1 {PY} -u scripts/score_conformal.py --data {DATA} --run {RUN:stid_E1_s2} --out {OUT}/scores/stid_E1_s2 > {OUT}/score_stid_E1_s2.log 2>&1) & p2=$!; wait $p2; r2=$?; exit $((r0+r1+r2))"
+  ]
+ },
+ "N5": {
+  "cpu": true,
+  "inputs": [
+   "S2"
+  ],
+  "what": "score S2 runs (GWNet E1 s2, E2 s0; STID E2 s0-s2)",
+  "estimate_h": 1.5,
+  "commands": [
+   "cd {CODE}; (PYTHONDONTWRITEBYTECODE=1 {PY} -u scripts/score_conformal.py --data {DATA} --run {RUN:gwnet_E1_s2} --out {OUT}/scores/gwnet_E1_s2 > {OUT}/score_gwnet_E1_s2.log 2>&1) & p0=$!; (PYTHONDONTWRITEBYTECODE=1 {PY} -u scripts/score_conformal.py --data {DATA} --run {RUN:gwnet_E2_s0} --out {OUT}/scores/gwnet_E2_s0 > {OUT}/score_gwnet_E2_s0.log 2>&1) & p1=$!; wait $p0; r0=$?; wait $p1; r1=$?; (PYTHONDONTWRITEBYTECODE=1 {PY} -u scripts/score_conformal.py --data {DATA} --run {RUN:stid_E2_s0} --out {OUT}/scores/stid_E2_s0 > {OUT}/score_stid_E2_s0.log 2>&1) & p2=$!; (PYTHONDONTWRITEBYTECODE=1 {PY} -u scripts/score_conformal.py --data {DATA} --run {RUN:stid_E2_s1} --out {OUT}/scores/stid_E2_s1 > {OUT}/score_stid_E2_s1.log 2>&1) & p3=$!; wait $p2; r2=$?; wait $p3; r3=$?; (PYTHONDONTWRITEBYTECODE=1 {PY} -u scripts/score_conformal.py --data {DATA} --run {RUN:stid_E2_s2} --out {OUT}/scores/stid_E2_s2 > {OUT}/score_stid_E2_s2.log 2>&1) & p4=$!; wait $p4; r4=$?; exit $((r0+r1+r2+r3+r4))"
+  ]
+ },
+ "N6": {
+  "cpu": true,
+  "inputs": [
+   "S5"
+  ],
+  "what": "score S5 runs (GWNet E4 s2; STID E4 s0-s2)",
+  "estimate_h": 1.5,
+  "commands": [
+   "cd {CODE}; (PYTHONDONTWRITEBYTECODE=1 {PY} -u scripts/score_conformal.py --data {DATA} --run {RUN:gwnet_E4_s2} --out {OUT}/scores/gwnet_E4_s2 > {OUT}/score_gwnet_E4_s2.log 2>&1) & p0=$!; (PYTHONDONTWRITEBYTECODE=1 {PY} -u scripts/score_conformal.py --data {DATA} --run {RUN:stid_E4_s0} --out {OUT}/scores/stid_E4_s0 > {OUT}/score_stid_E4_s0.log 2>&1) & p1=$!; wait $p0; r0=$?; wait $p1; r1=$?; (PYTHONDONTWRITEBYTECODE=1 {PY} -u scripts/score_conformal.py --data {DATA} --run {RUN:stid_E4_s1} --out {OUT}/scores/stid_E4_s1 > {OUT}/score_stid_E4_s1.log 2>&1) & p2=$!; (PYTHONDONTWRITEBYTECODE=1 {PY} -u scripts/score_conformal.py --data {DATA} --run {RUN:stid_E4_s2} --out {OUT}/scores/stid_E4_s2 > {OUT}/score_stid_E4_s2.log 2>&1) & p3=$!; wait $p2; r2=$?; wait $p3; r3=$?; exit $((r0+r1+r2+r3))"
+  ]
+ },
+ "S11": {
+  "jobs": [
+   "0|gwnet_seas_E1_s0|--model gwnet --inputs seasonal --split E1 --seed 0",
+   "1|gwnet_seas_E1_s1|--model gwnet --inputs seasonal --split E1 --seed 1"
+  ],
+  "estimate_h": 3.5,
+  "what": "GWNet + seasonal inputs (yesterday/last week +-30 min, holidays), E1 seeds 0, 1"
+ },
+ "S12": {
+  "jobs": [
+   "0|gwnet_seas_E1_s2|--model gwnet --inputs seasonal --split E1 --seed 2",
+   "1|stid_seas_E1_s0|--model stid --inputs seasonal --split E1 --seed 0",
+   "1|stid_seas_E1_s1|--model stid --inputs seasonal --split E1 --seed 1",
+   "1|stid_seas_E1_s2|--model stid --inputs seasonal --split E1 --seed 2"
+  ],
+  "estimate_h": 3.5,
+  "what": "GWNet + seasonal E1 seed 2 || STID + seasonal E1 seeds 0-2"
+ },
+ "N7": {
+  "cpu": true,
+  "inputs": [
+   "S11",
+   "S12"
+  ],
+  "what": "score the 6 seasonal-input runs, 2 at a time",
+  "estimate_h": 2.2,
+  "commands": [
+   "cd {CODE}; (PYTHONDONTWRITEBYTECODE=1 {PY} -u scripts/score_conformal.py --data {DATA} --run {RUN:gwnet_seas_E1_s0} --out {OUT}/scores/gwnet_seas_E1_s0 > {OUT}/score_gwnet_seas_E1_s0.log 2>&1) & p0=$!; (PYTHONDONTWRITEBYTECODE=1 {PY} -u scripts/score_conformal.py --data {DATA} --run {RUN:gwnet_seas_E1_s1} --out {OUT}/scores/gwnet_seas_E1_s1 > {OUT}/score_gwnet_seas_E1_s1.log 2>&1) & p1=$!; wait $p0; r0=$?; wait $p1; r1=$?; (PYTHONDONTWRITEBYTECODE=1 {PY} -u scripts/score_conformal.py --data {DATA} --run {RUN:gwnet_seas_E1_s2} --out {OUT}/scores/gwnet_seas_E1_s2 > {OUT}/score_gwnet_seas_E1_s2.log 2>&1) & p0=$!; (PYTHONDONTWRITEBYTECODE=1 {PY} -u scripts/score_conformal.py --data {DATA} --run {RUN:stid_seas_E1_s0} --out {OUT}/scores/stid_seas_E1_s0 > {OUT}/score_stid_seas_E1_s0.log 2>&1) & p1=$!; wait $p0; r2=$?; wait $p1; r3=$?; (PYTHONDONTWRITEBYTECODE=1 {PY} -u scripts/score_conformal.py --data {DATA} --run {RUN:stid_seas_E1_s1} --out {OUT}/scores/stid_seas_E1_s1 > {OUT}/score_stid_seas_E1_s1.log 2>&1) & p0=$!; (PYTHONDONTWRITEBYTECODE=1 {PY} -u scripts/score_conformal.py --data {DATA} --run {RUN:stid_seas_E1_s2} --out {OUT}/scores/stid_seas_E1_s2 > {OUT}/score_stid_seas_E1_s2.log 2>&1) & p1=$!; wait $p0; r4=$?; wait $p1; r5=$?; exit $((r0+r1+r2+r3+r4+r5))"
+  ]
+ }
 }

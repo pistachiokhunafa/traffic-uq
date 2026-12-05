@@ -38,7 +38,7 @@ class QuantileSTID(nn.Module):
     """STID with a 7-quantile head. Input (B, 3, N, T) -> output (B, horizon, N, Q), scaled space."""
 
     def __init__(self, num_nodes: int, input_len: int = 12, horizon: int = 12, n_quantiles: int = 7,
-                 emb: int = 32, num_layers: int = 3, dropout: float = 0.15, steps_per_day: int = 96):
+                 emb: int = 32, num_layers: int = 3, dropout: float = 0.15, steps_per_day: int = 96, extra_channels: int = 0):
         super().__init__()
         assert n_quantiles % 2 == 1
         self.h, self.q, self.spd = horizon, n_quantiles, steps_per_day
@@ -48,7 +48,10 @@ class QuantileSTID(nn.Module):
         for p in (self.spatial_emb, self.tid_emb, self.diw_emb):
             nn.init.xavier_uniform_(p)
         self.ts_emb = nn.Linear(input_len, emb)
-        hidden = 4 * emb
+        # extra input channels (seasonal lags, flags) -> one more embedding, as in STID's time-series embedding
+        self.extra = extra_channels
+        self.extra_emb = nn.Linear(extra_channels * input_len, emb) if extra_channels else None
+        hidden = (5 if extra_channels else 4) * emb
         self.encoder = nn.Sequential(*[ResMLPLayer(hidden, hidden, dropout) for _ in range(num_layers)])
         self.regression = nn.Linear(hidden, horizon * n_quantiles)
 
@@ -57,7 +60,8 @@ class QuantileSTID(nn.Module):
         flow = x[:, 0]                                                       # (B, N, T)
         tod = torch.round(x[:, 1, 0, -1] * self.spd).long().clamp(0, self.spd - 1)
         dow = torch.round(x[:, 2, 0, -1] * 7).long().clamp(0, 6)
-        hcat = torch.cat([
+        parts = [self.extra_emb(x[:, 3:3 + self.extra].permute(0, 2, 1, 3).reshape(b, n, -1))] if self.extra else []
+        hcat = torch.cat(parts + [
             self.ts_emb(flow),
             self.spatial_emb.unsqueeze(0).expand(b, -1, -1),
             self.tid_emb[tod].unsqueeze(1).expand(-1, n, -1),

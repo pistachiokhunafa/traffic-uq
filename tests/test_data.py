@@ -107,3 +107,46 @@ def test_finetune_month_plan_no_leakage():
         assert (ft + 12 < first).all()
         prev = pd.Period(month) - 1
         assert (d.time[ft + 1].to_period("M") == prev).all() and (d.time[ft + 12].to_period("M") == prev).all()
+
+
+def _fake_sd(T=2000, N=4, seed=0):
+    from types import SimpleNamespace
+    rng = np.random.default_rng(seed)
+    flow = rng.uniform(10, 500, size=(T, N)).astype(np.float32)
+    flow[rng.random(flow.shape) < 0.05] = np.nan
+    t = np.arange(T)
+    cal = pd.DataFrame({"tod": t % 96, "dow": (t // 96) % 7, "holiday": ((t // 96) % 10 == 3).astype(int)})
+    adj = np.eye(N, dtype=np.float32) + np.eye(N, k=1, dtype=np.float32)
+    return SimpleNamespace(flow=flow, cal=cal, adj=adj, n_nodes=N)
+
+
+def test_seasonal_inputs_no_lookahead_and_layout():
+    """Seasonal inputs: values match the definition, and changing any flow after the origin changes no input."""
+    torch = pytest.importorskip("torch")
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+    from train_nn import N_SEASONAL_CH, Batcher, build_model  # noqa: E402
+    d = _fake_sd()
+    sc = Scaler(200.0, 100.0)
+    b = Batcher(d, sc, torch.device("cpu"), "seasonal")
+    idx = torch.tensor([700, 1500, 300])               # 300: last week before data start -> missing
+    x, y = b(idx)
+    assert x.shape == (3, N_SEASONAL_CH, 4, 12) and y.shape == (3, 12, 4)
+    t, k, n = 1500, 5, 2                                # slot k (0-based) = forecast step t+k+1
+    z = lambda v: 0.0 if np.isnan(v) else (v - 200.0) / 100.0
+    assert np.isclose(x[1, 0, n, k].item(), z(d.flow[t - 11 + k, n]))              # recent flow
+    for c, j in zip(range(3, 8), (-2, -1, 0, 1, 2)):
+        assert np.isclose(x[1, c, n, k].item(), z(d.flow[t + k + 1 - 96 + j, n]))  # yesterday
+    for c, j in zip(range(8, 13), (-2, -1, 0, 1, 2)):
+        assert np.isclose(x[1, c, n, k].item(), z(d.flow[t + k + 1 - 672 + j, n]))  # last week
+    assert x[1, 16, n, k].item() == d.cal.holiday[t + k + 1]
+    assert x[1, 17, n, k].item() == d.cal.holiday[t + k + 1 - 96]
+    assert (x[2, 14 + 1] == 1).all() and (x[2, 8:13] == 0).all()                     # week before data start
+    d2 = _fake_sd()
+    d2.flow[1501:] = 9999.0                                                           # change the future
+    x2, _ = Batcher(d2, sc, torch.device("cpu"), "seasonal")(idx[1:2])
+    assert torch.equal(x[1:2], x2)
+    for m in ("gwnet", "stid"):                                                       # both models accept it
+        q = build_model(m, d, "seasonal", 8, 0.0)(x)
+        assert q.shape == (3, 12, 4, 7)
+    x3, _ = Batcher(d, sc, torch.device("cpu"))(idx)                                  # original inputs unchanged
+    assert x3.shape == (3, 3, 4, 12) and torch.equal(x3, x[:, :3])

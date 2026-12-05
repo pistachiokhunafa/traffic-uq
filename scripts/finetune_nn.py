@@ -32,7 +32,7 @@ import torch
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / "src"))
 sys.path.insert(0, str(HERE))
-from train_nn import Batcher  # noqa: E402
+from train_nn import Batcher, build_model as _build  # noqa: E402
 from trafficuq.data import IN_LEN, OUT_LEN, SPLITS, Scaler, load_sd, period_bounds, split_origins  # noqa: E402
 from trafficuq.losses import QUANTILES, masked_pinball  # noqa: E402
 from trafficuq.models.gwnet import QuantileGWNet, double_transition  # noqa: E402
@@ -41,11 +41,7 @@ from trafficuq.runio import code_version, open_pred, write_json  # noqa: E402
 
 
 def build_model(cfg: dict, d, dev):
-    if cfg["model"] == "gwnet":
-        return QuantileGWNet(d.n_nodes, double_transition(d.adj), in_dim=3, horizon=OUT_LEN,
-                             n_quantiles=len(QUANTILES), nhid=cfg["nhid"], dropout=cfg["dropout"]).to(dev)
-    return QuantileSTID(d.n_nodes, input_len=IN_LEN, horizon=OUT_LEN, n_quantiles=len(QUANTILES),
-                        dropout=cfg["dropout"]).to(dev)
+    return _build(cfg["model"], d, cfg.get("inputs", "recent"), cfg.get("nhid", 32), cfg["dropout"]).to(dev)
 
 
 def month_plan(time_index: pd.DatetimeIndex, test_orig: np.ndarray, test_start: str, T: int):
@@ -107,7 +103,7 @@ def main() -> None:
         plan = plan[:a.max_months]
         test_orig = np.concatenate([x[1] for x in plan])
     scaler = Scaler(*bcfg["scaler"])
-    batch = Batcher(d, scaler, dev)
+    batch = Batcher(d, scaler, dev, bcfg.get("inputs", "recent"))
     model = build_model(bcfg, d, dev)
     model.load_state_dict(torch.load(base / "best.pt", map_location=dev))
     hs = a.save_horizons or bcfg.get("save_horizons", "1,2,4,12")
@@ -126,7 +122,8 @@ def main() -> None:
            "epochs_per_month": a.epochs_per_month, "lr": lr, "lr_factor": a.lr_factor, "bs": a.bs, "amp": use_amp,
            "save_horizons": hs, "quantiles": QUANTILES, "scaler": bcfg["scaler"], "device_name": gpu,
            "cuda_visible_devices": os.environ.get("CUDA_VISIBLE_DEVICES"), "ignored_args": ignored,
-           "nhid": bcfg.get("nhid"), "dropout": bcfg.get("dropout")}
+           "nhid": bcfg.get("nhid"), "dropout": bcfg.get("dropout"),
+           "inputs": bcfg.get("inputs", "recent")}
     write_json(out / "config.json", cfg)
     tag = f"ft {bcfg['model']} {bcfg['split']} s{seed}"
     print(f"[{tag}] {gpu}, {len(plan)} months, {sum(x[2] is not None for x in plan)} fine-tunes, lr {lr:g}", flush=True)

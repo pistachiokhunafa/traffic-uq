@@ -40,7 +40,7 @@ def load(dirs: list[Path]) -> tuple[pd.DataFrame, pd.DataFrame]:
                 continue
             sd = m.parent
             rc = json.loads((sd / "summary.json").read_text()).get("run_config", {})
-            lab = {"model": rc.get("model", "?"), "split": rc.get("split", "?"),
+            lab = {"model": rc.get("model", "?") + ("_seas" if rc.get("inputs") == "seasonal" else ""), "split": rc.get("split", "?"),
                    "strategy": rc.get("strategy", "none"), "seed": rc.get("seed", 0)}
             df = pd.read_csv(m).assign(**lab)
             mons.append(df)
