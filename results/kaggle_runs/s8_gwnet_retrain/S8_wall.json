@@ -1,0 +1,20 @@
+{
+  "phase": "S8",
+  "n_parallel": 2,
+  "n_jobs": 2,
+  "phase_wall_s": 12733.4,
+  "jobs": {
+    "gwnet_R18_s0": {
+      "gpu": "0",
+      "returncode": 0,
+      "wall_s": 10794.7,
+      "start_offset_s": 0.0
+    },
+    "gwnet_R20_s0": {
+      "gpu": "1",
+      "returncode": 0,
+      "wall_s": 12733.4,
+      "start_offset_s": 0.0
+    }
+  }
+}

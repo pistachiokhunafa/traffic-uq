@@ -55,7 +55,8 @@ Kaggle quota at 19:04 IST: **8.90 h used, 21.10 h left**, resets 05:30 IST Sat 5
 | S2 (+S7) GWNet E1 s2, E2 s0; STID E2 ×3 | T4 x2 | 2 | **~4.3 h – done** |
 | S6 STID E1 ×3 | T4 x2 | 2 | **1.04 h – done** |
 | S5 GWNet E4 s2; STID E4 ×3 | T4 x2 | 2 | running (est. 10.9 h) |
-| S8 GWNet R18 s0 ‖ R20 s0, pushed 12:20 | T4 x2 | 2 | pushed |
+| S8 GWNet R18 s0 ‖ R20 s0 | T4 x2 | 2 | **~3.5 h – done** |
+| S11 GWNet+seas E1 s0 ‖ s1, pushed 16:05 | T4 x2 | 2 | running (est. 3.5 h) |
 | **total used / quota** | | | **1.21 h / 30 h** at 14:33 IST |
 
 Kaggle quota at 19:47 IST: 9.67 h used, 20.33 h left.
@@ -108,3 +109,8 @@ Analysis code written: `scripts/stitch_runs.py` (E3 yearly-retrain assembly), `s
 - Plan (user, 2026-12-05): finish the separate models first (S11/S12 seasonal-input GWNet/STID, S9 E3), then
   combine models (quantile averaging of GWNet(+seas) and LightGBM, weights per horizon tuned on validation,
   then the conformal methods). Combination: CPU only, no GPU quota.
+
+### 2026-12-05 16:10 IST
+- Done: S8 (GWNet R18/R20), L5, cpu_tests v6 (seasonal smoke OK), F1 v2 (holiday edge case found and fixed).
+- Running: GPU S5, S11 (pushed 16:05); CPU L6, F1 v3.
+- Next: S12 when S5 ends (with N6 to score S5); then S9; N7 after S11+S12; then model combination.

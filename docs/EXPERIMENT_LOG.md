@@ -5,6 +5,23 @@ D = data steps, E1 forward decay, E2 COVID break, E3 repair strategies, E4 more 
 
 ---
 
+## 2026-12-05 · S8, L5, K7, F1 v2 · GWNet yearly retrains; LightGBM E4 h=1,2; seasonal inputs pass smoke; holiday edge fixed; S11 pushed
+- **S8 ran:** `trafficuq-gpu-s8`, Kaggle T4 x2, 2 parallel, wall 3.54 h = **~3.5 GPU h**, both exit 0.
+  - gwnet_R18_s0 (train 2018-01..10, test 2019): 46 ep (best 36, early stopping), 180 min; MAE h1/h4/h12
+    12.82/16.63/21.63; cov90 0.890/0.879/0.878.
+  - gwnet_R20_s0 (train 2020-01..10, test 2021; COVID appendix only): 50 ep (best 50, max epochs), 212 min; MAE
+    12.00/16.50/23.02; cov90 0.912/0.874/0.829.
+- **L5 ran** (Kaggle CPU, LightGBM E4 h=1, 2 + scoring, 3.0 h, exit 0). COVID appendix tables rebuilt (20 runs).
+- **K7 = cpu_tests v6** (code `0c094be`): 35/35 unit tests; **seasonal-input train + predict smoke passed for
+  GWNet and STID** (shapes right, quantiles monotone, no NaN); fine-tune smoke passed. Failed again at the
+  aggregate smoke on a header-less empty `dispersion.csv`; fixed (catch EmptyDataError).
+- **F1 v2** (code `3ad84ac`, extended holidays): all channels matched except `hol_yday` at the very start of the
+  data: for 1 Jan 2017 "yesterday" is 31 Dec 2016 (New Year's Eve), flagged by the check, set to 0 by the model
+  input because it is before the data start. Fixed: holiday flags now follow the calendar before the data start
+  too. The check script itself listed federal holidays only from 2017 (missed 26 Dec 2016); fixed. Dry run on
+  synthetic data: all channels match. F1 v3 pushed (code `0285c21`).
+- **S11 pushed** 16:05 IST (GWNet + seasonal inputs, E1 seeds 0, 1; code `0285c21`) into S8's GPU slot.
+
 ## 2026-12-05 · Analysis · What LightGBM E1 uses: last week, not the graph
 - Share of total split gain per feature group, median (q=0.5) models of L1/L2 (read from the saved model files on
   the Mac, no training). Table: `results/lgbm_E1_feature_gain.csv`.
