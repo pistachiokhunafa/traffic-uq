@@ -1,0 +1,256 @@
+{
+ "gwnet": {
+  "returncode": 0,
+  "seconds": 138.1,
+  "pred_shape": [
+   64,
+   4,
+   716,
+   7
+  ],
+  "quantiles_monotone": true,
+  "any_nan": false,
+  "summary": {
+   "model": "gwnet",
+   "split": "E1",
+   "seed": 0,
+   "code_commit": "5db892431644ac29c18c5ce3decbe4a2cb7f06bd",
+   "device_name": "x86_64",
+   "cuda_visible_devices": null,
+   "epochs_run": 1,
+   "best_epoch": 1,
+   "best_val_pinball": 39.02351379394531,
+   "stopped": "max_epochs",
+   "setup_s": 7.5,
+   "train_s": 116.0,
+   "epoch_s_mean": 115.96,
+   "epoch_s_first": 115.96,
+   "epoch_s_rest_mean": null,
+   "predict_s": {
+    "calib": 11.3
+   },
+   "total_s": 134.8,
+   "quick_metrics": {
+    "calib": {
+     "ae": [
+      136.7068,
+      132.9667,
+      141.5809,
+      138.8041,
+      142.533,
+      142.8348,
+      155.8344,
+      150.5622,
+      141.4661,
+      149.6049,
+      159.3814,
+      160.4705
+     ],
+     "pin": [
+      35.9338,
+      35.7871,
+      38.287,
+      37.061,
+      38.4823,
+      39.1336,
+      41.3537,
+      40.7572,
+      39.2833,
+      41.2472,
+      43.5588,
+      43.6431
+     ],
+     "c80": [
+      0.943,
+      0.9128,
+      0.8922,
+      0.9012,
+      0.9115,
+      0.9012,
+      0.9058,
+      0.8774,
+      0.8841,
+      0.8616,
+      0.838,
+      0.8255
+     ],
+     "c90": [
+      0.9922,
+      0.9788,
+      0.9788,
+      0.9787,
+      0.977,
+      0.9745,
+      0.9759,
+      0.9661,
+      0.9681,
+      0.9566,
+      0.9597,
+      0.9445
+     ],
+     "note": "per horizon 1..12; ae = MAE of median; pin = mean pinball (~CRPS/2-scale); uncalibrated"
+    }
+   }
+  }
+ },
+ "stid": {
+  "returncode": 0,
+  "seconds": 11.4,
+  "pred_shape": [
+   64,
+   4,
+   716,
+   7
+  ],
+  "quantiles_monotone": true,
+  "any_nan": false,
+  "summary": {
+   "model": "stid",
+   "split": "E1",
+   "seed": 0,
+   "code_commit": "5db892431644ac29c18c5ce3decbe4a2cb7f06bd",
+   "device_name": "x86_64",
+   "cuda_visible_devices": null,
+   "epochs_run": 1,
+   "best_epoch": 1,
+   "best_val_pinball": 35.55070495605469,
+   "stopped": "max_epochs",
+   "setup_s": 5.6,
+   "train_s": 2.5,
+   "epoch_s_mean": 2.47,
+   "epoch_s_first": 2.47,
+   "epoch_s_rest_mean": null,
+   "predict_s": {
+    "calib": 0.2
+   },
+   "total_s": 8.3,
+   "quick_metrics": {
+    "calib": {
+     "ae": [
+      66.1349,
+      68.3341,
+      83.5775,
+      90.338,
+      107.3422,
+      104.3822,
+      116.821,
+      121.62,
+      127.9835,
+      125.4693,
+      125.4089,
+      120.999
+     ],
+     "pin": [
+      28.1201,
+      27.1049,
+      29.8276,
+      34.0182,
+      33.4192,
+      35.1035,
+      36.3887,
+      39.3542,
+      38.2255,
+      38.1343,
+      37.7369,
+      39.2645
+     ],
+     "c80": [
+      0.9756,
+      0.9492,
+      0.9597,
+      0.9062,
+      0.9143,
+      0.9029,
+      0.9026,
+      0.8812,
+      0.8949,
+      0.8853,
+      0.8783,
+      0.8796
+     ],
+     "c90": [
+      0.9961,
+      0.9822,
+      0.9884,
+      0.9579,
+      0.9643,
+      0.9449,
+      0.9597,
+      0.9357,
+      0.9558,
+      0.9478,
+      0.9452,
+      0.9417
+     ],
+     "note": "per horizon 1..12; ae = MAE of median; pin = mean pinball (~CRPS/2-scale); uncalibrated"
+    }
+   }
+  }
+ },
+ "ft_gwnet": {
+  "returncode": 0,
+  "seconds": 1445.5,
+  "log": [
+   {
+    "month": "2017-12",
+    "n_pred": 1,
+    "n_ft": 0,
+    "ft_s": 0.0,
+    "test_pinball_month": 30.7696,
+    "pred_s": 0.21
+   },
+   {
+    "month": "2018-01",
+    "n_pred": 2976,
+    "n_ft": 0,
+    "ft_s": 0.0,
+    "test_pinball_month": 34.8247,
+    "pred_s": 727.47
+   },
+   {
+    "month": "2018-02",
+    "n_pred": 2688,
+    "n_ft": 2965,
+    "ft_pinball_by_epoch": [
+     31.366
+    ],
+    "ft_s": 73.02,
+    "test_pinball_month": 34.4317,
+    "pred_s": 640.38
+   }
+  ]
+ },
+ "ft_stid": {
+  "returncode": 0,
+  "seconds": 36.1,
+  "log": [
+   {
+    "month": "2017-12",
+    "n_pred": 1,
+    "n_ft": 0,
+    "ft_s": 0.0,
+    "test_pinball_month": 23.8996,
+    "pred_s": 0.01
+   },
+   {
+    "month": "2018-01",
+    "n_pred": 2976,
+    "n_ft": 0,
+    "ft_s": 0.0,
+    "test_pinball_month": 31.5188,
+    "pred_s": 15.7
+   },
+   {
+    "month": "2018-02",
+    "n_pred": 2688,
+    "n_ft": 2965,
+    "ft_pinball_by_epoch": [
+     30.0966
+    ],
+    "ft_s": 6.29,
+    "test_pinball_month": 31.6151,
+    "pred_s": 8.74
+   }
+  ]
+ }
+}

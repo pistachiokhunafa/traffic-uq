@@ -1,6 +1,6 @@
 # Status
 
-_Updated 2026-12-05 12:30 IST_
+_Updated 2026-12-05 14:00 IST_
 
 **Done**
 - Plan (`01`), decisions and Kaggle limits (`02`); **all experiments run on Kaggle**.
@@ -84,3 +84,8 @@ Analysis code written: `scripts/stitch_runs.py` (E3 yearly-retrain assembly), `s
 - Done: S2 (5 models, ~4.3 GPU h), N4 (STID E1 scored), L3, L4 (LightGBM E2 + scoring).
 - Running: GPU S5 (started after 10:29), S8 (pushed 12:20); CPU L1, L2, N5 (score S2), cpu_tests v5, L5 (pushed 12:20).
 - Next: L6 when a CPU slot frees; N6 after S5; S9, S10 after S8/S5 free the GPU slots; then stitching and E3 scoring.
+
+### 2026-12-05 14:00 IST
+- Done: L2 (LightGBM E1 h=4, 12), cpu_tests v5 (both E3 fixes confirmed; small aggregate fix made locally).
+- Running: GPU S5, S8; CPU L1, N5, L5, L6 (pushed 13:55). One CPU slot free.
+- Next: N6 after S5; S9, S10 when GPU slots free; stitching and E3 scoring after S8–S10.

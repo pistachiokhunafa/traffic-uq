@@ -5,6 +5,23 @@ D = data steps, E1 forward decay, E2 COVID break, E3 repair strategies, E4 more 
 
 ---
 
+## 2026-12-05 · L2, K6 · LightGBM E1 (h=4, 12); CPU tests v5
+- **L2 ran:** Kaggle CPU, code `90b8bdb`, LightGBM E1 horizons 4 and 12 + scoring, 4.8 h (under the 12 h limit).
+  Quantile crossing before sorting 39% (test). L1 (h=1, 2) still running.
+- **Key numbers** (test 2018–2021, 90%, all sensors), LightGBM E1 vs GWNet E1 (N1, 2 seeds):
+  MAE h=4 / 12: 15.3 / 17.7 vs 18.0 / 26.6; raw coverage h=12 0.876 vs 0.801;
+  Winkler h=12 after quantile tracking 109.8 vs 154.5 (graph-pooled ACI 134.1 vs 182.9).
+- **Lesson:** the LightGBM advantage is not only a COVID effect; it is there in 2018–2021 after training on 2017.
+  The neural models see only the last 3 hours; LightGBM also gets yesterday and last week at the target time.
+  This matters for the write-up: conformal methods are compared within each model, and the ranking of methods
+  (quantile tracking best, graph pooling slightly better than per-sensor ACI) is the same for LightGBM.
+- **K6 (`trafficuq-cpu-tests` v5, code `5db8924`):** 34/34 unit tests passed. Both fixes confirmed: the
+  fine-tune smoke ran exactly 1 epoch per month for GWNet and STID, and stitching handled the first year. The
+  notebook then failed in `aggregate_scores.py` on an empty `dispersion.csv` (only produced by the tiny smoke
+  data). Fixed (skip empty files) and tested locally; not re-run on Kaggle because real score folders always
+  have dispersion rows and aggregation already runs on them.
+- L6 (LightGBM E4, h=4, 12) pushed 13:55 IST into the freed CPU slot.
+
 ## 2026-12-05 · S2, N4, L3, L4 · GWNet E1 s2, GWNet E2 s0, STID E2 ×3; STID E1 scored; LightGBM E2
 - **S2 ran:** `trafficuq-gpu-s2`, Kaggle T4 x2, 2 parallel queues (GPU 0: gwnet_E1_s2 → stid_E2_s0;
   GPU 1: gwnet_E2_s0 → stid_E2_s1 → stid_E2_s2), wall 4.32 h = **~4.3 GPU h** (estimate 4.7). All exit 0.

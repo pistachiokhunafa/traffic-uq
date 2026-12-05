@@ -56,6 +56,10 @@ Point accuracy (raw median, MAE h=1 / 4 / 12): LightGBM E2 11.5 / 14.6 / 17.1 vs
 (2020: 17.0 vs 34.9 at h=12). LightGBM's same-time-last-week features follow the 2020 level shift, which the
 neural models' 3-hour input window cannot see.
 
+LightGBM E1 (L2, test 2018–21): MAE h=4 / 12 15.3 / 17.7 (GWNet E1 18.0 / 26.6); Winkler h=12 raw 113.9,
+quantile tracking 109.8, graph-pooled ACI 134.1 (GWNet E1: 181.7 / 154.5 / 182.9). The LightGBM advantage is
+not only a COVID effect.
+
 ## GPU timing (K2, Kaggle T4 x2, AMP, 2 epochs)
 | model | split | mode | s/epoch (train+val) | GPU mem | predict E1 test |
 |---|---|---|---|---|---|

@@ -41,7 +41,7 @@ def load(dirs: list[Path]) -> tuple[pd.DataFrame, pd.DataFrame]:
                    "strategy": rc.get("strategy", "none"), "seed": rc.get("seed", 0)}
             df = pd.read_csv(m).assign(**lab)
             mons.append(df)
-            if (sd / "dispersion.csv").exists():
+            if (sd / "dispersion.csv").exists() and (sd / "dispersion.csv").stat().st_size > 0:  # empty on tiny runs
                 disp.append(pd.read_csv(sd / "dispersion.csv").assign(**lab))
     if not mons:
         raise SystemExit("no monthly.csv found")
