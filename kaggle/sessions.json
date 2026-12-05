@@ -310,5 +310,14 @@
   "commands": [
    "cd {CODE}; (PYTHONDONTWRITEBYTECODE=1 {PY} -u scripts/score_conformal.py --data {DATA} --run {RUN:gwnet_seas_E1_s0} --out {OUT}/scores/gwnet_seas_E1_s0 > {OUT}/score_gwnet_seas_E1_s0.log 2>&1) & p0=$!; (PYTHONDONTWRITEBYTECODE=1 {PY} -u scripts/score_conformal.py --data {DATA} --run {RUN:gwnet_seas_E1_s1} --out {OUT}/scores/gwnet_seas_E1_s1 > {OUT}/score_gwnet_seas_E1_s1.log 2>&1) & p1=$!; wait $p0; r0=$?; wait $p1; r1=$?; (PYTHONDONTWRITEBYTECODE=1 {PY} -u scripts/score_conformal.py --data {DATA} --run {RUN:gwnet_seas_E1_s2} --out {OUT}/scores/gwnet_seas_E1_s2 > {OUT}/score_gwnet_seas_E1_s2.log 2>&1) & p0=$!; (PYTHONDONTWRITEBYTECODE=1 {PY} -u scripts/score_conformal.py --data {DATA} --run {RUN:stid_seas_E1_s0} --out {OUT}/scores/stid_seas_E1_s0 > {OUT}/score_stid_seas_E1_s0.log 2>&1) & p1=$!; wait $p0; r2=$?; wait $p1; r3=$?; (PYTHONDONTWRITEBYTECODE=1 {PY} -u scripts/score_conformal.py --data {DATA} --run {RUN:stid_seas_E1_s1} --out {OUT}/scores/stid_seas_E1_s1 > {OUT}/score_stid_seas_E1_s1.log 2>&1) & p0=$!; (PYTHONDONTWRITEBYTECODE=1 {PY} -u scripts/score_conformal.py --data {DATA} --run {RUN:stid_seas_E1_s2} --out {OUT}/scores/stid_seas_E1_s2 > {OUT}/score_stid_seas_E1_s2.log 2>&1) & p1=$!; wait $p0; r4=$?; wait $p1; r5=$?; exit $((r0+r1+r2+r3+r4+r5))"
   ]
+ },
+ "F1": {
+  "cpu": true,
+  "inputs": [],
+  "what": "cross-check seasonal inputs on real data (independent timestamp recomputation)",
+  "estimate_h": 0.3,
+  "commands": [
+   "cd {CODE}; PYTHONDONTWRITEBYTECODE=1 {PY} -u scripts/check_seasonal_inputs.py --data {DATA} --out {OUT}/feature_check --n-random 300"
+  ]
  }
 }
