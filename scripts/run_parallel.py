@@ -10,6 +10,7 @@ Usage (from a notebook):
      --job "1|gwnet_E2_s0|--model gwnet --split E2 --seed 0 --epochs 2" \
      --common "--data /kaggle/input/... --amp"
 Job format: "<gpu>|<run name>|<extra args for train_nn.py>"; a job with --base-run runs finetune_nn.py.
+A letter after the GPU id ("0a", "0b") makes separate queues that share that GPU (single-GPU machines).
 """
 from __future__ import annotations
 
@@ -48,7 +49,7 @@ def main() -> None:
         for name, extra in jobs:
             out = root / name
             out.mkdir(parents=True, exist_ok=True)
-            env = {**os.environ, "CUDA_VISIBLE_DEVICES": gpu, "PYTHONUNBUFFERED": "1",
+            env = {**os.environ, "CUDA_VISIBLE_DEVICES": gpu.rstrip("abcdefgh"), "PYTHONUNBUFFERED": "1",
                    "PYTHONDONTWRITEBYTECODE": "1"}
             script = "finetune_nn.py" if "--base-run" in extra else "train_nn.py"   # E3 fine-tuning jobs
             cmd = [sys.executable, str(HERE / script), "--out", str(out),

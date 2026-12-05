@@ -280,14 +280,15 @@
   "what": "GWNet + seasonal inputs (yesterday/last week +-30 min, holidays), E1 seeds 0, 1"
  },
  "S12": {
+  "accelerator": "NvidiaTeslaP100",
   "jobs": [
-   "0|gwnet_seas_E1_s2|--model gwnet --inputs seasonal --split E1 --seed 2",
-   "1|stid_seas_E1_s0|--model stid --inputs seasonal --split E1 --seed 0",
-   "1|stid_seas_E1_s1|--model stid --inputs seasonal --split E1 --seed 1",
-   "1|stid_seas_E1_s2|--model stid --inputs seasonal --split E1 --seed 2"
+   "0a|gwnet_seas_E1_s2|--model gwnet --inputs seasonal --split E1 --seed 2 --max-train-minutes 480",
+   "0b|stid_seas_E1_s0|--model stid --inputs seasonal --split E1 --seed 0",
+   "0b|stid_seas_E1_s1|--model stid --inputs seasonal --split E1 --seed 1",
+   "0b|stid_seas_E1_s2|--model stid --inputs seasonal --split E1 --seed 2"
   ],
-  "estimate_h": 3.5,
-  "what": "GWNet + seasonal E1 seed 2 || STID + seasonal E1 seeds 0-2"
+  "estimate_h": 5.5,
+  "what": "GWNet+seas E1 s2 || STID+seas E1 s0-s2, two queues sharing one P100 (T4 x2 version queued 4.7 h and was cancelled)"
  },
  "F1": {
   "cpu": true,

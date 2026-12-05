@@ -127,7 +127,8 @@ def src_slug(s: str) -> str:
     return f"{USER}/trafficuq-{s.lower()}" if "-" in s else f"{USER}/trafficuq-gpu-{s.lower()}"
 
 
-def cmd_push(name: str, gpu: bool, subst: dict | None = None, kernel_sources: list | None = None) -> None:
+def cmd_push(name: str, gpu: bool, subst: dict | None = None, kernel_sources: list | None = None,
+             accelerator: str = "NvidiaTeslaT4") -> None:
     kd = HERE / "kernels" / name
     kd.mkdir(parents=True, exist_ok=True)
     (kd / "notebook.ipynb").write_text(json.dumps(build_notebook(name, subst), indent=1))
@@ -137,15 +138,15 @@ def cmd_push(name: str, gpu: bool, subst: dict | None = None, kernel_sources: li
             "dataset_sources": [DATA_SLUG, CODE_SLUG], "competition_sources": [],
             "kernel_sources": kernel_sources or []}
     if gpu:
-        meta["machine_shape"] = "NvidiaTeslaT4"
+        meta["machine_shape"] = accelerator
     (kd / "kernel-metadata.json").write_text(json.dumps(meta, indent=2))
     args = ["kernels", "push", "-p", str(kd)]
     if gpu:
-        args += ["--accelerator", "NvidiaTeslaT4"]
+        args += ["--accelerator", accelerator]
     kaggle(*args)
     stamp = time.strftime("%Y-%m-%d %H:%M:%S")
     with open(HERE / "push_log.tsv", "a") as f:
-        f.write(f"{stamp}\t{name}\t{'T4x2' if gpu else 'CPU'}\t{git('rev-parse', 'HEAD')[:10]}\n")
+        f.write(f"{stamp}\t{name}\t{('T4x2' if accelerator == 'NvidiaTeslaT4' else accelerator) if gpu else 'CPU'}\t{git('rev-parse', 'HEAD')[:10]}\n")
 
 
 def cmd_status(name: str) -> None:
@@ -178,7 +179,8 @@ if __name__ == "__main__":
         else:
             cmd_push(f"gpu_{name}", True, {"SESSION": name, "JOBS": json.dumps(sess["jobs"]),
                                            "COMMON": sess.get("common", cfg["_common"])},
-                     kernel_sources=[src_slug(s) for s in sess.get("inputs", [])])
+                     kernel_sources=[src_slug(s) for s in sess.get("inputs", [])],
+                     accelerator=sess.get("accelerator", "NvidiaTeslaT4"))
     elif c == "status":
         cmd_status(sys.argv[2])
     elif c == "fetch":
