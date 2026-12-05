@@ -5,6 +5,27 @@ D = data steps, E1 forward decay, E2 COVID break, E3 repair strategies, E4 more 
 
 ---
 
+## 2026-12-05 · S11, S5 · GWNet + seasonal inputs beats every model so far; E4 models done; S12, S9, N6, N7a pushed
+- **S11 ran:** `trafficuq-gpu-s11`, code `0285c21` (seasonal inputs, extended holidays), Kaggle T4 x2, 2 parallel,
+  wall 3.31 h = **~3.3 GPU h**, exit 0.
+  - gwnet_seas_E1_s0: 50 ep (best 48, max_epochs), 218.1 s/ep; MAE h1/h4/h12 11.16/13.80/16.75; cov90 0.906/0.893/0.874
+  - gwnet_seas_E1_s1: 50 ep (best 48, max_epochs), 228.4 s/ep; MAE h1/h4/h12 11.35/13.56/16.60; cov90 0.901/0.891/0.885
+  - Both stopped at the 50-epoch cap with the best epoch at 48: still improving, so more epochs would likely help.
+- **Preliminary comparison** (uncalibrated quick metrics, full E1 test 2018–2021, MAE h=1 / 4 / 12):
+  GWNet + seasonal 11.2 / 13.7 / 16.7 (mean of 2 seeds) vs LightGBM 12.1 / 15.3 / 17.7, GWNet 12.6 / 17.7 / 26.0,
+  STID 12.8 / 18.2 / 26.8. **The seasonal inputs cut GWNet's 3 h error by 36% and put it ahead of LightGBM at
+  every horizon**, while keeping the graph's 15-min advantage. Raw 90% coverage at 3 h 0.87–0.89 (was 0.80–0.83).
+  Main (no-COVID) numbers with calibration come from N7a.
+- **S5 ran** (COVID appendix): `trafficuq-gpu-s5`, code `90b8bdb`, wall 9.23 h = **~9.2 GPU h** (estimate 10.9).
+  - gwnet_E4_s2: 40 ep (best 30, early_stopping), 823.9 s/ep; MAE h1/h4/h12 11.98/17.68/28.34; cov90 0.892/0.844/0.774
+  - stid_E4_s0: 17 ep (best 7, early_stopping), 173.4 s/ep; MAE h1/h4/h12 12.29/19.24/31.83; cov90 0.900/0.843/0.767
+  - stid_E4_s1: 23 ep (best 13, early_stopping), 173.6 s/ep; MAE h1/h4/h12 12.36/19.10/29.97; cov90 0.908/0.845/0.793
+  - stid_E4_s2: 30 ep (best 20, early_stopping), 173.3 s/ep; MAE h1/h4/h12 12.21/19.11/31.73; cov90 0.899/0.848/0.763
+- **Pushed 20:30 IST:** GPU S12 (GWNet+seas s2 ‖ STID+seas ×3) and S9 (E3: STID R18 + monthly fine-tunes, no-COVID
+  scope); CPU N6 (score S5), N7a (score S11). N7 split into N7a (S11) and N7b (S12).
+- GPU hours this week (from Sat 05:30 IST): S2 4.3 + S6 1.0 + S8 3.5 + S5 9.2 + S11 3.3 = **~21.4 h**; S12 (~3.5)
+  and S9 (~1.2) bring it to ~26 of 30.
+
 ## 2026-12-05 · T1 pushed; combination script ready
 - **T1 pushed** 19:20 IST (Kaggle CPU, code `0285c21`): E3 yearly retrain for GWNet seed 0. Stitches by issue year
   2018 ← gwnet_E1_s0 (train 2017), 2019 ← gwnet_R18_s0, 2020 ← gwnet_E2_s0, 2021 ← gwnet_R20_s0, then scores all

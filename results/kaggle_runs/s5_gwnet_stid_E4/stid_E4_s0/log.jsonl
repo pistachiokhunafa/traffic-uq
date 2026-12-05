@@ -1,0 +1,17 @@
+{"epoch": 1, "train_pinball": 7.042410057129398, "val_pinball": 6.245091447255735, "train_s": 169.55, "val_s": 2.35, "batches": 1550, "gpu_mem_gb": 1.55, "wall_min": 2.97}
+{"epoch": 2, "train_pinball": 5.602742669813095, "val_pinball": 5.757065614330316, "train_s": 171.36, "val_s": 2.35, "batches": 1550, "gpu_mem_gb": 1.55, "wall_min": 5.87}
+{"epoch": 3, "train_pinball": 5.384059251354587, "val_pinball": 5.698626567963803, "train_s": 171.12, "val_s": 2.35, "batches": 1550, "gpu_mem_gb": 1.55, "wall_min": 8.76}
+{"epoch": 4, "train_pinball": 5.3009961057478385, "val_pinball": 5.619300674411757, "train_s": 171.02, "val_s": 2.35, "batches": 1550, "gpu_mem_gb": 1.55, "wall_min": 11.65}
+{"epoch": 5, "train_pinball": 5.240970424836681, "val_pinball": 5.498026714054715, "train_s": 170.8, "val_s": 2.35, "batches": 1550, "gpu_mem_gb": 1.55, "wall_min": 14.53}
+{"epoch": 6, "train_pinball": 5.207624855041504, "val_pinball": 5.515860314576358, "train_s": 170.91, "val_s": 2.35, "batches": 1550, "gpu_mem_gb": 1.55, "wall_min": 17.42}
+{"epoch": 7, "train_pinball": 5.1718064114355276, "val_pinball": 5.488541813390895, "train_s": 171.17, "val_s": 2.36, "batches": 1550, "gpu_mem_gb": 1.55, "wall_min": 20.31}
+{"epoch": 8, "train_pinball": 5.1563498330885364, "val_pinball": 5.606845531465465, "train_s": 171.19, "val_s": 2.35, "batches": 1550, "gpu_mem_gb": 1.55, "wall_min": 23.21}
+{"epoch": 9, "train_pinball": 5.13500473207043, "val_pinball": 5.529935845572138, "train_s": 171.52, "val_s": 2.36, "batches": 1550, "gpu_mem_gb": 1.55, "wall_min": 26.1}
+{"epoch": 10, "train_pinball": 5.121145344395791, "val_pinball": 5.551108304206754, "train_s": 171.01, "val_s": 2.35, "batches": 1550, "gpu_mem_gb": 1.55, "wall_min": 28.99}
+{"epoch": 11, "train_pinball": 5.10195718642204, "val_pinball": 5.583760428008703, "train_s": 170.93, "val_s": 2.36, "batches": 1550, "gpu_mem_gb": 1.55, "wall_min": 31.88}
+{"epoch": 12, "train_pinball": 5.095023648661952, "val_pinball": 5.5799554297905605, "train_s": 171.04, "val_s": 2.35, "batches": 1550, "gpu_mem_gb": 1.55, "wall_min": 34.77}
+{"epoch": 13, "train_pinball": 5.0856260059725855, "val_pinball": 5.5517983493791165, "train_s": 170.88, "val_s": 2.35, "batches": 1550, "gpu_mem_gb": 1.55, "wall_min": 37.66}
+{"epoch": 14, "train_pinball": 5.077336478079519, "val_pinball": 5.668995453005348, "train_s": 171.12, "val_s": 2.35, "batches": 1550, "gpu_mem_gb": 1.55, "wall_min": 40.55}
+{"epoch": 15, "train_pinball": 5.073435720013034, "val_pinball": 5.600189954666759, "train_s": 171.13, "val_s": 2.35, "batches": 1550, "gpu_mem_gb": 1.55, "wall_min": 43.44}
+{"epoch": 16, "train_pinball": 5.064461867732386, "val_pinball": 5.520874151345512, "train_s": 170.91, "val_s": 2.35, "batches": 1550, "gpu_mem_gb": 1.55, "wall_min": 46.33}
+{"epoch": 17, "train_pinball": 5.055678716782601, "val_pinball": 5.519179440099736, "train_s": 171.03, "val_s": 2.35, "batches": 1550, "gpu_mem_gb": 1.55, "wall_min": 49.22}

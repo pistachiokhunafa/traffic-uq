@@ -1,0 +1,21 @@
+{
+  "id": "vishalkumar5459/trafficuq-gpu-S9",
+  "title": "trafficuq gpu S9",
+  "code_file": "notebook.ipynb",
+  "language": "python",
+  "kernel_type": "notebook",
+  "is_private": true,
+  "enable_gpu": true,
+  "enable_tpu": false,
+  "enable_internet": false,
+  "dataset_sources": [
+    "vishalkumar5459/trafficuq-sd-data",
+    "vishalkumar5459/trafficuq-code"
+  ],
+  "competition_sources": [],
+  "kernel_sources": [
+    "vishalkumar5459/trafficuq-gpu-s6",
+    "vishalkumar5459/trafficuq-gpu-s1"
+  ],
+  "machine_shape": "NvidiaTeslaT4"
+}

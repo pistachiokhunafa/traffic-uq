@@ -119,3 +119,9 @@ Analysis code written: `scripts/stitch_runs.py` (E3 yearly-retrain assembly), `s
 - Done: L6 (all LightGBM runs complete), F1 v3 (seasonal inputs verified on real data).
 - Running: GPU S5, S11. CPU: none (all CPU work waits for S5/S11/S12 outputs).
 - Next: S12 + N6 when S5 ends; S9 after; N7 after S11+S12; model combination.
+
+### 2026-12-05 20:35 IST
+- Done: S11 (GWNet + seasonal inputs: MAE h12 16.7 vs 26.0 without, 17.7 LightGBM), S5 (E4 models, appendix).
+- Running: GPU S12, S9; CPU T1 (GWNet yearly retrain), N6 (score S5), N7a (score S11).
+- Next: N7b after S12; scoring/stitching of S9 outputs; model combination; final tables and report.
+- GPU hours this week: ~21.4 used; ~26 of 30 after S12 and S9.

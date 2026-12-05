@@ -289,18 +289,6 @@
   "estimate_h": 3.5,
   "what": "GWNet + seasonal E1 seed 2 || STID + seasonal E1 seeds 0-2"
  },
- "N7": {
-  "cpu": true,
-  "inputs": [
-   "S11",
-   "S12"
-  ],
-  "what": "score the 6 seasonal-input runs, 2 at a time",
-  "estimate_h": 2.2,
-  "commands": [
-   "cd {CODE}; (PYTHONDONTWRITEBYTECODE=1 {PY} -u scripts/score_conformal.py --data {DATA} --run {RUN:gwnet_seas_E1_s0} --out {OUT}/scores/gwnet_seas_E1_s0 > {OUT}/score_gwnet_seas_E1_s0.log 2>&1) & p0=$!; (PYTHONDONTWRITEBYTECODE=1 {PY} -u scripts/score_conformal.py --data {DATA} --run {RUN:gwnet_seas_E1_s1} --out {OUT}/scores/gwnet_seas_E1_s1 > {OUT}/score_gwnet_seas_E1_s1.log 2>&1) & p1=$!; wait $p0; r0=$?; wait $p1; r1=$?; (PYTHONDONTWRITEBYTECODE=1 {PY} -u scripts/score_conformal.py --data {DATA} --run {RUN:gwnet_seas_E1_s2} --out {OUT}/scores/gwnet_seas_E1_s2 > {OUT}/score_gwnet_seas_E1_s2.log 2>&1) & p0=$!; (PYTHONDONTWRITEBYTECODE=1 {PY} -u scripts/score_conformal.py --data {DATA} --run {RUN:stid_seas_E1_s0} --out {OUT}/scores/stid_seas_E1_s0 > {OUT}/score_stid_seas_E1_s0.log 2>&1) & p1=$!; wait $p0; r2=$?; wait $p1; r3=$?; (PYTHONDONTWRITEBYTECODE=1 {PY} -u scripts/score_conformal.py --data {DATA} --run {RUN:stid_seas_E1_s1} --out {OUT}/scores/stid_seas_E1_s1 > {OUT}/score_stid_seas_E1_s1.log 2>&1) & p0=$!; (PYTHONDONTWRITEBYTECODE=1 {PY} -u scripts/score_conformal.py --data {DATA} --run {RUN:stid_seas_E1_s2} --out {OUT}/scores/stid_seas_E1_s2 > {OUT}/score_stid_seas_E1_s2.log 2>&1) & p1=$!; wait $p0; r4=$?; wait $p1; r5=$?; exit $((r0+r1+r2+r3+r4+r5))"
-  ]
- },
  "F1": {
   "cpu": true,
   "inputs": [],
@@ -323,6 +311,28 @@
    "cd {CODE}; PYTHONDONTWRITEBYTECODE=1 {PY} -u scripts/stitch_runs.py --data {DATA} --out {TMP}/retrain_gwnet_E1_s0 --year 2018={RUN:gwnet_E1_s0} --year 2019={RUN:gwnet_R18_s0} --year 2020={RUN:gwnet_E2_s0} --year 2021={RUN:gwnet_R20_s0}",
    "cd {CODE}; mkdir -p {OUT}/runs/retrain_gwnet_E1_s0; cp {TMP}/retrain_gwnet_E1_s0/*.json {OUT}/runs/retrain_gwnet_E1_s0/",
    "cd {CODE}; PYTHONDONTWRITEBYTECODE=1 {PY} -u scripts/score_conformal.py --data {DATA} --run {TMP}/retrain_gwnet_E1_s0 --out {OUT}/scores/retrain_gwnet_E1_s0"
+  ]
+ },
+ "N7a": {
+  "cpu": true,
+  "inputs": [
+   "S11"
+  ],
+  "what": "score GWNet+seas E1 s0, s1 (S11)",
+  "estimate_h": 1.0,
+  "commands": [
+   "cd {CODE}; (PYTHONDONTWRITEBYTECODE=1 {PY} -u scripts/score_conformal.py --data {DATA} --run {RUN:gwnet_seas_E1_s0} --out {OUT}/scores/gwnet_seas_E1_s0 > {OUT}/score_gwnet_seas_E1_s0.log 2>&1) & p0=$!; (PYTHONDONTWRITEBYTECODE=1 {PY} -u scripts/score_conformal.py --data {DATA} --run {RUN:gwnet_seas_E1_s1} --out {OUT}/scores/gwnet_seas_E1_s1 > {OUT}/score_gwnet_seas_E1_s1.log 2>&1) & p1=$!; wait $p0; r0=$?; wait $p1; r1=$?; exit $((r0+r1))"
+  ]
+ },
+ "N7b": {
+  "cpu": true,
+  "inputs": [
+   "S12"
+  ],
+  "what": "score GWNet+seas E1 s2, STID+seas E1 s0-s2 (S12)",
+  "estimate_h": 1.5,
+  "commands": [
+   "cd {CODE}; (PYTHONDONTWRITEBYTECODE=1 {PY} -u scripts/score_conformal.py --data {DATA} --run {RUN:gwnet_seas_E1_s2} --out {OUT}/scores/gwnet_seas_E1_s2 > {OUT}/score_gwnet_seas_E1_s2.log 2>&1) & p0=$!; (PYTHONDONTWRITEBYTECODE=1 {PY} -u scripts/score_conformal.py --data {DATA} --run {RUN:stid_seas_E1_s0} --out {OUT}/scores/stid_seas_E1_s0 > {OUT}/score_stid_seas_E1_s0.log 2>&1) & p1=$!; wait $p0; r0=$?; wait $p1; r1=$?; (PYTHONDONTWRITEBYTECODE=1 {PY} -u scripts/score_conformal.py --data {DATA} --run {RUN:stid_seas_E1_s1} --out {OUT}/scores/stid_seas_E1_s1 > {OUT}/score_stid_seas_E1_s1.log 2>&1) & p0=$!; (PYTHONDONTWRITEBYTECODE=1 {PY} -u scripts/score_conformal.py --data {DATA} --run {RUN:stid_seas_E1_s2} --out {OUT}/scores/stid_seas_E1_s2 > {OUT}/score_stid_seas_E1_s2.log 2>&1) & p1=$!; wait $p0; r2=$?; wait $p1; r3=$?; exit $((r0+r1+r2+r3))"
   ]
  }
 }
