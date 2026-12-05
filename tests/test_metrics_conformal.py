@@ -143,3 +143,13 @@ def test_bound_intervals_caps_infinite_and_empty():
     l, h, sinf, semp = cf.bound_intervals(lo, hi, cap)
     assert l.tolist() == [[0.0, 5.0, 3.0]] and h.tolist() == [[100.0, 5.0, 6.0]]
     assert abs(sinf - 1 / 3) < 1e-9 and abs(semp - 1 / 3) < 1e-9
+
+
+def test_graph_pooling_sparse_equals_dense():
+    from scipy.sparse import csr_matrix
+    rng = np.random.default_rng(3)
+    A = (rng.random((30, 30)) < 0.15).astype(float)
+    P = cf.row_normalised(A)
+    err = rng.integers(0, 2, 30).astype(float)
+    err[[2, 7, 11]] = np.nan
+    np.testing.assert_allclose(cf._pool(err, P, 0.4, 0.1), cf._pool(err, csr_matrix(P), 0.4, 0.1), rtol=1e-12)

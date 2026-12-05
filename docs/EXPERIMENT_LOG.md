@@ -5,6 +5,39 @@ D = data steps, E1 forward decay, E2 COVID break, E3 repair strategies, E4 more 
 
 ---
 
+## 2026-12-05 · Overnight: S3, S4, C1 v2, N1 done; C2 killed at 12 h; fixes for speed
+- **N1** (Kaggle CPU, code `248d0cc`, 3.16 h): GWNet E1 s0 and s1 scored with all 9 methods. First valid test of
+  graph-pooled ACI. 90% interval, all sensors, test 2018–2021, mean of 2 seeds:
+
+  | method | cov h=1 / 4 / 12 | width h=4 | Winkler h=1 / 4 / 12 | sensors > 5 pp under, h=4 (2018 → 2021) |
+  |---|---|---|---|---|
+  | raw | 0.898 / 0.856 / 0.801 | 63.4 | 73.6 / 111.3 / 181.7 | 11% → 55% |
+  | split CQR, per sensor | 0.894 / 0.876 / 0.854 | 76.2 | 82.6 / 117.8 / 177.5 | 5% → 38% |
+  | ACI, global | 0.899 at every h | 71.0 | 73.5 / 109.3 / 171.8 | 8–11% |
+  | ACI, per sensor (delayed) | 0.899 at every h | 82.5 | 97.2 / 131.4 / 187.1 | < 1% |
+  | graph-pooled ACI | 0.899 at every h | 81.6 | 96.9 / 130.8 / 182.9 | < 1% |
+  | DtACI (CONTINA-style) | 0.895 / 0.890 / 0.876 | 83.2 | 82.3 / 117.9 / 174.2 | < 1.3% |
+  | **quantile tracking** | 0.899 at every h | **72.8** | **72.9 / 106.5 / 154.5** | < 1% |
+
+  - Drift: uncalibrated coverage at 60 min falls from 0.886 (2018) to 0.834 (2021). Static split CQR does not fix
+    it (0.855 in 2021).
+  - Tuning picked graph pooling (0.25 neighbour, 0.25 global) over none. It is marginally better than per-sensor
+    ACI (Winkler −0.5% at h=4, −2.3% at h=12), but **far behind quantile tracking**.
+  - Per-sensor ACI-type methods produce infinite intervals 1.5% of the time; capped at the sensor's training
+    maximum, these inflate their width.
+  - DtACI with delayed feedback under-covers at long horizons.
+- **C1 v2** (CPU, 2.67 h): seasonal-naive with the fixed scorer. Split CQR over-covers (0.92–0.96); online methods
+  reach 0.90. For this weak model, DtACI and quantile tracking have the best Winkler score at short horizons.
+- **S3, S4:** GWNet E2 s1/s2 and E4 s0/s1 finished; details in the next entry.
+- **C2 (LightGBM E1) was killed at the 12 h CPU limit.** It produced no output, because step output was only
+  printed at the end. Cause: 28 models × up to 600 trees, and 100M prediction rows per horizon for E1. C3/C4
+  will hit the limit too.
+  - Fix: lighter config (2M rows, 300 rounds, lr 0.15, 63 leaves, 63 bins); each split split into two
+    sessions by horizon (L1–L6); step logs streamed to files that survive a kill.
+- **Scoring speed:** graph-pooled ACI used 70% of scoring time (dense 716×716 products per step). The road graph
+  has ~25 neighbours per sensor, so a sparse matrix gives the same result with ~28× fewer operations (test
+  added).
+
 ## 2026-12-04 · S1 · Graph WaveNet-quantile, E1 (train 2017 Jan–Oct), seeds 0 ‖ 1
 - **Ran:** `trafficuq-gpu-s1`, code `9eea0a1`, Kaggle **T4 x2, 2 parallel runs** (one per GPU), AMP, max 50 epochs,
   patience 10. Session 11,636 s = **3.23 GPU hours** (estimate 3.45). Queued ~3 h, then ran alongside S4.

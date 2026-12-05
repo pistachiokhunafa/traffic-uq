@@ -140,6 +140,9 @@ def aci(qlo_c, qhi_c, y_c, qlo, qhi, y, alpha: float, gamma: float = 0.005, dela
         lg, ln = 1.0, 0.0
     else:
         cdf = _CalibCDF(s_c)
+    if P is not None and ln > 0 and not hasattr(P, "tocsr"):
+        from scipy.sparse import csr_matrix                                  # road graph: ~25 of 716 neighbours
+        P = csr_matrix(P)                                                    # same result, ~28x fewer operations
     a_t = np.full(N, alpha, dtype=np.float64)
     lo = np.empty((T, N), dtype=np.float32)
     hi = np.empty((T, N), dtype=np.float32)

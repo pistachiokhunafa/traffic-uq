@@ -22,7 +22,12 @@ for c in COMMANDS:
     c = c.replace("{DATA}", DATA).replace("{OUT}", OUT).replace("{TMP}", TMP)
     c = c.replace("{CODE}", CODE).replace("{PY}", sys.executable)
     t = time.time()
-    r = sh(f"cd {CODE} && PYTHONDONTWRITEBYTECODE=1 {sys.executable} {c}" if c.startswith("scripts/") else c)
+    full = f"cd {CODE} && PYTHONDONTWRITEBYTECODE=1 {sys.executable} -u {c}" if c.startswith("scripts/") else c
+    step_log = f"{OUT}/step{len(log):02d}.log"
+    print(f"$ {full}\n  (output -> {step_log})", flush=True)
+    with open(step_log, "w") as fh:
+        r = subprocess.run(full, shell=True, text=True, stdout=fh, stderr=subprocess.STDOUT)
+    print("".join(open(step_log).readlines()[-15:]), flush=True)
     log.append({"cmd": c, "returncode": r.returncode, "seconds": round(time.time() - t, 1)})
     json.dump({"session": SESSION, "code_commit": COMMIT, "system": SYS, "steps": log,
                "session_s": round(time.time() - T0, 1)}, open(f"{OUT}/session_report.json", "w"), indent=1)

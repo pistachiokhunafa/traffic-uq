@@ -110,6 +110,9 @@ def main() -> None:
     p.add_argument("--pred-parts", default="val,calib,test")
     p.add_argument("--limit-origins", type=int, default=0, help="keep the first N val/calib/test origins (smoke tests)")
     p.add_argument("--chunk-origins", type=int, default=1000)
+    p.add_argument("--horizons", default=",".join(map(str, SAVE_HORIZONS)),
+                   help="subset of saved horizons (to split one split over several sessions)")
+    p.add_argument("--max-bin", type=int, default=255)
     a = p.parse_args()
     out = Path(a.out)
     (out / "models").mkdir(parents=True, exist_ok=True)
@@ -123,9 +126,10 @@ def main() -> None:
     feat_s = time.time() - t0
     params = dict(objective="quantile", learning_rate=a.lr, num_leaves=a.leaves, min_data_in_leaf=200,
                   feature_fraction=0.8, bagging_fraction=0.8, bagging_freq=1, lambda_l2=1.0,
-                  num_threads=a.threads, seed=a.seed, verbose=-1, max_bin=255)
+                  num_threads=a.threads, seed=a.seed, verbose=-1, max_bin=a.max_bin)
+    hz = [int(x) for x in a.horizons.split(",")]
     models, train_log = {}, []
-    for h in SAVE_HORIZONS:
+    for h in hz:
         tt, ii = sample(orig["train"], d.n_nodes, a.max_train_rows, rng)
         X, y = fb.rows(tt, ii, h)
         keep = ~np.isnan(y)
@@ -152,7 +156,7 @@ def main() -> None:
     for part in [x for x in a.pred_parts.split(",") if x]:
         ts = time.time()
         idx = orig[part]
-        arr = open_pred(out, part, len(idx), len(SAVE_HORIZONS), d.n_nodes, len(QUANTILES))
+        arr = open_pred(out, part, len(idx), len(hz), d.n_nodes, len(QUANTILES))
         np.save(out / f"origins_{part}.npy", idx)
         n_cross = n_tot = 0
         nodes = np.arange(d.n_nodes)
@@ -160,7 +164,7 @@ def main() -> None:
             oc = idx[k0:k0 + a.chunk_origins]
             tt = np.repeat(oc, d.n_nodes)
             ii = np.tile(nodes, len(oc))
-            for k, h in enumerate(SAVE_HORIZONS):
+            for k, h in enumerate(hz):
                 X, _ = fb.rows(tt, ii, h)
                 qs = np.stack([models[(h, q)].predict(X, num_threads=a.threads,
                                                       num_iteration=models[(h, q)].best_iteration)
@@ -176,7 +180,7 @@ def main() -> None:
         print(part, "predicted in", pred_s[part], "s; crossing share", round(crossing[part], 4), flush=True)
 
     cfg = {"model": "lgbm_quantile", "split": a.split, "seed": a.seed, "code_commit": code_version(HERE),
-           "save_horizons": ",".join(map(str, SAVE_HORIZONS)), "quantiles": QUANTILES, "features": FEATURES,
+           "save_horizons": ",".join(map(str, hz)), "quantiles": QUANTILES, "features": FEATURES,
            "params": params, **{k: v for k, v in vars(a).items() if k not in ("data", "out")}}
     write_json(out / "config.json", cfg)
     write_json(out / "summary.json", {**cfg, "feature_prep_s": round(feat_s, 1), "train_s": round(train_s, 1),
