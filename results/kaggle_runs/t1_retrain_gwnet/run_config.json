@@ -1,0 +1,35 @@
+{
+  "model": "gwnet",
+  "split": "E1",
+  "seed": 0,
+  "quantiles": [
+    0.05,
+    0.1,
+    0.25,
+    0.5,
+    0.75,
+    0.9,
+    0.95
+  ],
+  "save_horizons": "1,2,4,12",
+  "strategy": "yearly_retrain",
+  "segments": {
+    "2018": "/kaggle/input/notebooks/vishalkumar5459/trafficuq-gpu-s1/runs/gwnet_E1_s0",
+    "2019": "/kaggle/input/notebooks/vishalkumar5459/trafficuq-gpu-s8/runs/gwnet_R18_s0",
+    "2020": "/kaggle/input/notebooks/vishalkumar5459/trafficuq-gpu-s2/runs/gwnet_E2_s0",
+    "2021": "/kaggle/input/notebooks/vishalkumar5459/trafficuq-gpu-s8/runs/gwnet_R20_s0"
+  },
+  "segment_commits": {
+    "2018": "9eea0a1fd77d77ee8bec29f6af5ee5b850ba5eb9",
+    "2019": "5db892431644ac29c18c5ce3decbe4a2cb7f06bd",
+    "2020": "3de49d41a24ff9655bc3c8b9ecad5b35c019288e",
+    "2021": "5db892431644ac29c18c5ce3decbe4a2cb7f06bd"
+  },
+  "origins_per_segment": {
+    "2018": 35053,
+    "2019": 35028,
+    "2020": 35136,
+    "2021": 35028
+  },
+  "code_commit": "0285c2121413b05e260ebebb0e96055f372f8c76"
+}

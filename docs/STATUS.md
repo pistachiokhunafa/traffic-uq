@@ -125,3 +125,7 @@ Analysis code written: `scripts/stitch_runs.py` (E3 yearly-retrain assembly), `s
 - Running: GPU S12, S9; CPU T1 (GWNet yearly retrain), N6 (score S5), N7a (score S11).
 - Next: N7b after S12; scoring/stitching of S9 outputs; model combination; final tables and report.
 - GPU hours this week: ~21.4 used; ~26 of 30 after S12 and S9.
+
+### 2026-12-05 20:45 IST
+- Done: T1 (GWNet yearly retrain: 2019 MAE h12 23.9 -> 21.6; best with quantile tracking).
+- Waiting in Kaggle's GPU queue: S12, S9. Running CPU: N6, N7a.

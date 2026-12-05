@@ -1,0 +1,35 @@
+{
+ "session": "T1",
+ "code_commit": "0285c2121413b05e260ebebb0e96055f372f8c76",
+ "system": {
+  "code_commit": "0285c2121413b05e260ebebb0e96055f372f8c76",
+  "data": "/kaggle/input/datasets/vishalkumar5459/trafficuq-sd-data",
+  "data_copy_s": 2.7,
+  "python": "3.13.18",
+  "torch": "2.11.0+cpu",
+  "cpu_count": 4,
+  "ram_gb": 33.7,
+  "disk_working_free_gb": 20.9,
+  "disk_tmp_free_gb": 2697.8,
+  "gpus": [],
+  "gpu_mem_gb": []
+ },
+ "steps": [
+  {
+   "cmd": "cd /tmp/trafficuq; PYTHONDONTWRITEBYTECODE=1 /usr/bin/python3 -u scripts/stitch_runs.py --data /tmp/sd-data --out /tmp/work/retrain_gwnet_E1_s0 --year 2018=/kaggle/input/notebooks/vishalkumar5459/trafficuq-gpu-s1/runs/gwnet_E1_s0 --year 2019=/kaggle/input/notebooks/vishalkumar5459/trafficuq-gpu-s8/runs/gwnet_R18_s0 --year 2020=/kaggle/input/notebooks/vishalkumar5459/trafficuq-gpu-s2/runs/gwnet_E2_s0 --year 2021=/kaggle/input/notebooks/vishalkumar5459/trafficuq-gpu-s8/runs/gwnet_R20_s0",
+   "returncode": 0,
+   "seconds": 54.8
+  },
+  {
+   "cmd": "cd /tmp/trafficuq; mkdir -p /kaggle/working/runs/retrain_gwnet_E1_s0; cp /tmp/work/retrain_gwnet_E1_s0/*.json /kaggle/working/runs/retrain_gwnet_E1_s0/",
+   "returncode": 0,
+   "seconds": 0.0
+  },
+  {
+   "cmd": "cd /tmp/trafficuq; PYTHONDONTWRITEBYTECODE=1 /usr/bin/python3 -u scripts/score_conformal.py --data /tmp/sd-data --run /tmp/work/retrain_gwnet_E1_s0 --out /kaggle/working/scores/retrain_gwnet_E1_s0",
+   "returncode": 0,
+   "seconds": 4731.6
+  }
+ ],
+ "session_s": 4789.1
+}

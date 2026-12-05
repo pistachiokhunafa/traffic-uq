@@ -5,6 +5,26 @@ D = data steps, E1 forward decay, E2 COVID break, E3 repair strategies, E4 more 
 
 ---
 
+## 2026-12-05 · T1 · E3 yearly retrain, GWNet seed 0: retraining removes the 2019 drift
+- **Ran:** `trafficuq-cpu-t1`, Kaggle CPU, code `0285c21`, 1.33 h, all steps exit 0. Stitched 140,245 test origins by
+  issue year (2018: 35,053 from the 2017 model incl. origins issued 31 Dec 2017; 2019: 35,028 from R18;
+  2020: 35,136 from E2; 2021: 35,028 from R20), then scored all conformal methods.
+- **Main results** (no COVID; GWNet seed 0; 2018 is identical by construction; "2020" = Jan–Feb 2020):
+
+  | h=12 (3 h) | 2019 never retrained | 2019 retrained | Jan–Feb 2020 never | Jan–Feb 2020 retrained |
+  |---|---|---|---|---|
+  | MAE | 23.9 | **21.6** | 24.3 | **19.4** |
+  | raw 90% coverage | 0.843 | 0.878 | 0.841 | 0.901 |
+  | Winkler, raw | 151.9 | 132.9 | 154.2 | 119.2 |
+  | Winkler, split CQR | 150.2 | 139.9 | 156.0 | 135.2 |
+  | Winkler, quantile tracking | 137.8 | **124.9** | 139.2 | **116.7** |
+
+- **Lessons:** without retraining, GWNet's 3 h error grows from 21.4 (2018) to 23.9 (2019); a yearly retrain brings
+  it back to 21.6. Retraining alone (raw 132.9) roughly matches quantile tracking without retraining (137.8);
+  both together are best (124.9). Calibration and retraining fix different things (interval scale vs the
+  forecast itself), so they add up.
+- S12 and S9 (pushed 20:30) are QUEUED by Kaggle (no free T4 x2 yet), not refused.
+
 ## 2026-12-05 · S11, S5 · GWNet + seasonal inputs beats every model so far; E4 models done; S12, S9, N6, N7a pushed
 - **S11 ran:** `trafficuq-gpu-s11`, code `0285c21` (seasonal inputs, extended holidays), Kaggle T4 x2, 2 parallel,
   wall 3.31 h = **~3.3 GPU h**, exit 0.
