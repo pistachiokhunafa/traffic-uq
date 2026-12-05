@@ -9,7 +9,10 @@ Outputs in --out:
   seeds.csv       mean and sd over seeds (model x split x strategy x method x alpha x h x panel)
   dispersion.csv  share of sensors > 5 pp under target, all runs stacked
   figures (PNG):  coverage_monthly_<model>_<split>.png (90%, h=4: 60 min) and winkler_<split>.png
-Usage: python aggregate_scores.py --in DIR [DIR ...] --out DIR
+Period filter (main results exclude COVID, decided 2026-12-05): --exclude-months 2020-03:2021-12 drops those target
+months; --splits E1 keeps only those splits. Exact for every method, because all methods are causal (a month's
+intervals use only earlier data), so dropping later months does not change earlier ones.
+Usage: python aggregate_scores.py --in DIR [DIR ...] --out DIR [--exclude-months YYYY-MM:YYYY-MM] [--splits E1,...]
 """
 from __future__ import annotations
 
@@ -115,10 +118,21 @@ def main() -> None:
     p.add_argument("--in", dest="inp", nargs="+", required=True)
     p.add_argument("--out", required=True)
     p.add_argument("--no-figures", action="store_true")
+    p.add_argument("--exclude-months", default="", help="YYYY-MM:YYYY-MM, inclusive, by target month")
+    p.add_argument("--splits", default="", help="comma list of splits to keep (default all)")
     a = p.parse_args()
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
     mon, disp = load([Path(x) for x in a.inp])
+    if a.splits:
+        keep = a.splits.split(",")
+        mon = mon[mon.split.isin(keep)]
+        disp = disp[disp.split.isin(keep)] if len(disp) else disp
+    if a.exclude_months:
+        lo, hi = a.exclude_months.split(":")
+        mon = mon[(mon.month < lo) | (mon.month > hi)]
+        if len(disp):
+            disp = disp[disp.year < int(lo[:4])]   # per-year table: drop every year that touches the excluded span
     mon["year"] = mon["month"].str[:4].astype(int)
     overall = weighted(mon, KEY)
     overall.to_csv(out / "overall.csv", index=False, float_format="%.4f")

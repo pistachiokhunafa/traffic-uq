@@ -51,3 +51,14 @@ Date: 2026-12-04. These settle the blockers in section 6 of `01_research_and_pla
 
 Kaggle's own documentation (kaggle.com/docs/notebooks) renders only in a browser; the values above
 should be checked against it, or against the notebook settings panel, before buying compute.
+
+## Decision 2026-12-05: COVID months excluded from the main results
+- **Main results** use test target months **Jan 2018 – Feb 2020** only (E1 split and its E3 repair runs).
+  March 2020 – December 2021 (lockdown and incomplete recovery) is dropped: traffic then followed a different
+  distribution, so it is not representative of normal operation.
+- Dropping is done when aggregating (`aggregate_scores.py --splits E1 --exclude-months 2020-03:2021-12`). This is
+  exact: every method is causal, so intervals for months before March 2020 never use later data. Per-sensor
+  dispersion is per calendar year, so the main table keeps 2018 and 2019 only.
+- **COVID appendix:** E2 (train 2019) and E4 (train 2017–19), tested on 2020–21, plus E1 over the full
+  2018–2021, are kept as a separate "COVID shock" section: `results/tables_covid_appendix/`,
+  `results/figures/covid_appendix/`. No runs were stopped; S5, S8 (incl. R20) and S9/S10 continue.

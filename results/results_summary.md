@@ -25,6 +25,25 @@ Flow units: vehicles per 5 min, averaged over each 15-min step (LargeST conventi
 S1 rows: uncalibrated quick metrics from training (mean over horizons 1–12, whole test period 2018–2021, all sensors); widths, RMSE and conformal methods come with the scoring run. Per-horizon numbers: `kaggle_runs/s1_gwnet_E1/`.
 Uncalibrated 90% coverage falls from 0.90 (h=1) to 0.80 (h=12) in test vs 0.86–0.87 at h=12 in validation: drift after 2017.
 
+## MAIN RESULTS (no COVID): E1, test Jan 2018 – Feb 2020, 90% interval, all sensors
+March 2020 – December 2021 is excluded (decision 2026-12-05, `docs/02_decisions_and_setup.md`). Tables:
+`tables/` (main), `tables_covid_appendix/` (all months, E1/E2/E4). Figures: `figures/` (main),
+`figures/covid_appendix/`. Winkler h=1 / 4 / 12 (coverage h=12):
+
+| method | GWNet (2 seeds) | STID (3 seeds) | LightGBM (h=4, 12; 1 seed) |
+|---|---|---|---|
+| raw | 73.8 / 101.8 / 142.1 (0.851) | 74.6 / 100.6 / 138.9 (0.877) | 97.3 / 115.9 (0.881) |
+| split CQR per sensor | 79.1 / 105.3 / 139.5 (0.897) | 79.8 / 104.8 / 139.9 (0.900) | 102.6 / 121.8 (0.920) |
+| ACI per sensor, delayed | 87.0 / 112.6 / 145.9 (0.899) | 87.7 / 111.8 / 145.1 (0.899) | 109.8 / 128.1 (0.899) |
+| graph-pooled ACI | 86.5 / 111.9 / 143.3 (0.899) | 87.2 / 111.0 / 144.6 (0.899) | 109.2 / 126.9 (0.899) |
+| DtACI (CONTINA-style) | 79.0 / 106.3 / 142.6 (0.879) | 79.6 / 105.5 / 141.6 (0.878) | 103.4 / 124.3 (0.877) |
+| **quantile tracking** | **73.3 / 98.7 / 129.9 (0.899)** | **73.9 / 98.0 / 129.8 (0.899)** | **96.0 / 113.5 (0.899)** |
+
+MAE (raw median) h=1 / 4 / 12: GWNet 12.7 / 16.8 / 22.2; STID 12.8 / 16.6 / 22.0; LightGBM – / 15.8 / 17.9;
+seasonal-naive 23.7.
+
+**The sections below are older and include COVID months (full test periods); they now belong to the COVID appendix.**
+
 ## Conformal methods, GWNet E1 (N1; 2 seeds; 90% interval; test 2018–2021; all sensors)
 Full tables: `tables/overall.csv`, `tables/by_year.csv`, `tables/seeds.csv`, `tables/dispersion.csv`.
 Figures: `figures/coverage_monthly_gwnet_E1.png`, `figures/winkler_E1.png`.

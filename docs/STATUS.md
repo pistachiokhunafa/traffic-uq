@@ -89,3 +89,7 @@ Analysis code written: `scripts/stitch_runs.py` (E3 yearly-retrain assembly), `s
 - Done: L2 (LightGBM E1 h=4, 12), cpu_tests v5 (both E3 fixes confirmed; small aggregate fix made locally).
 - Running: GPU S5, S8; CPU L1, N5, L5, L6 (pushed 13:55). One CPU slot free.
 - Next: N6 after S5; S9, S10 when GPU slots free; stitching and E3 scoring after S8–S10.
+
+### 2026-12-05 14:30 IST
+- Decision: main results exclude COVID (Mar 2020 – Dec 2021); E2/E4 kept as a COVID appendix. Tables and
+  figures rebuilt (`results/tables/` main, `results/tables_covid_appendix/`). Nothing on Kaggle changed.

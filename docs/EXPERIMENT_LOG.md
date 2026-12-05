@@ -5,6 +5,32 @@ D = data steps, E1 forward decay, E2 COVID break, E3 repair strategies, E4 more 
 
 ---
 
+## 2026-12-05 · Decision · COVID months dropped from main results; tables rebuilt
+- **Why:** user decision. March 2020 – December 2021 follows a different distribution (lockdown, recovery),
+  so the main results cover normal operation only: E1 test months Jan 2018 – Feb 2020 (26 months).
+  E2/E4 and full-period E1 move to a COVID appendix. Details: `02_decisions_and_setup.md`.
+- **Method:** filtering the existing per-month scores. No re-runs, because all methods are causal.
+- **Main results (E1, test Jan 2018 – Feb 2020, 90%, all sensors; Winkler h=1 / 4 / 12):**
+
+  | method | GWNet (2 seeds) | STID (3 seeds) | LightGBM (h=4, 12) |
+  |---|---|---|---|
+  | raw (cov h=12) | 73.8 / 101.8 / 142.1 (0.851) | 74.6 / 100.6 / 138.9 (0.877) | 97.3 / 115.9 (0.881) |
+  | split CQR per sensor (cov h=12) | 79.1 / 105.3 / 139.5 (0.897) | 79.8 / 104.8 / 139.9 (0.900) | 102.6 / 121.8 (0.920) |
+  | ACI per sensor, delayed | 87.0 / 112.6 / 145.9 | 87.7 / 111.8 / 145.1 | 109.8 / 128.1 |
+  | graph-pooled ACI | 86.5 / 111.9 / 143.3 | 87.2 / 111.0 / 144.6 | 109.2 / 126.9 |
+  | DtACI (cov h=12) | 79.0 / 106.3 / 142.6 (0.879) | 79.6 / 105.5 / 141.6 (0.878) | 103.4 / 124.3 (0.877) |
+  | **quantile tracking** | **73.3 / 98.7 / 129.9** | **73.9 / 98.0 / 129.8** | **96.0 / 113.5** |
+
+  MAE h=1 / 4 / 12: GWNet 12.7 / 16.8 / 22.2, STID 12.8 / 16.6 / 22.0, LightGBM – / 15.8 / 17.9.
+- **What changes without COVID:**
+  - Quantile tracking is still best everywhere (−9% vs raw at 3 h for GWNet/STID).
+  - Split CQR now nearly reaches 90% (0.90 at h=12) and beats both ACI variants on Winkler; per-sensor and
+    graph-pooled ACI are worse than the uncalibrated model at h=12 (they reach 90% with wider intervals).
+  - Graph pooling still helps ACI, but only 1–2%.
+  - Sensors more than 5 pp under target at h=12: raw GWNet 22% (2018) and 44% (2019); split CQR 6% and 16%;
+    online methods < 1%.
+  - The LightGBM lead shrinks (MAE h=12 17.9 vs 22.2) but remains.
+
 ## 2026-12-05 · L2, K6 · LightGBM E1 (h=4, 12); CPU tests v5
 - **L2 ran:** Kaggle CPU, code `90b8bdb`, LightGBM E1 horizons 4 and 12 + scoring, 4.8 h (under the 12 h limit).
   Quantile crossing before sorting 39% (test). L1 (h=1, 2) still running.
