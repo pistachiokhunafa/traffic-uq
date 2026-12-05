@@ -103,3 +103,8 @@ Analysis code written: `scripts/stitch_runs.py` (E3 yearly-retrain assembly), `s
 - Done: L1 (LightGBM E1 complete), N5 (S2 runs scored).
 - Running: GPU S5, S8; CPU L5, L6, cpu_tests v6, F1 (feature cross-check).
 - Next, when GPU slots free: S11, S12 (seasonal inputs; approved), then S9 (merged E3 E1 session). N6 after S5.
+
+### 2026-12-05 15:30 IST
+- Plan (user, 2026-12-05): finish the separate models first (S11/S12 seasonal-input GWNet/STID, S9 E3), then
+  combine models (quantile averaging of GWNet(+seas) and LightGBM, weights per horizon tuned on validation,
+  then the conformal methods). Combination: CPU only, no GPU quota.
