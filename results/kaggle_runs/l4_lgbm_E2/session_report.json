@@ -1,0 +1,35 @@
+{
+ "session": "L4",
+ "code_commit": "90b8bdbb3de0c32ca61680c55320262ab1f0deb8",
+ "system": {
+  "code_commit": "90b8bdbb3de0c32ca61680c55320262ab1f0deb8",
+  "data": "/kaggle/input/datasets/vishalkumar5459/trafficuq-sd-data",
+  "data_copy_s": 3.5,
+  "python": "3.13.18",
+  "torch": "2.11.0+cpu",
+  "cpu_count": 4,
+  "ram_gb": 33.7,
+  "disk_working_free_gb": 20.9,
+  "disk_tmp_free_gb": 2697.8,
+  "gpus": [],
+  "gpu_mem_gb": []
+ },
+ "steps": [
+  {
+   "cmd": "scripts/lgbm_quantile.py --data /tmp/sd-data --split E2 --out /tmp/work/lgbm_E2_h412 --horizons 4,12 --max-train-rows 2000000 --rounds 300 --lr 0.15 --leaves 63 --max-bin 63",
+   "returncode": 0,
+   "seconds": 11671.8
+  },
+  {
+   "cmd": "mkdir -p /kaggle/working/runs/lgbm_E2_h412 && cp /tmp/work/lgbm_E2_h412/config.json /tmp/work/lgbm_E2_h412/summary.json /kaggle/working/runs/lgbm_E2_h412/ && cp -r /tmp/work/lgbm_E2_h412/models /kaggle/working/runs/lgbm_E2_h412/",
+   "returncode": 0,
+   "seconds": 0.2
+  },
+  {
+   "cmd": "scripts/score_conformal.py --data /tmp/sd-data --run /tmp/work/lgbm_E2_h412 --out /kaggle/working/scores/lgbm_E2_h412",
+   "returncode": 0,
+   "seconds": 1145.4
+  }
+ ],
+ "session_s": 12817.4
+}

@@ -13,6 +13,14 @@ Flow units: vehicles per 5 min, averaged over each 15-min step (LargeST conventi
 | 2026-12-05 | S3 (E2) | GWNet-quantile | 2019-01..10 | 2019-12 | 2020-2021 | none (raw) | 2 | Kaggle T4 (2 parallel) | 22.56 | 13.77 | 0.716 | – | 0.833 | – | 190.8 |
 | 2026-12-05 | S4 (E4) | GWNet-quantile | 2017-01..2019-10 | 2019-12 | 2020-2021 | none (raw) | 0 | Kaggle T4 (2 parallel) | 22.64 | 14.25 | 0.662 | – | 0.782 | – | 489.0 |
 | 2026-12-05 | S4 (E4) | GWNet-quantile | 2017-01..2019-10 | 2019-12 | 2020-2021 | none (raw) | 1 | Kaggle T4 (2 parallel) | 21.95 | 13.55 | 0.673 | – | 0.797 | – | 592.4 |
+| 2026-12-05 | S6 (E1) | STID-quantile | 2017-01..10 | 2017-12 | 2018-2021 | none (raw) | 0 | Kaggle T4 (2 parallel queues) | 20.84 | 12.76 | 0.732 | – | 0.846 | – | 32.8 |
+| 2026-12-05 | S6 (E1) | STID-quantile | 2017-01..10 | 2017-12 | 2018-2021 | none (raw) | 1 | Kaggle T4 (2 parallel queues) | 20.64 | 12.57 | 0.741 | – | 0.853 | – | 37.5 |
+| 2026-12-05 | S6 (E1) | STID-quantile | 2017-01..10 | 2017-12 | 2018-2021 | none (raw) | 2 | Kaggle T4 (2 parallel queues) | 20.92 | 12.77 | 0.724 | – | 0.838 | – | 29.4 |
+| 2026-12-05 | S2 (E1) | GWNet-quantile | 2017-01..10 | 2017-12 | 2018-2021 | none (raw) | 2 | Kaggle T4 (2 parallel queues) | 19.69 | 11.88 | 0.752 | – | 0.861 | – | 197.1 |
+| 2026-12-05 | S2 (E2) | GWNet-quantile | 2019-01..10 | 2019-12 | 2020-2021 | none (raw) | 0 | Kaggle T4 (2 parallel queues) | 22.45 | 13.86 | 0.705 | – | 0.820 | – | 190.9 |
+| 2026-12-05 | S2 (E2) | STID-quantile | 2019-01..10 | 2019-12 | 2020-2021 | none (raw) | 0 | Kaggle T4 (2 parallel queues) | 23.32 | 14.30 | 0.694 | – | 0.813 | – | 31.2 |
+| 2026-12-05 | S2 (E2) | STID-quantile | 2019-01..10 | 2019-12 | 2020-2021 | none (raw) | 1 | Kaggle T4 (2 parallel queues) | 23.31 | 14.31 | 0.701 | – | 0.819 | – | 36.3 |
+| 2026-12-05 | S2 (E2) | STID-quantile | 2019-01..10 | 2019-12 | 2020-2021 | none (raw) | 2 | Kaggle T4 (2 parallel queues) | 23.80 | 14.83 | 0.661 | – | 0.784 | – | 32.0 |
 
 S1 rows: uncalibrated quick metrics from training (mean over horizons 1–12, whole test period 2018–2021, all sensors); widths, RMSE and conformal methods come with the scoring run. Per-horizon numbers: `kaggle_runs/s1_gwnet_E1/`.
 Uncalibrated 90% coverage falls from 0.90 (h=1) to 0.80 (h=12) in test vs 0.86–0.87 at h=12 in validation: drift after 2017.
@@ -30,6 +38,23 @@ Figures: `figures/coverage_monthly_gwnet_E1.png`, `figures/winkler_E1.png`.
 | graph-pooled ACI | 0.899 / 0.899 / 0.899 | 81.6 | 96.9 / 130.8 / 182.9 |
 | DtACI (CONTINA-style) | 0.895 / 0.890 / 0.876 | 83.2 | 82.3 / 117.9 / 174.2 |
 | quantile tracking | 0.899 / 0.899 / 0.899 | 72.8 | 72.9 / 106.5 / 154.5 |
+
+## Conformal methods, STID E1 (N4; 3 seeds) and LightGBM E2 (L3+L4; 1 seed) — 90% interval, all sensors
+Winkler h=1 / 4 / 12 (coverage h=12). GWNet E2 (N2, 2 seeds) for comparison. Figures:
+`figures/coverage_monthly_stid_E1.png`, `figures/coverage_monthly_lgbm_quantile_E2.png`, `figures/winkler_E1.png`, `figures/winkler_E2.png`.
+
+| method | STID E1 (test 2018–21) | LightGBM E2 (test 2020–21) | GWNet E2 (test 2020–21) |
+|---|---|---|---|
+| raw | 75.1 / 112.9 / 176.3 (0.822) | 67.5 / 89.2 / 109.0 (0.870) | 70.9 / 115.2 / 226.1 (0.750) |
+| split CQR (per sensor) | 84.1 / 119.9 / 176.7 (0.851) | 68.0 / 90.6 / 112.4 (0.938) | 71.3 / 114.6 / 211.7 (0.802) |
+| ACI per sensor (delayed) | 98.6 / 132.8 / 186.8 | 68.2 / 87.5 / 105.2 | 71.4 / 112.6 / 199.5 |
+| graph-pooled ACI | 98.3 / 131.9 / 184.3 | 68.1 / 87.4 / 104.6 | 71.3 / 111.7 / 193.9 |
+| DtACI (CONTINA-style) | 83.7 / 119.0 / 171.7 (0.876) | 67.8 / 88.5 / 108.6 (0.875) | 71.0 / 113.2 / 196.3 (0.872) |
+| **quantile tracking** | **74.3 / 107.7 / 153.2** | **67.1 / 86.3 / 104.2** | **70.2 / 109.5 / 179.0** |
+
+Point accuracy (raw median, MAE h=1 / 4 / 12): LightGBM E2 11.5 / 14.6 / 17.1 vs GWNet E2 12.3 / 18.9 / 31.9
+(2020: 17.0 vs 34.9 at h=12). LightGBM's same-time-last-week features follow the 2020 level shift, which the
+neural models' 3-hour input window cannot see.
 
 ## GPU timing (K2, Kaggle T4 x2, AMP, 2 epochs)
 | model | split | mode | s/epoch (train+val) | GPU mem | predict E1 test |

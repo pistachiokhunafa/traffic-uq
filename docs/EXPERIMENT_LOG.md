@@ -5,6 +5,28 @@ D = data steps, E1 forward decay, E2 COVID break, E3 repair strategies, E4 more 
 
 ---
 
+## 2026-12-05 · S2, N4, L3, L4 · GWNet E1 s2, GWNet E2 s0, STID E2 ×3; STID E1 scored; LightGBM E2
+- **S2 ran:** `trafficuq-gpu-s2`, Kaggle T4 x2, 2 parallel queues (GPU 0: gwnet_E1_s2 → stid_E2_s0;
+  GPU 1: gwnet_E2_s0 → stid_E2_s1 → stid_E2_s2), wall 4.32 h = **~4.3 GPU h** (estimate 4.7). All exit 0.
+  - gwnet_E1_s2: 50 ep (best 45, max_epochs), 226.6 s/ep; MAE h1/h4/h12 12.54/17.23/25.01; cov90 0.913/0.882/0.831
+  - gwnet_E2_s0: 50 ep (best 41, max_epochs), 223.8 s/ep; MAE h1/h4/h12 12.07/18.52/30.75; cov90 0.914/0.852/0.760
+  - stid_E2_s0: 35 ep (best 25), 51.2 s/ep; MAE 12.53/19.13/32.11; cov90 0.905/0.849/0.743
+  - stid_E2_s1: 41 ep (best 31), 51.2 s/ep; MAE 12.38/19.27/31.94; cov90 0.909/0.847/0.761
+  - stid_E2_s2: 36 ep (best 26), 51.2 s/ep; MAE 12.75/20.12/32.02; cov90 0.897/0.807/0.725
+  - Uncalibrated quick metrics, test period. Predictions stay on Kaggle; scored by N5 (pushed 12:20 IST).
+- **N4 ran** (Kaggle CPU, code `5db8924`): all conformal methods on STID E1 s0–s2. STID E1 looks like GWNet E1:
+  quantile tracking best (Winkler h=12 153.2 vs raw 176.3), graph pooling 1% better than per-sensor ACI.
+- **L3, L4 ran** (Kaggle CPU, code `90b8bdb`; LightGBM E2, horizons 1,2 and 4,12; 3.0 h and 3.2 h, under the
+  12 h limit; 2 M training rows, 300 rounds, lr 0.15, 63 leaves, max_bin 63). Quantile crossing before sorting:
+  37% (h1,2) and 39% (h4,12) of rows in test.
+- **Finding to check:** LightGBM E2 is much better than both neural models after COVID: MAE h=12 17.1 vs
+  31.9 (GWNet E2), raw 90% coverage at h=12 0.870 vs 0.750, Winkler h=12 104 vs 179 after quantile tracking.
+  Its same-time-last-week/yesterday features follow the 2020 level shift; the neural models only see the last
+  3 hours. Checked the feature code for look-ahead: all features are at or before the origin (seasonal lags
+  ≥ 84 steps back for h ≤ 12) or calendar of the target time. LightGBM E1 (L1/L2) will show whether the gap
+  also exists without COVID.
+- Tables and figures rebuilt from C1, N1–N4, L3, L4 (13 runs): `results/tables/`, `results/figures/`.
+
 ## 2026-12-05 · S6 · STID-quantile E1, seeds 0, 1, 2
 - **Ran:** `trafficuq-gpu-s6`, code `3de49d4`, Kaggle T4 x2 (GPU 0: s0 → s2, GPU 1: s1): **1.04 GPU h** (estimate 1.60).
 - stid_E1_s0: 36 ep (best 26, early_stopping), 51.03 s/ep; MAE h1/h4/h12 12.98/18.14/26.99; cov90 0.882/0.862/0.818

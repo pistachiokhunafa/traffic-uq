@@ -1,0 +1,199 @@
+{
+  "model": "lgbm_quantile",
+  "split": "E2",
+  "seed": 0,
+  "code_commit": "90b8bdbb3de0c32ca61680c55320262ab1f0deb8",
+  "save_horizons": "1,2",
+  "quantiles": [
+    0.05,
+    0.1,
+    0.25,
+    0.5,
+    0.75,
+    0.9,
+    0.95
+  ],
+  "features": [
+    "lag0",
+    "lag1",
+    "lag2",
+    "lag3",
+    "lag4",
+    "lag5",
+    "lag6",
+    "lag7",
+    "lag8",
+    "lag9",
+    "lag10",
+    "lag11",
+    "d1",
+    "nbf0",
+    "nbf1",
+    "nbf2",
+    "nbb0",
+    "seas_d1",
+    "seas_w1",
+    "seas_w2",
+    "tod",
+    "dow",
+    "holiday",
+    "node",
+    "fwy",
+    "lanes",
+    "dir",
+    "lat",
+    "lng"
+  ],
+  "params": {
+    "objective": "quantile",
+    "learning_rate": 0.15,
+    "num_leaves": 63,
+    "min_data_in_leaf": 200,
+    "feature_fraction": 0.8,
+    "bagging_fraction": 0.8,
+    "bagging_freq": 1,
+    "lambda_l2": 1.0,
+    "num_threads": 4,
+    "seed": 0,
+    "verbose": -1,
+    "max_bin": 63
+  },
+  "max_train_rows": 2000000,
+  "val_rows": 500000,
+  "rounds": 300,
+  "lr": 0.15,
+  "leaves": 63,
+  "threads": 4,
+  "pred_parts": "val,calib,test",
+  "limit_origins": 0,
+  "chunk_origins": 1000,
+  "horizons": "1,2",
+  "max_bin": 63,
+  "feature_prep_s": 10.1,
+  "train_s": 919.6,
+  "predict_s": {
+    "val": 377.7,
+    "calib": 385.4,
+    "test": 9092.5
+  },
+  "quantile_crossing_share": {
+    "val": 0.35061269474696766,
+    "calib": 0.35642834936456047,
+    "test": 0.3698583486570164
+  },
+  "train_log": [
+    {
+      "h": 1,
+      "q": 0.05,
+      "rows": 1961102,
+      "best_iter": 300,
+      "val_pinball": 1.9124982249012348,
+      "train_s": 64.4
+    },
+    {
+      "h": 1,
+      "q": 0.1,
+      "rows": 1961102,
+      "best_iter": 300,
+      "val_pinball": 3.0575857994401994,
+      "train_s": 64.4
+    },
+    {
+      "h": 1,
+      "q": 0.25,
+      "rows": 1961102,
+      "best_iter": 300,
+      "val_pinball": 5.220601245618676,
+      "train_s": 65.6
+    },
+    {
+      "h": 1,
+      "q": 0.5,
+      "rows": 1961102,
+      "best_iter": 300,
+      "val_pinball": 6.422971220529583,
+      "train_s": 68.7
+    },
+    {
+      "h": 1,
+      "q": 0.75,
+      "rows": 1961102,
+      "best_iter": 300,
+      "val_pinball": 5.227729704268713,
+      "train_s": 68.8
+    },
+    {
+      "h": 1,
+      "q": 0.9,
+      "rows": 1961102,
+      "best_iter": 300,
+      "val_pinball": 3.0798970484990456,
+      "train_s": 63.3
+    },
+    {
+      "h": 1,
+      "q": 0.95,
+      "rows": 1961102,
+      "best_iter": 300,
+      "val_pinball": 1.9207751570693608,
+      "train_s": 60.6
+    },
+    {
+      "h": 2,
+      "q": 0.05,
+      "rows": 1960943,
+      "best_iter": 300,
+      "val_pinball": 2.331450979162658,
+      "train_s": 64.1
+    },
+    {
+      "h": 2,
+      "q": 0.1,
+      "rows": 1960943,
+      "best_iter": 300,
+      "val_pinball": 3.6184140441331776,
+      "train_s": 61.9
+    },
+    {
+      "h": 2,
+      "q": 0.25,
+      "rows": 1960943,
+      "best_iter": 299,
+      "val_pinball": 6.089127998841245,
+      "train_s": 66.6
+    },
+    {
+      "h": 2,
+      "q": 0.5,
+      "rows": 1960943,
+      "best_iter": 300,
+      "val_pinball": 7.4421256547005274,
+      "train_s": 69.6
+    },
+    {
+      "h": 2,
+      "q": 0.75,
+      "rows": 1960943,
+      "best_iter": 300,
+      "val_pinball": 6.052382306552047,
+      "train_s": 66.6
+    },
+    {
+      "h": 2,
+      "q": 0.9,
+      "rows": 1960943,
+      "best_iter": 300,
+      "val_pinball": 3.5409597729226605,
+      "train_s": 64.7
+    },
+    {
+      "h": 2,
+      "q": 0.95,
+      "rows": 1960943,
+      "best_iter": 300,
+      "val_pinball": 2.1973087743771633,
+      "train_s": 63.9
+    }
+  ],
+  "total_s": 10785.4
+}

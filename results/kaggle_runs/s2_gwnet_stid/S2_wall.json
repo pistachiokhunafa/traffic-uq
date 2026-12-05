@@ -1,0 +1,38 @@
+{
+  "phase": "S2",
+  "n_parallel": 2,
+  "n_jobs": 5,
+  "phase_wall_s": 15563.4,
+  "jobs": {
+    "gwnet_E2_s0": {
+      "gpu": "1",
+      "returncode": 0,
+      "wall_s": 11462.1,
+      "start_offset_s": 0.0
+    },
+    "gwnet_E1_s2": {
+      "gpu": "0",
+      "returncode": 0,
+      "wall_s": 11830.7,
+      "start_offset_s": 0.0
+    },
+    "stid_E2_s1": {
+      "gpu": "1",
+      "returncode": 0,
+      "wall_s": 2178.9,
+      "start_offset_s": 11462.1
+    },
+    "stid_E2_s0": {
+      "gpu": "0",
+      "returncode": 0,
+      "wall_s": 1875.3,
+      "start_offset_s": 11830.7
+    },
+    "stid_E2_s2": {
+      "gpu": "1",
+      "returncode": 0,
+      "wall_s": 1922.3,
+      "start_offset_s": 13641.0
+    }
+  }
+}

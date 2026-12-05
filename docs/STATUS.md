@@ -1,6 +1,6 @@
 # Status
 
-_Updated 2026-12-05 08:00 IST_
+_Updated 2026-12-05 12:30 IST_
 
 **Done**
 - Plan (`01`), decisions and Kaggle limits (`02`); **all experiments run on Kaggle**.
@@ -52,6 +52,10 @@ _Updated 2026-12-05 08:00 IST_
 | S3 GWNet E2 s1 ‖ E2 s2, pushed 19:47 | T4 x2 | 2 | running (est. 3.38 h) |
 
 Kaggle quota at 19:04 IST: **8.90 h used, 21.10 h left**, resets 05:30 IST Sat 5 Dec.
+| S2 (+S7) GWNet E1 s2, E2 s0; STID E2 ×3 | T4 x2 | 2 | **~4.3 h – done** |
+| S6 STID E1 ×3 | T4 x2 | 2 | **1.04 h – done** |
+| S5 GWNet E4 s2; STID E4 ×3 | T4 x2 | 2 | running (est. 10.9 h) |
+| S8 GWNet R18 s0 ‖ R20 s0, pushed 12:20 | T4 x2 | 2 | pushed |
 | **total used / quota** | | | **1.21 h / 30 h** at 14:33 IST |
 
 Kaggle quota at 19:47 IST: 9.67 h used, 20.33 h left.
@@ -75,3 +79,8 @@ Analysis code written: `scripts/stitch_runs.py` (E3 yearly-retrain assembly), `s
 - Done: S6 (STID E1 ×3), cpu_tests v4 (2 bugs fixed: fine-tune epochs, stitch first year).
 - Running: GPU S2(+S7), S5 (pushed 09:24, ~10.9 h); CPU L1–L4, N4 (score S6).
 - Next: cpu_tests v5 and L5, L6 when CPU slots free; N5 after S2; S8 when S2's GPU slot frees; N6 after S5; S9, S10.
+
+### 2026-12-05 12:30 IST
+- Done: S2 (5 models, ~4.3 GPU h), N4 (STID E1 scored), L3, L4 (LightGBM E2 + scoring).
+- Running: GPU S5 (started after 10:29), S8 (pushed 12:20); CPU L1, L2, N5 (score S2), cpu_tests v5, L5 (pushed 12:20).
+- Next: L6 when a CPU slot frees; N6 after S5; S9, S10 after S8/S5 free the GPU slots; then stitching and E3 scoring.

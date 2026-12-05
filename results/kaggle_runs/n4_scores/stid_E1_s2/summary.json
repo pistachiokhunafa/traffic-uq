@@ -1,0 +1,436 @@
+{
+  "run": "/kaggle/input/notebooks/vishalkumar5459/trafficuq-gpu-s6/runs/stid_E1_s2",
+  "run_config": {
+    "model": "stid",
+    "data": "/tmp/sd-data",
+    "split": "E1",
+    "seed": 2,
+    "out": "/kaggle/working/runs/stid_E1_s2",
+    "epochs": 50,
+    "patience": 10,
+    "bs": 64,
+    "lr": 0.002,
+    "wd": 0.0001,
+    "dropout": 0.15,
+    "nhid": 32,
+    "clip": 5.0,
+    "amp": true,
+    "max_train_minutes": 1000000000.0,
+    "max_train_batches": 0,
+    "max_eval_origins": 0,
+    "pred_parts": "val,calib,test",
+    "save_horizons": "1,2,4,12",
+    "device": "auto",
+    "code_commit": "3de49d41a24ff9655bc3c8b9ecad5b35c019288e",
+    "device_name": "Tesla T4",
+    "cuda_visible_devices": "0",
+    "n_params": 136532,
+    "quantiles": [
+      0.05,
+      0.1,
+      0.25,
+      0.5,
+      0.75,
+      0.9,
+      0.95
+    ],
+    "scaler": [
+      251.94508009649454,
+      182.39009257367968
+    ],
+    "n_origins": {
+      "train": 29161,
+      "val": 2869,
+      "calib": 2965,
+      "test": 140245
+    },
+    "torch": "2.11.0+cu130"
+  },
+  "code_commit": "5db892431644ac29c18c5ce3decbe4a2cb7f06bd",
+  "methods": [
+    "raw",
+    "split_global",
+    "split_node",
+    "aci_global",
+    "aci_node",
+    "aci_node_immediate",
+    "dtaci_node",
+    "qt_node",
+    "graph_aci"
+  ],
+  "alphas": [
+    0.2,
+    0.1
+  ],
+  "horizons": [
+    1,
+    2,
+    4,
+    12
+  ],
+  "gamma": 0.005,
+  "interval_cap": "per-sensor training maximum; lower bound 0",
+  "diagnostics": {
+    "raw_h1_a0.2": {
+      "seconds": 2.0,
+      "share_infinite": 0.0,
+      "share_empty": 0.0
+    },
+    "split_global_h1_a0.2": {
+      "seconds": 2.8,
+      "share_infinite": 0.0,
+      "share_empty": 0.0
+    },
+    "split_node_h1_a0.2": {
+      "seconds": 2.8,
+      "share_infinite": 0.015363128491620111,
+      "share_empty": 2.2406917184631604e-06
+    },
+    "aci_global_h1_a0.2": {
+      "seconds": 23.3,
+      "share_infinite": 0.0,
+      "share_empty": 0.0
+    },
+    "aci_node_h1_a0.2": {
+      "seconds": 16.0,
+      "share_infinite": 0.015363128491620111,
+      "share_empty": 1.914048659060531e-05
+    },
+    "aci_node_immediate_h1_a0.2": {
+      "seconds": 16.4,
+      "share_infinite": 0.015363128491620111,
+      "share_empty": 1.914048659060531e-05
+    },
+    "dtaci_node_h1_a0.2": {
+      "seconds": 94.8,
+      "share_infinite": 0.015363397374626327,
+      "share_empty": 6.114598733939469e-06
+    },
+    "qt_node_h1_a0.2": {
+      "seconds": 6.6,
+      "share_infinite": 0.0,
+      "share_empty": 1.619273215209377e-05
+    },
+    "graph_aci_h1_a0.2": {
+      "seconds": 41.4,
+      "share_infinite": 0.015363128491620111,
+      "share_empty": 1.761681622205036e-05
+    },
+    "raw_h1_a0.1": {
+      "seconds": 1.8,
+      "share_infinite": 0.0,
+      "share_empty": 0.0
+    },
+    "split_global_h1_a0.1": {
+      "seconds": 2.7,
+      "share_infinite": 0.0,
+      "share_empty": 0.0
+    },
+    "split_node_h1_a0.1": {
+      "seconds": 2.8,
+      "share_infinite": 0.015363128491620111,
+      "share_empty": 0.0
+    },
+    "aci_global_h1_a0.1": {
+      "seconds": 23.7,
+      "share_infinite": 0.0,
+      "share_empty": 0.0
+    },
+    "aci_node_h1_a0.1": {
+      "seconds": 16.6,
+      "share_infinite": 0.015363128491620111,
+      "share_empty": 2.5792851336975937e-06
+    },
+    "aci_node_immediate_h1_a0.1": {
+      "seconds": 16.3,
+      "share_infinite": 0.015363128491620111,
+      "share_empty": 2.5792851336975937e-06
+    },
+    "dtaci_node_h1_a0.1": {
+      "seconds": 99.9,
+      "share_infinite": 0.015363128491620111,
+      "share_empty": 1.3244977713582236e-06
+    },
+    "qt_node_h1_a0.1": {
+      "seconds": 7.0,
+      "share_infinite": 0.0,
+      "share_empty": 2.1311467900049614e-06
+    },
+    "graph_aci_h1_a0.1": {
+      "seconds": 42.1,
+      "share_infinite": 0.015363128491620111,
+      "share_empty": 1.6531325567328205e-06
+    },
+    "raw_h2_a0.2": {
+      "seconds": 1.9,
+      "share_infinite": 0.0,
+      "share_empty": 0.0
+    },
+    "split_global_h2_a0.2": {
+      "seconds": 2.9,
+      "share_infinite": 0.0,
+      "share_empty": 0.0
+    },
+    "split_node_h2_a0.2": {
+      "seconds": 3.0,
+      "share_infinite": 0.015363128491620111,
+      "share_empty": 1.0954492845819895e-07
+    },
+    "aci_global_h2_a0.2": {
+      "seconds": 25.0,
+      "share_infinite": 0.0,
+      "share_empty": 0.0
+    },
+    "aci_node_h2_a0.2": {
+      "seconds": 21.2,
+      "share_infinite": 0.015363128491620111,
+      "share_empty": 7.518765544176382e-06
+    },
+    "aci_node_immediate_h2_a0.2": {
+      "seconds": 16.4,
+      "share_infinite": 0.015363128491620111,
+      "share_empty": 6.791785564408335e-06
+    },
+    "dtaci_node_h2_a0.2": {
+      "seconds": 99.0,
+      "share_infinite": 0.015363606505853384,
+      "share_empty": 1.947908000583974e-05
+    },
+    "qt_node_h2_a0.2": {
+      "seconds": 6.9,
+      "share_infinite": 0.0,
+      "share_empty": 7.867317589270652e-06
+    },
+    "graph_aci_h2_a0.2": {
+      "seconds": 42.1,
+      "share_infinite": 0.015363128491620111,
+      "share_empty": 7.190130758801785e-06
+    },
+    "raw_h2_a0.1": {
+      "seconds": 1.8,
+      "share_infinite": 0.0,
+      "share_empty": 0.0
+    },
+    "split_global_h2_a0.1": {
+      "seconds": 2.7,
+      "share_infinite": 0.0,
+      "share_empty": 0.0
+    },
+    "split_node_h2_a0.1": {
+      "seconds": 2.9,
+      "share_infinite": 0.015363128491620111,
+      "share_empty": 4.979314929918134e-08
+    },
+    "aci_global_h2_a0.1": {
+      "seconds": 23.2,
+      "share_infinite": 0.0,
+      "share_empty": 0.0
+    },
+    "aci_node_h2_a0.1": {
+      "seconds": 16.2,
+      "share_infinite": 0.015363128491620111,
+      "share_empty": 1.4141254400967501e-06
+    },
+    "aci_node_immediate_h2_a0.1": {
+      "seconds": 16.8,
+      "share_infinite": 0.015363128491620111,
+      "share_empty": 1.2448287324795335e-06
+    },
+    "dtaci_node_h2_a0.1": {
+      "seconds": 94.7,
+      "share_infinite": 0.015363128491620111,
+      "share_empty": 8.634132088478045e-06
+    },
+    "qt_node_h2_a0.1": {
+      "seconds": 6.8,
+      "share_infinite": 0.0,
+      "share_empty": 1.822429264350037e-06
+    },
+    "graph_aci_h2_a0.1": {
+      "seconds": 40.5,
+      "share_infinite": 0.015363128491620111,
+      "share_empty": 6.373523110295212e-07
+    },
+    "raw_h4_a0.2": {
+      "seconds": 1.9,
+      "share_infinite": 0.0,
+      "share_empty": 0.0
+    },
+    "split_global_h4_a0.2": {
+      "seconds": 2.7,
+      "share_infinite": 0.0,
+      "share_empty": 0.0
+    },
+    "split_node_h4_a0.2": {
+      "seconds": 2.9,
+      "share_infinite": 0.015363128491620111,
+      "share_empty": 4.979314929918135e-07
+    },
+    "aci_global_h4_a0.2": {
+      "seconds": 23.4,
+      "share_infinite": 0.0,
+      "share_empty": 0.0
+    },
+    "aci_node_h4_a0.2": {
+      "seconds": 16.2,
+      "share_infinite": 0.015363128491620111,
+      "share_empty": 9.65987096404118e-07
+    },
+    "aci_node_immediate_h4_a0.2": {
+      "seconds": 16.5,
+      "share_infinite": 0.015363128491620111,
+      "share_empty": 5.776005318705036e-07
+    },
+    "dtaci_node_h4_a0.2": {
+      "seconds": 89.6,
+      "share_infinite": 0.015366404880843999,
+      "share_empty": 6.538836365968493e-05
+    },
+    "qt_node_h4_a0.2": {
+      "seconds": 6.9,
+      "share_infinite": 0.0,
+      "share_empty": 2.6888300621557922e-06
+    },
+    "graph_aci_h4_a0.2": {
+      "seconds": 42.1,
+      "share_infinite": 0.015363128491620111,
+      "share_empty": 1.673049816452493e-06
+    },
+    "raw_h4_a0.1": {
+      "seconds": 1.8,
+      "share_infinite": 0.0,
+      "share_empty": 0.0
+    },
+    "split_global_h4_a0.1": {
+      "seconds": 2.8,
+      "share_infinite": 0.0,
+      "share_empty": 0.0
+    },
+    "split_node_h4_a0.1": {
+      "seconds": 2.9,
+      "share_infinite": 0.015363128491620111,
+      "share_empty": 9.958629859836268e-08
+    },
+    "aci_global_h4_a0.1": {
+      "seconds": 23.4,
+      "share_infinite": 0.0,
+      "share_empty": 0.0
+    },
+    "aci_node_h4_a0.1": {
+      "seconds": 17.0,
+      "share_infinite": 0.015363128491620111,
+      "share_empty": 0.0
+    },
+    "aci_node_immediate_h4_a0.1": {
+      "seconds": 22.8,
+      "share_infinite": 0.015363128491620111,
+      "share_empty": 0.0
+    },
+    "dtaci_node_h4_a0.1": {
+      "seconds": 97.0,
+      "share_infinite": 0.015363128491620111,
+      "share_empty": 3.37995897442843e-05
+    },
+    "qt_node_h4_a0.1": {
+      "seconds": 6.8,
+      "share_infinite": 0.0,
+      "share_empty": 2.9875889579508804e-08
+    },
+    "graph_aci_h4_a0.1": {
+      "seconds": 41.3,
+      "share_infinite": 0.015363128491620111,
+      "share_empty": 0.0
+    },
+    "raw_h12_a0.2": {
+      "seconds": 1.8,
+      "share_infinite": 0.0,
+      "share_empty": 0.0
+    },
+    "split_global_h12_a0.2": {
+      "seconds": 2.8,
+      "share_infinite": 0.0,
+      "share_empty": 0.0
+    },
+    "split_node_h12_a0.2": {
+      "seconds": 3.4,
+      "share_infinite": 0.015363128491620111,
+      "share_empty": 0.0
+    },
+    "aci_global_h12_a0.2": {
+      "seconds": 23.7,
+      "share_infinite": 0.0,
+      "share_empty": 0.0
+    },
+    "aci_node_h12_a0.2": {
+      "seconds": 16.4,
+      "share_infinite": 0.015363128491620111,
+      "share_empty": 7.170213499082113e-07
+    },
+    "aci_node_immediate_h12_a0.2": {
+      "seconds": 16.4,
+      "share_infinite": 0.015363128491620111,
+      "share_empty": 1.3942081803770775e-07
+    },
+    "dtaci_node_h12_a0.2": {
+      "seconds": 96.4,
+      "share_infinite": 0.015558138381535426,
+      "share_empty": 0.003181812116107267
+    },
+    "qt_node_h12_a0.2": {
+      "seconds": 7.0,
+      "share_infinite": 0.0,
+      "share_empty": 1.05163131319871e-05
+    },
+    "graph_aci_h12_a0.2": {
+      "seconds": 40.9,
+      "share_infinite": 0.015363128491620111,
+      "share_empty": 3.5851067495410565e-07
+    },
+    "raw_h12_a0.1": {
+      "seconds": 1.9,
+      "share_infinite": 0.0,
+      "share_empty": 0.0
+    },
+    "split_global_h12_a0.1": {
+      "seconds": 2.7,
+      "share_infinite": 0.0,
+      "share_empty": 0.0
+    },
+    "split_node_h12_a0.1": {
+      "seconds": 2.8,
+      "share_infinite": 0.015363128491620111,
+      "share_empty": 0.0
+    },
+    "aci_global_h12_a0.1": {
+      "seconds": 23.5,
+      "share_infinite": 0.0,
+      "share_empty": 0.0
+    },
+    "aci_node_h12_a0.1": {
+      "seconds": 19.3,
+      "share_infinite": 0.015363128491620111,
+      "share_empty": 0.0
+    },
+    "aci_node_immediate_h12_a0.1": {
+      "seconds": 16.5,
+      "share_infinite": 0.015363128491620111,
+      "share_empty": 0.0
+    },
+    "dtaci_node_h12_a0.1": {
+      "seconds": 98.9,
+      "share_infinite": 0.015363208160658991,
+      "share_empty": 0.0018556014604131517
+    },
+    "qt_node_h12_a0.1": {
+      "seconds": 7.1,
+      "share_infinite": 0.0,
+      "share_empty": 5.457329163190275e-06
+    },
+    "graph_aci_h12_a0.1": {
+      "seconds": 41.2,
+      "share_infinite": 0.015363128491620111,
+      "share_empty": 0.0
+    }
+  },
+  "total_s": 4442.7
+}
