@@ -18,7 +18,7 @@ Six findings, all on the main test period (January 2018 – February 2020, COVID
 3. **Calibration helps less for better models.** For GWNet with seasonal inputs, quantile tracking improves the
    3 h interval score by 1% (8% for the original GWNet), because the model is already better calibrated.
 4. **Graph-pooled ACI** (our pooling of coverage errors over neighbouring sensors) improves per-sensor ACI by
-   1–3% for the weaker models and not at all for the strongest. ACI-type methods reach 90% coverage but with
+   at most about 1% at 3 h, and is 3% worse for GWNet + seasonal inputs. ACI-type methods reach 90% coverage but with
    intervals so wide that they score worse than the uncalibrated model.
 5. **Combining GWNet + seasonal inputs with LightGBM is best overall**, but only 1–3% better than the GWNet
    model alone (3 h interval score 100.3 vs 103.6).

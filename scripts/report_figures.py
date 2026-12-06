@@ -1,4 +1,4 @@
-"""Figures for the final report, from the aggregated tables (results/tables = main, no-COVID scope).
+"""Figures for the final report, from the aggregated tables (results/tables = main scope, test to Feb 2020).
 
   fig_models_by_horizon.png   MAE (raw median) and 90% Winkler after quantile tracking, by horizon, per model
   fig_methods_h12.png         90% Winkler at 3 h for every conformal method and model (dot plot)
@@ -43,7 +43,7 @@ def mean_over_seeds(o: pd.DataFrame, by: list[str]) -> pd.DataFrame:
 def fig_models(o: pd.DataFrame, out: Path) -> str:
     s = o[(o.strategy == "none") & (o.alpha == 0.1) & (o.panel == "all")]
     fig, axes = plt.subplots(1, 2, figsize=(9.2, 4.0))
-    for ax, (meth, col, lab) in zip(axes, (("raw", "ae", "median error (MAE, veh/5 min)"),
+    for ax, (meth, col, lab) in zip(axes, (("raw", "ae", "median error (MAE)"),
                                            ("qt_node", "winkler", "90% interval score after quantile tracking"))):
         g = mean_over_seeds(s[s.method == meth], ["model", "h"])
         for (m, name), c in zip(MODELS, COLOURS):
@@ -59,7 +59,7 @@ def fig_models(o: pd.DataFrame, out: Path) -> str:
     axes[0].set_ylabel("lower is better")
     h, l = axes[0].get_legend_handles_labels()
     fig.legend(h, l, loc="lower center", ncol=4, fontsize=7.5)
-    fig.suptitle("Models compared, test Jan 2018 – Feb 2020 (no COVID), mean over seeds", x=0.01, ha="left",
+    fig.suptitle("Models compared, test Jan 2018 – Feb 2020, mean over seeds", x=0.01, ha="left",
                  fontsize=10)
     fig.tight_layout(rect=(0, 0.1, 1, 1))
     f = out / "fig_models_by_horizon.png"
@@ -83,7 +83,7 @@ def fig_methods(o: pd.DataFrame, out: Path) -> str:
     ax.set_yticklabels([lab for _, lab in METHODS])
     ax.set_xlabel("90% interval score at 3 h ahead (lower is better)")
     fig.legend(loc="lower center", ncol=min(k, 4), fontsize=7.5)
-    ax.set_title("Calibration methods by model, 3 h ahead, no COVID", loc="left", fontsize=10)
+    ax.set_title("Calibration methods by model, 3 h ahead, test Jan 2018 – Feb 2020", loc="left", fontsize=10)
     fig.tight_layout(rect=(0, 0.1, 1, 1))
     f = out / "fig_methods_h12.png"
     fig.savefig(f, dpi=160)

@@ -1,0 +1,450 @@
+# Experiment report: probabilistic traffic forecasting on San Diego, 2017 – Feb 2020
+
+*Informal working report, 6 Dec 2026. Everything we tried is in here, good or bad. Numbers come from
+`results/tables/`; run-by-run details are in `docs/EXPERIMENT_LOG.md`.*
+
+---
+
+## 0. TL;DR
+
+- **Task:** forecast traffic flow at 716 freeway sensors 15 min to 3 h ahead, with 90% prediction intervals that
+  really cover 90% of the time.
+- **Setup:** train on 2017, test on January 2018 – February 2020 without ever touching the model again.
+- **Best forecaster:** GWNet with our new "seasonal" inputs, averaged with LightGBM.
+  - 3 h-ahead median error: **16.3**. Plain GWNet: 21.9; last-week baseline: 23.7.
+  - 3 h interval score: **100.3**. Plain GWNet: 127.9.
+- **Biggest win:** the seasonal inputs, i.e. giving the neural nets yesterday's and last week's traffic around each
+  forecast time, plus holiday flags. This cut GWNet's 3 h error by 23%. Everything else is small next to this.
+- **Best calibration method: quantile tracking**, for every model and every horizon. Coverage is exactly 90% and
+  intervals are the narrowest.
+- **Disappointing methods:**
+  - ACI-style methods (including our graph-pooled ACI) hit 90% coverage but with intervals so wide that they
+    score *worse* than doing nothing.
+  - Split conformal (CQR) slowly goes stale.
+- **Drift:**
+  - Plain GWNet gets worse every year (3 h error 20.6 → 23.0 → 23.2).
+  - Retraining once a year fixes most of it.
+  - The seasonal-input model barely drifts (16.5 → 17.0 → 16.9).
+- **Still missing:**
+  - STID + seasonal inputs: trained, but not scored for calibration.
+  - The 3rd seed of GWNet + seasonal.
+  - Monthly fine-tuning and STID yearly retraining: also trained, but the outputs got stuck on Kaggle (section 9).
+
+---
+
+## 1. Data
+
+- **Source:** LargeST benchmark (Liu et al. 2023), San Diego subset.
+  - 716 freeway sensors (PeMS District 11), 5-min flow aggregated to **15-min steps**.
+  - Period used here: **1 Jan 2017 – 29 Feb 2020**.
+- **Missing values:** 1.4–2.7% per year. Missing targets are skipped in scoring; missing inputs are filled with 0
+  (after scaling) plus a "missing" flag.
+- **Road graph:** LargeST's adjacency, 17,319 weighted directed links, about 24 neighbours per sensor.
+  - The weights come from road distance with a Gaussian kernel and a cut-off.
+  - GWNet also learns its own extra adjacency from node embeddings.
+- **"Stable" sensors:** under 5% missing every year. We report all sensors; the stable subset gives the same
+  ranking, so the conclusions don't depend on bad sensors (section 5.5).
+- **Time index:** checked to be a regular 15-min grid with no gaps. That matters because the seasonal inputs use
+  index arithmetic (−96 steps = 1 day, −672 = 1 week).
+
+## 2. Splits
+
+Main split (we called it **E1**):
+
+| part | period | used for |
+|---|---|---|
+| train | Jan – Oct 2017 | fitting the models |
+| validation | Nov 2017 | early stopping, tuning the conformal methods' step sizes / weights, combination weights |
+| calibration | Dec 2017 | split conformal's offsets; warm start for the online methods |
+| test | Jan 2018 – Feb 2020 (26 months) | everything reported |
+
+- No tuning ever sees the test period.
+- All online calibration methods only use targets observed *before* each forecast, so scoring is a fair replay of
+  live operation.
+
+Extra splits for the "keep the model fresh" experiment:
+
+| split | what |
+|---|---|
+| R18 | retrain on 2018 (same Jan–Oct / Nov / Dec layout), test 2019 |
+| retrain on 2019 | test Jan – Feb 2020 |
+| monthly fine-tune | start from the 2017 model, fine-tune every month on the latest months (cap 27 months) |
+
+## 3. Forecasting models
+
+Every model outputs **7 quantiles**: 5, 10, 25, 50, 75, 90 and 95%.
+- Point forecast = the 50% quantile.
+- 90% interval = 5–95%; 80% interval = 10–90%.
+- Forecast steps 1–12 (15 min – 3 h); we report 1, 2, 4 and 12 (15, 30, 60 and 180 min).
+
+| model | inputs | details |
+|---|---|---|
+| **Seasonal-naive** | the flow exactly 1 week earlier | quantiles = training residual quantiles per sensor. The "is anything better than last week?" baseline. |
+| **LightGBM-quantile** | last 3 h of flow; graph neighbour averages; flow yesterday, 1 week and 2 weeks ago at the target time; time of day, day of week, holiday; sensor info (id, freeway, lanes, direction, location) | one model per horizon × quantile; lr 0.08, 127 leaves, min 200 per leaf, early stopping 30 rounds; 1 seed |
+| **GWNet-quantile** | last 3 h of flow + time of day + day of week | Graph WaveNet (road graph + learned graph, dilated temporal convolutions); LargeST settings; pinball loss on 7 quantiles |
+| **STID-quantile** | the same | no graph convolution; learns an embedding per sensor, time of day and day of week; much cheaper |
+| **GWNet / STID + seasonal inputs** | everything above + the seasonal block below | 19 input channels instead of 3 |
+| **Combination** | GWNet + seasonal and LightGBM | quantile averaging `w·q_GWNet + (1−w)·q_LGBM`; one `w` per horizon picked on validation |
+
+**Neural training:**
+- Adam with pinball loss, mixed precision (AMP); max 50 epochs, early stopping with patience 10 on validation
+  pinball.
+- Seeds 0–2. Plain GWNet and STID have 3 seeds; GWNet + seasonal has 2 scored.
+- AMP made GWNet **2.3× faster** (454 s vs 1,066 s in a 2-epoch timing test) with no change in accuracy.
+
+### 3.1 The seasonal inputs (our addition)
+
+The idea came from noticing that LightGBM beat the neural nets at long horizons. Its feature importance shows why
+(`results/lgbm_E1_feature_gain.csv`, share of total gain):
+
+| feature group | 15 min | 30 min | 1 h | 3 h |
+|---|---|---|---|---|
+| recent flow (last 3 h) | 78.9% | 45.6% | 7.1% | 1.8% |
+| yesterday / last week / 2 weeks at target time | 13.7% | 45.6% | 83.4% | **89.3%** |
+| calendar | 2.9% | 3.7% | 3.9% | 3.4% |
+| sensor info | 4.4% | 4.9% | 5.6% | 5.3% |
+| **graph neighbours** | 0.1% | 0.1% | 0.1% | **0.2%** |
+
+So beyond 30 minutes, LightGBM basically forecasts "what happened at this time yesterday or last week", and the
+graph adds nothing. GWNet and STID could not do this: they only see the last 3 hours.
+
+**What we added.** For each forecast step t+k (k = 1…12), the input slot k gets:
+
+- **yesterday** at t+k−1 day, at −30, −15, 0, +15 and +30 min (5 values);
+- **last week** at t+k−7 days, at the same 5 offsets (5 values);
+- **missing flags** for recent / yesterday / last week;
+- **holiday flags** for the target day, yesterday's day and last week's day;
+- plus the original 3 channels (last 3 h of flow, time of day, day of week).
+
+Total: 19 channels.
+
+- **Holidays:** US federal holidays plus the day after Thanksgiving, Christmas Eve and New Year's Eve, 13 days a
+  year. For 2018 that's 1 Jan, 15 Jan, 19 Feb, 28 May, 4 Jul, 3 Sep, 8 Oct, 12 Nov, 22 Nov, 23 Nov, 24 Dec,
+  25 Dec and 31 Dec. About 3.5% of target times fall on a holiday.
+- **No look-ahead:** the newest value used is the one at t+12−96+2 = t−82 steps, far in the past.
+- **STID:** we added a separate embedding layer for the extra channels.
+
+**Checking we didn't mess it up (F1).** `scripts/check_seasonal_inputs.py` recomputes every channel independently
+from timestamps (not index arithmetic) for 366 forecast times. These include random ones plus edge cases: the
+first weeks of 2017, holidays, daylight-saving days and year ends.
+- **v1:** found nothing wrong in the values, but the check itself was incomplete.
+- **v2:** the "yesterday was a holiday" flag was wrong on 1 Jan 2017, because holidays before the data start
+  weren't computed.
+- **Fix and v3:** after fixing that, **all 19 channels match exactly**.
+
+Unit tests also cover no look-ahead and the channel layout.
+
+**How informative is each input on its own** (MAE of just copying it as the forecast, test period)?
+
+| copy as forecast | 15 min | 1 h | 3 h |
+|---|---|---|---|
+| last observed value | 18.3 | 43.3 | 106.7 |
+| yesterday, same time | 39.3 | 39.6 | 39.0 |
+| yesterday, mean of ±30 min | 38.5 | 38.9 | 38.1 |
+| last week, same time | 24.0 | 23.8 | 23.5 |
+| last week, mean of ±30 min | 23.4 | 23.3 | 22.8 |
+
+- Last week is far better than yesterday: weekday vs weekend patterns matter.
+- Averaging ±30 min helps a little.
+- After about 20 minutes, "last week" beats "last value".
+
+## 4. Calibration (conformal) methods
+
+The models' own quantiles are not perfectly calibrated, so we tested ways of correcting the interval online, per
+sensor and per horizon. Feedback is **delayed**: a 3 h forecast's hit or miss is only known 3 h later, and the
+methods respect that.
+
+| method | what it does |
+|---|---|
+| **raw** (uncalibrated) | the model's own 5–95% quantiles |
+| **split CQR, global** | one offset for all sensors, learned on December 2017, then fixed |
+| **split CQR, per sensor** | one offset per sensor, learned on December, then fixed |
+| **ACI, global** | adaptive conformal inference: one shared miscoverage level, nudged after every observed hit or miss |
+| **ACI, per sensor** | the same, separately for each sensor |
+| **ACI per sensor, immediate feedback** | *cheating* version that pretends the answer is known at once; only to measure how much delay costs |
+| **graph-pooled ACI** (ours) | per-sensor ACI where the feedback mixes the sensor's own error, its road-graph neighbours' errors and the network-wide error; the mixing weights are tuned on validation |
+| **DtACI** | ACI run with several learning rates, weighted by recent performance |
+| **quantile tracking** | update each interval endpoint directly with an online quantile step (the step size is tuned on validation, relative to the sensor's scale) |
+
+- Intervals are clipped to [0, the sensor's training maximum].
+- **Scores:**
+  - Coverage, target 0.90.
+  - Width.
+  - **Winkler / interval score:** width + (2/α) × how far the truth falls outside. Lower is better, and it
+    punishes both too-wide and too-narrow intervals.
+  - Also MAE, RMSE and CRPS (approximated from the 7 quantiles).
+- We also ran everything at **80%** (α = 0.2); section 5.6.
+- All methods are implemented in `src/trafficuq/conformal.py` and unit-tested.
+
+## 5. Results
+
+### 5.1 Point accuracy (median forecast)
+
+![models by horizon](../results/figures/fig_models_by_horizon.png)
+
+MAE (in LargeST flow units, lower is better), mean over seeds:
+
+| model | 15 min | 30 min | 1 h | 3 h |
+|---|---|---|---|---|
+| **GWNet + seasonal & LightGBM** | **11.66** | **12.89** | **14.07** | **16.30** |
+| GWNet + seasonal inputs | 11.88 | 13.10 | 14.32 | 16.80 |
+| LightGBM | 12.57 | 14.22 | 15.82 | 17.93 |
+| GWNet | 12.68 | 14.43 | 16.65 | 21.89 |
+| STID | 12.77 | 14.45 | 16.56 | 21.97 |
+| Seasonal-naive | 23.69 | 23.69 | 23.69 | 23.69 |
+
+RMSE at 3 h:
+
+| GWNet + seas & LGBM | GWNet + seas | LightGBM | GWNet | STID | seasonal-naive |
+|---|---|---|---|---|---|
+| 28.0 | 28.6 | 31.5 | 35.2 | 36.1 | 45.1 |
+
+CRPS at 3 h:
+
+| GWNet + seas & LGBM | GWNet + seas | LightGBM | GWNet | STID | seasonal-naive |
+|---|---|---|---|---|---|
+| 9.82 | 10.15 | 10.97 | 13.31 | 13.34 | 15.90 |
+
+Observations:
+- **Plain GWNet and STID are almost identical.** The graph convolution buys nothing over STID's sensor
+  embeddings, which matches LightGBM's 0.1% graph importance.
+- **Plain neural nets beat LightGBM only at 15 min.** From 30 min on, LightGBM wins, and by a lot at 3 h
+  (17.9 vs 21.9).
+- **The seasonal inputs flip that.** GWNet's error drops by 6% at 15 min, 14% at 1 h and **23% at 3 h**, and it
+  now beats LightGBM at every horizon.
+- **Combining with LightGBM adds another 2–3%.**
+  - The validation month chose GWNet weights of 0.7 / 0.8 / 0.7 / 0.6 (seed 0) and 0.6 / 0.7 / 0.7 / 0.6
+    (seed 1) for 15 min / 30 min / 1 h / 3 h.
+  - Validation pinball at 3 h: 5.64 combined vs 5.95 GWNet + seas alone vs 6.31 LightGBM alone.
+  - The gain is small because both models now carry the same seasonal information.
+- **Everything beats the last-week baseline** comfortably, even at 3 h.
+- **STID + seasonal inputs:** trained (3 seeds), and the training-time validation metrics put it level with GWNet
+  + seasonal inputs at about 60% of the training time. Not yet scored on the test set with calibration.
+- **Seed spread at 3 h (MAE standard deviation):**
+  - GWNet 0.78. One seed trained the full 50 epochs, the others stopped earlier, so it's sensitive to training
+    length.
+  - STID 0.06; GWNet + seas 0.06; combination 0.02.
+
+### 5.2 Calibration methods
+
+![methods at 3 h](../results/figures/fig_methods_h12.png)
+
+90% interval, **3 h ahead**: interval score (coverage).
+
+| method | GWNet+seas & LGBM | GWNet + seas | LightGBM | GWNet | STID | seasonal-naive |
+|---|---|---|---|---|---|---|
+| raw | 101.2 (0.905) | 104.9 (0.883) | 115.9 (0.881) | 139.0 (0.859) | 138.9 (0.877) | 193.3 (0.879) |
+| split CQR global | 101.6 (0.919) | 105.0 (0.917) | 116.3 (0.922) | 137.0 (0.900) | 138.1 (0.901) | 193.6 (0.924) |
+| split CQR per sensor | 107.1 (0.918) | 110.2 (0.916) | 121.8 (0.920) | 137.5 (0.900) | 139.9 (0.900) | 196.9 (0.922) |
+| ACI global | 100.9 (0.899) | 104.4 (0.899) | 115.6 (0.899) | 136.5 (0.900) | 138.0 (0.900) | 182.3 (0.899) |
+| ACI per sensor | 115.4 (0.899) | 119.0 (0.899) | 128.1 (0.899) | 143.7 (0.899) | 145.1 (0.899) | 187.6 (0.899) |
+| graph-pooled ACI | 114.1 (0.899) | 122.4 (0.899) | 126.9 (0.899) | 143.0 (0.899) | 144.6 (0.899) | 186.9 (0.899) |
+| DtACI | 112.8 (0.878) | 116.7 (0.881) | 124.3 (0.877) | 140.6 (0.879) | 141.6 (0.878) | 183.2 (0.865) |
+| **quantile tracking** | **100.3 (0.899)** | **103.6 (0.899)** | **113.5 (0.899)** | **127.9 (0.899)** | **129.8 (0.899)** | **178.1 (0.899)** |
+
+Same thing, 15 min ahead (interval score):
+
+| method | GWNet+seas & LGBM | GWNet + seas | LightGBM | GWNet | STID |
+|---|---|---|---|---|---|
+| raw | 68.1 | 69.1 | 74.7 | 73.8 | 74.6 |
+| split CQR per sensor | 73.6 | 74.6 | 80.0 | 79.1 | 79.8 |
+| ACI global | 68.0 | 69.1 | 74.5 | 73.7 | 74.5 |
+| ACI per sensor | 81.8 | 82.7 | 88.0 | 87.0 | 87.7 |
+| graph-pooled ACI | 81.2 | 82.2 | 87.5 | 86.5 | 87.2 |
+| DtACI | 73.7 | 74.6 | 79.9 | 79.0 | 79.6 |
+| **quantile tracking** | **67.8** | **68.7** | **74.2** | **73.2** | **73.9** |
+
+What we learned, good and bad:
+
+1. **Quantile tracking wins everywhere.** It is the best method for every model at every horizon. It hits 0.899
+   coverage with the narrowest intervals.
+   - Gain over raw at 3 h: 8.0% for GWNet, 6.6% for STID, 7.9% for seasonal-naive, 2.0% for LightGBM, 1.2% for
+     GWNet + seas, 0.9% for the combination.
+2. **The better the model, the less calibration matters.** The combination is already at 0.905 raw coverage at
+   3 h, and calibration only shaves off about 1%. Calibration is a big deal for the weaker plain neural nets,
+   which under-cover (0.859 for GWNet at 3 h).
+3. **Per-sensor ACI is bad.** It always reaches 0.899 coverage, but intervals are 8–11% wider than quantile
+   tracking, and it scores **worse than doing nothing** for every model except seasonal-naive. Each sensor's
+   miscoverage level jumps around too much on its own.
+4. **Our graph-pooled ACI: mostly a flop.**
+   - Pooling the feedback with neighbours helps per-sensor ACI a little for most models at 3 h: −1.1% for the
+     combination, −1.0% for LightGBM, −0.5% for GWNet, −0.4% for STID.
+   - It makes it **3% worse for GWNet + seas** (122.4 vs 119.0).
+   - It's still far behind quantile tracking and even behind raw.
+   - Honest conclusion: sharing coverage errors across the road graph does not fix ACI's basic problem.
+5. **Global ACI is surprisingly good on the average score.** It is roughly as good as raw/QT on average
+   (e.g. 104.4 vs 103.6 for GWNet + seas). But it doesn't fix individual sensors: 12–15% of sensors stay more
+   than 5 points under target for plain GWNet (5.2).
+6. **DtACI under-covers at 3 h** (0.865–0.881), and is worse than raw in score.
+7. **Split CQR over-covers for the good models** (0.916–0.922 instead of 0.90), so intervals are too wide. It also
+   goes stale over time (5.4). The December calibration month is apparently not representative of the rest of
+   the year.
+8. **Delay matters.** If feedback came immediately (impossible in reality), per-sensor ACI at 3 h would look
+   about 3–5% better:
+   - GWNet 137.0 vs 143.7.
+   - GWNet + seas 115.3 vs 119.0.
+   - LightGBM 123.5 vs 128.1.
+   - Seasonal-naive 8% better.
+
+   Papers that ignore the delay overstate ACI.
+
+### 5.3 Per-sensor coverage: are some sensors badly served?
+
+Share of sensors whose 90% interval at 3 h covers less than 85%, i.e. more than 5 points under target:
+
+| method | GWNet 2018 / 2019 | STID | LightGBM | GWNet + seas | combination | seasonal-naive |
+|---|---|---|---|---|---|---|
+| raw | **20.6% / 32.9%** | 11.7 / 22.3 | 6.2 / 12.6 | 8.7 / 14.0 | 1.7 / 4.3 | 8.0 / 15.4 |
+| split CQR per sensor | 5.9 / 13.3 | 6.3 / 13.6 | 2.8 / 4.2 | 1.2 / 2.5 | 1.4 / 2.9 | 3.5 / 6.2 |
+| split CQR global | 9.5 / 15.6 | 8.6 / 16.5 | 2.0 / 3.8 | 1.8 / 2.8 | 0.7 / 2.2 | 3.0 / 5.3 |
+| ACI global | 12.5 / 15.1 | 10.3 / 14.8 | 4.2 / 7.7 | 4.2 / 6.1 | 2.0 / 5.1 | 7.3 / 9.4 |
+| ACI per sensor | 0.3 / 0.5 | 0.3 / 0.5 | 0.3 / 0.6 | 0.3 / 0.6 | 0.3 / 0.6 | 0.6 / 0.8 |
+| graph-pooled ACI | 0.5 / 0.7 | 0.4 / 0.7 | 0.3 / 0.6 | 0.5 / 0.9 | 0.3 / 0.6 | 0.6 / 0.8 |
+| DtACI | 1.4 / 1.3 | 1.0 / 1.2 | 1.4 / 2.1 | 0.6 / 1.5 | 0.6 / 1.3 | 6.6 / 7.7 |
+| **quantile tracking** | **0.3 / 0.4** | 0.3 / 0.4 | 0.3 / 0.4 | 0.3 / 0.6 | 0.3 / 0.6 | 0.3 / 0.6 |
+
+- **Uncalibrated plain GWNet is unfair across sensors:** a third of sensors under-covered by 2019.
+- **The seasonal inputs** cut that to 14%; the combination to 4%.
+- **Per-sensor online methods** (ACI, QT) fix nearly every sensor. Global methods don't.
+- **Quantile tracking** gets both: the best average score *and* almost no badly served sensors.
+
+### 5.4 Drift over time (models never retrained)
+
+3 h ahead, by test year (mean over seeds):
+
+| model | MAE 2018 | MAE 2019 | MAE Jan–Feb 2020 | raw cov 2018 → 2019 → 2020 | QT score 2018 → 2019 → 2020 | split CQR (per sensor) score 2018 → 2020 |
+|---|---|---|---|---|---|---|
+| GWNet | 20.6 | 23.0 | 23.2 | 0.874 → 0.846 → 0.845 | 120.8 → 133.8 → 135.7 | 126.2 → 152.6 |
+| STID | 20.8 | 22.8 | 23.8 | 0.891 → 0.866 → 0.855 | 123.3 → 134.5 → 140.4 | 129.3 → 156.5 |
+| LightGBM | 17.5 | 18.2 | 18.9 | 0.885 → 0.878 → 0.873 | 111.6 → 114.4 → 120.3 | 116.3 → 135.6 |
+| **GWNet + seas** | 16.5 | 17.0 | 16.9 | 0.886 → 0.880 → 0.883 | 101.5 → 105.3 → 106.2 | 104.5 → 120.5 |
+| **combination** | 16.0 | 16.5 | 16.5 | 0.907 → 0.902 → 0.906 | 98.7 → 101.6 → 102.8 | 101.9 → 117.2 |
+| seasonal-naive | 23.1 | 24.3 | 23.7 | 0.887 → 0.871 → 0.871 | 175.2 → 180.3 → 182.4 | 190.1 → 203.9 |
+
+- **Plain neural nets drift:** error up 11–14% and raw coverage down 3 points in two years.
+- **Models with seasonal inputs hardly drift.** Their inputs automatically follow whatever traffic did yesterday
+  and last week.
+- **Split CQR decays badly:** its score worsens 15–21% from 2018 to 2020 for every learned model. Quantile tracking
+  holds up much better (+4–12%). A fixed offset learned once in December goes stale; an online method keeps up.
+
+### 5.5 All sensors vs stable sensors
+
+3 h, interval score with quantile tracking, all sensors / stable sensors:
+
+| GWNet | STID | LightGBM | GWNet + seas | combination |
+|---|---|---|---|---|
+| 127.9 / 124.5 | 129.8 / 126.9 | 113.5 / 112.8 | 103.6 / 103.0 | 100.3 / 99.7 |
+
+- Same ranking on both. Sensors with patchy data hurt the plain neural nets most.
+
+### 5.6 80% intervals (α = 0.2)
+
+The same story at 80%, 3 h interval score:
+
+| method | GWNet+seas & LGBM | GWNet + seas | LightGBM | GWNet | STID |
+|---|---|---|---|---|---|
+| raw | 79.6 | 82.3 | 90.0 | 107.9 | 108.1 |
+| split CQR per sensor | 85.4 | 87.8 | 95.8 | 110.0 | 111.1 |
+| ACI per sensor | 93.0 | 95.6 | 102.4 | 116.7 | 117.6 |
+| graph-pooled ACI | 93.9 | 96.5 | 102.1 | 117.7 | 117.5 |
+| **quantile tracking** | **79.3** | **81.8** | **88.7** | **103.1** | **104.0** |
+
+- Raw 80% coverage at 3 h: 0.801 for the combination, 0.772 for GWNet + seas, 0.767 for LightGBM, 0.750 for
+  GWNet.
+- Graph pooling is slightly *worse* than plain per-sensor ACI here for most models.
+
+### 5.7 Keeping the model fresh: yearly retraining
+
+![repair strategies](../results/figures/fig_repair_by_year.png)
+
+GWNet seed 0, 3 h ahead. Each year's model is retrained on the previous year only, with the same layout as E1.
+
+| | 2018 | 2019 | Jan–Feb 2020 |
+|---|---|---|---|
+| MAE, trained on 2017 only | 21.4 | 23.9 | 24.3 |
+| MAE, retrained every year | 21.4 | **21.6** | **19.4** |
+| QT score, trained on 2017 only | 124.2 | 137.8 | 139.2 |
+| QT score, retrained every year | 124.2 | **124.9** | **116.7** |
+
+- Retraining removes the drift entirely, and adds up with calibration (QT on top of retraining is better than
+  either alone).
+- **But plain GWNet retrained every year (19.4–21.6) is still worse than GWNet + seasonal trained once on 2017
+  (16.5–17.0).** Better inputs beat more retraining.
+- **Not finished:** monthly fine-tuning (GWNet and STID) and STID yearly retraining. Section 9 explains why.
+
+## 6. Things we tried / built that are not results
+
+- **Mixed precision (AMP):** 2.3× faster, the same accuracy. Used for all neural runs.
+- **Training lengths:**
+
+  | model | epochs | time |
+  |---|---|---|
+  | GWNet | 42–50 | about 3 h |
+  | STID | 32–40 | about 0.5 h |
+  | GWNet + seasonal | 50, best at 48: **still improving at the cap** | about 3 h |
+  | STID + seasonal | 41–50 | about 1.6–1.9 h |
+
+  So GWNet + seasonal is probably slightly under-trained, and could get a bit better with more epochs.
+- **Predict-only mode** for neural nets and LightGBM: reload a saved model and only produce predictions. Built
+  after a run lost its predictions.
+- **Combination script** (`scripts/combine_runs.py`): handles models split over several run folders. Generic, so
+  STID + seas could be combined the same way.
+- **Tests:** unit tests for metrics, conformal methods, splits, holiday list and seasonal-input layout. Smoke
+  tests on Kaggle for every pipeline step (6 rounds of CPU test sessions before the real runs).
+
+## 7. Compute
+
+- Everything ran on Kaggle (T4 GPUs and CPU sessions); the Mac only pushed code and downloaded small result files.
+- About **46 GPU hours** over two weekly quotas; the quota is now almost empty until Sat 12 Dec.
+- CPU sessions handled LightGBM, scoring, feature checks and the combination (M1: 1.6 h).
+
+## 8. What didn't go well (the honest list)
+
+- **The graph adds almost nothing**, at least here:
+  - GWNet with a graph ≈ STID without one.
+  - LightGBM gives the graph 0.1% importance.
+  - Our graph-pooled ACI gives at most 1% and sometimes hurts.
+  - The original hypothesis ("the road graph helps calibration") is **not supported**.
+- **ACI-family methods disappointed** across the board.
+- **Split CQR over-covers at first and decays over time.**
+- **LightGBM has only 1 seed**, so there's no spread estimate for it or for the combination's LightGBM half.
+- **Hyperparameters were not tuned.** GWNet and STID use their published / LargeST settings.
+- **Holidays** only cover 13 days a year. No events, school holidays or weather.
+- **CRPS from 7 quantiles is a rough approximation.** The interval score is the main probabilistic metric.
+- **One city, one dataset.**
+- **Novelty claim on graph-pooled ACI:** we only read abstracts of the closest papers (SCALE, CONTINA). Given the
+  weak result it may not matter, but it needs checking before writing anything formal.
+
+## 9. Kaggle problems and what's still missing
+
+| what happened | effect |
+|---|---|
+| GPU sessions sat in the T4×2 queue for 4.7 h | asking for a P100 made Kaggle fall back to a single T4 that started at once; used that afterwards |
+| Max 2 GPU sessions at a time (queued ones count too) | a 3rd push was refused; runs had to be serialised |
+| **S12 filled the 20.9 GB output disk** | the 3 STID + seas runs finished, but GWNet + seas seed 2 lost its test predictions. Rule now: max 3 runs with predictions per session |
+| **S9's report step crashed** after all runs had finished (KeyError in the summary printout) | fixed in code; the runs themselves (STID yearly retrain, monthly fine-tunes) were fine |
+| **Kaggle does not let a notebook read the outputs of a session that ended in error** (found with a diagnostic session, X1) | S9 and S12 both ended in "error", so their outputs can be downloaded but not used by the next notebook. T2 (scoring retrain and fine-tunes) failed at once; N7b (scoring STID + seas) and S13 (re-predicting GWNet + seas seed 2) can't run |
+
+So these are **done on Kaggle but not scored**:
+- STID + seasonal inputs (3 seeds);
+- GWNet + seasonal, seed 2;
+- GWNet and STID monthly fine-tuning;
+- STID yearly retraining.
+
+Ways to finish them:
+- (a) re-upload the needed files as a private Kaggle dataset (about 18 GB, no GPU);
+- (b) re-run them after the GPU quota resets on Sat 12 Dec (about 5 GPU hours);
+- (c) leave them out.
+
+## 10. Where this leaves us
+
+- For a forecaster that has to run untouched for two years, the recipe that worked here is: give the network
+  **last week's and yesterday's traffic around the target time**, optionally average it with LightGBM, and wrap
+  it in **per-sensor quantile tracking**.
+- That gives 90% coverage for essentially every sensor, the narrowest intervals, and almost no drift.
+- The road graph, fancier ACI variants and yearly retraining all helped less than that, or not at all.
+- **Open next steps:**
+  - Score the stuck runs (section 9).
+  - Combine STID + seas with LightGBM too.
+  - Train GWNet + seas longer than 50 epochs.
+  - Optionally cross-check our conformal code against MAPIE.
