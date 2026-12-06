@@ -172,3 +172,7 @@ Analysis code written: `scripts/stitch_runs.py` (E3 yearly-retrain assembly), `s
 ### 2026-12-06 18:00 IST
 - Done: N7d. **All planned main-scope experiments are scored**; nothing running on Kaggle.
 - Optional next: combine STID+seas with LightGBM; monthly fine-tuning of seasonal-input models; MAPIE cross-check.
+
+### 2026-12-06 launch of B1-B3
+- Running: B1, B2, B3 (CPU; per-day scores for bootstrap CIs). Next: fetch, check pooled means vs tables, run
+  bootstrap_ci.py -> results/tables/bootstrap_ci.csv.

@@ -5,6 +5,17 @@ D = data steps, E1 forward decay, E2 COVID break, E3 repair strategies, E4 more 
 
 ---
 
+## 2026-12-06 · B1-B3 launched: per-day scores for day-block bootstrap CIs
+- New `scripts/score_daily.py` (per-day sums of AE / interval score / coverage / width; 90% level; raw, split
+  per sensor, ACI per sensor, graph-pooled ACI, quantile tracking; h=1,4,12; test targets < 2020-03-01; same
+  tuning code as score_conformal.py, so pooled means must match the main tables) and `scripts/bootstrap_ci.py`
+  (790 test days resampled with replacement, 1,000 resamples, seed 0; paired differences on the same days;
+  seed-averaged daily values; 95% percentile intervals). Synthetic test: known 2% effects found, nulls mostly
+  non-significant.
+- Pushed (CPU, code `6ad635e`): **B1** GWNet s0-2 + STID s0-2; **B2** GWNet+seas s0,s1,s2p + STID+seas s0-2;
+  **B3** LightGBM (P1/P2 predictions), seasonal-naive and both GWNet+seas & LightGBM combinations (rebuilt;
+  their predictions were never saved). Estimate 1.5-2 CPU-session hours, ~45-60 min wall.
+
 ## 2026-12-06 · N7d · GWNet + seasonal inputs seed 2 scored: 3 seeds now, consistent
 - **Ran:** `trafficuq-cpu-n7d`, Kaggle CPU, 0.7 h, exit 0; scores gwnet_seas_E1_s2p (re-predicted in S13b from S12's
   best.pt).
