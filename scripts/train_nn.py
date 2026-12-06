@@ -73,6 +73,8 @@ def parse() -> argparse.Namespace:
     p.add_argument("--pred-parts", default="val,calib,test")
     p.add_argument("--save-horizons", default="1,2,4,12", help="1-based horizons to save")
     p.add_argument("--device", default="auto")
+    p.add_argument("--predict-only", default=None,
+                   help="run folder with best.pt of an identical earlier run: skip training, only predict")
     p.add_argument("--inputs", default="recent", choices=["recent", "seasonal"],
                    help="recent: last 3 h (original models); seasonal: + yesterday/last week +-30 min, holidays")
     return p.parse_args()
@@ -220,6 +222,11 @@ def main() -> None:
 
     log = open(out / "log.jsonl", "a")
     best, best_ep, bad = float("inf"), -1, 0
+    if a.predict_only:                                   # reuse trained weights (e.g. after an output-disk failure)
+        import shutil
+        shutil.copyfile(Path(a.predict_only) / "best.pt", out / "best.pt")
+        a.epochs = 0
+        print(f"[{tag}] predict-only from {a.predict_only}", flush=True)
     train_t0 = time.time()
     epoch_times = []
     stopped = "max_epochs"

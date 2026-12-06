@@ -33,8 +33,8 @@ for s in glob.glob(f"{OUT}/runs/*/summary.json"):
 for p in glob.glob(f"{OUT}/runs/*/*"):
     report["files_gb"][p.split("/runs/")[1]] = round(os.path.getsize(p) / 1e9, 3)
 json.dump(report, open(f"{OUT}/session_report.json", "w"), indent=1)
-for k, v in sorted(report["runs"].items()):
-    print(k, "epochs", v["epochs_run"], "best", v["best_epoch"], "stopped", v["stopped"], "train_h",
-          round(v["train_s"] / 3600, 2), "val_pinball", round(v["best_val_pinball"], 3))
+for k, v in sorted(report["runs"].items()):            # fine-tune runs have other summary keys
+    print(k, {f: v.get(f) for f in ("epochs_run", "best_epoch", "stopped", "train_s", "best_val_pinball",
+                                    "finetunes", "finetune_s", "total_s") if v.get(f) is not None})
 print("session", round(TOTAL / 3600, 2), "h; output", round(sum(report["files_gb"].values()), 1), "GB")
 assert r.returncode == 0

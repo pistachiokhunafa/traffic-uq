@@ -329,12 +329,13 @@
  "N7b": {
   "cpu": true,
   "inputs": [
-   "S12"
+   "S12",
+   "S13"
   ],
   "what": "score GWNet+seas E1 s2, STID+seas E1 s0-s2 (S12)",
   "estimate_h": 1.5,
   "commands": [
-   "cd {CODE}; (PYTHONDONTWRITEBYTECODE=1 {PY} -u scripts/score_conformal.py --data {DATA} --run {RUN:gwnet_seas_E1_s2} --out {OUT}/scores/gwnet_seas_E1_s2 > {OUT}/score_gwnet_seas_E1_s2.log 2>&1) & p0=$!; (PYTHONDONTWRITEBYTECODE=1 {PY} -u scripts/score_conformal.py --data {DATA} --run {RUN:stid_seas_E1_s0} --out {OUT}/scores/stid_seas_E1_s0 > {OUT}/score_stid_seas_E1_s0.log 2>&1) & p1=$!; wait $p0; r0=$?; wait $p1; r1=$?; (PYTHONDONTWRITEBYTECODE=1 {PY} -u scripts/score_conformal.py --data {DATA} --run {RUN:stid_seas_E1_s1} --out {OUT}/scores/stid_seas_E1_s1 > {OUT}/score_stid_seas_E1_s1.log 2>&1) & p0=$!; (PYTHONDONTWRITEBYTECODE=1 {PY} -u scripts/score_conformal.py --data {DATA} --run {RUN:stid_seas_E1_s2} --out {OUT}/scores/stid_seas_E1_s2 > {OUT}/score_stid_seas_E1_s2.log 2>&1) & p1=$!; wait $p0; r2=$?; wait $p1; r3=$?; exit $((r0+r1+r2+r3))"
+   "cd {CODE}; (PYTHONDONTWRITEBYTECODE=1 {PY} -u scripts/score_conformal.py --data {DATA} --run {RUN:gwnet_seas_E1_s2p} --out {OUT}/scores/gwnet_seas_E1_s2 > {OUT}/score_gwnet_seas_E1_s2.log 2>&1) & p0=$!; (PYTHONDONTWRITEBYTECODE=1 {PY} -u scripts/score_conformal.py --data {DATA} --run {RUN:stid_seas_E1_s0} --out {OUT}/scores/stid_seas_E1_s0 > {OUT}/score_stid_seas_E1_s0.log 2>&1) & p1=$!; wait $p0; r0=$?; wait $p1; r1=$?; (PYTHONDONTWRITEBYTECODE=1 {PY} -u scripts/score_conformal.py --data {DATA} --run {RUN:stid_seas_E1_s1} --out {OUT}/scores/stid_seas_E1_s1 > {OUT}/score_stid_seas_E1_s1.log 2>&1) & p0=$!; (PYTHONDONTWRITEBYTECODE=1 {PY} -u scripts/score_conformal.py --data {DATA} --run {RUN:stid_seas_E1_s2} --out {OUT}/scores/stid_seas_E1_s2 > {OUT}/score_stid_seas_E1_s2.log 2>&1) & p1=$!; wait $p0; r2=$?; wait $p1; r3=$?; exit $((r0+r1+r2+r3))"
   ]
  },
  "P1": {
@@ -393,16 +394,27 @@
  "M2": {
   "cpu": true,
   "inputs": [
-   "S12",
+   "S13",
    "cpu-p1",
    "cpu-p2"
   ],
   "estimate_h": 1.3,
   "what": "model combination for GWNet+seasonal s2 (S12) with LightGBM E1; score",
   "commands": [
-   "cd {CODE}; PYTHONDONTWRITEBYTECODE=1 {PY} -u scripts/combine_runs.py --data {DATA} --a {RUN:gwnet_seas_E1_s2} --b {RUN:lgbmp_E1_h12},{RUN:lgbmp_E1_h412} --out {TMP}/comb_gwnetseas_lgbm_E1_s2 --name gwnet_seas+lgbm",
+   "cd {CODE}; PYTHONDONTWRITEBYTECODE=1 {PY} -u scripts/combine_runs.py --data {DATA} --a {RUN:gwnet_seas_E1_s2p} --b {RUN:lgbmp_E1_h12},{RUN:lgbmp_E1_h412} --out {TMP}/comb_gwnetseas_lgbm_E1_s2 --name gwnet_seas+lgbm",
    "mkdir -p {OUT}/runs/comb_gwnetseas_lgbm_E1_s2; cp {TMP}/comb_gwnetseas_lgbm_E1_s2/*.json {OUT}/runs/comb_gwnetseas_lgbm_E1_s2/",
    "cd {CODE}; PYTHONDONTWRITEBYTECODE=1 {PY} -u scripts/score_conformal.py --data {DATA} --run {TMP}/comb_gwnetseas_lgbm_E1_s2 --out {OUT}/scores/comb_gwnetseas_lgbm_E1_s2"
   ]
+ },
+ "S13": {
+  "accelerator": "NvidiaTeslaP100",
+  "inputs": [
+   "S12"
+  ],
+  "estimate_h": 0.3,
+  "jobs": [
+   "0|gwnet_seas_E1_s2p|--model gwnet --inputs seasonal --split E1 --seed 2 --predict-only {RUN:gwnet_seas_E1_s2}"
+  ],
+  "what": "re-predict GWNet+seas E1 s2 from S12's best.pt (S12 filled the 20.9 GB output disk while writing its test predictions)"
  }
 }
