@@ -8,8 +8,19 @@ SESSION = "{{SESSION}}"
 JOBS = {{JOBS}}          # "<gpu>|<run name>|<extra args>"; jobs on the same GPU run one after another
 COMMON = f"--data {DATA} {{COMMON}}"
 
+def _unflatten_reruns(dst="/tmp/reruns"):        # re-uploaded runs: dataset files "<run>__<file>" -> dst/<run>/<file>
+    for p in glob.glob("/kaggle/input/**/trafficuq-reruns/**/*__*", recursive=True):
+        run, _, f = os.path.basename(p).partition("__")
+        if not run or not f:
+            continue
+        os.makedirs(f"{dst}/{run}", exist_ok=True)
+        if not os.path.exists(f"{dst}/{run}/{f}"):
+            os.symlink(p, f"{dst}/{run}/{f}")
+_unflatten_reruns()
+
 def run_dir(name):                       # {RUN:<name>} = a run folder from an earlier session (kernel_sources)
-    hits = [os.path.dirname(p) for p in glob.glob(f"/kaggle/input/**/{name}/best.pt", recursive=True)]
+    hits = [os.path.dirname(p) for p in glob.glob(f"/kaggle/input/**/{name}/best.pt", recursive=True)
+            + glob.glob(f"/tmp/reruns/{name}/best.pt")]
     assert hits, f"run {name} not found under /kaggle/input"
     return hits[0]
 

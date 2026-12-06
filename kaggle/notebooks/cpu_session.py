@@ -10,8 +10,19 @@ COMMANDS = {{COMMANDS}}
 TMP = "/tmp/work"
 os.makedirs(TMP, exist_ok=True)
 
+def _unflatten_reruns(dst="/tmp/reruns"):        # re-uploaded runs: dataset files "<run>__<file>" -> dst/<run>/<file>
+    for p in glob.glob("/kaggle/input/**/trafficuq-reruns/**/*__*", recursive=True):
+        run, _, f = os.path.basename(p).partition("__")
+        if not run or not f:
+            continue
+        os.makedirs(f"{dst}/{run}", exist_ok=True)
+        if not os.path.exists(f"{dst}/{run}/{f}"):
+            os.symlink(p, f"{dst}/{run}/{f}")
+_unflatten_reruns()
+
 def run_dir(name):
-    hits = [os.path.dirname(p) for p in glob.glob(f"/kaggle/input/**/{name}/config.json", recursive=True)]
+    hits = [os.path.dirname(p) for p in glob.glob(f"/kaggle/input/**/{name}/config.json", recursive=True)
+            + glob.glob(f"/tmp/reruns/{name}/config.json")]
     assert hits, f"run {name} not found under /kaggle/input"
     return hits[0]
 

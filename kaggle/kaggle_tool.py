@@ -128,14 +128,15 @@ def src_slug(s: str) -> str:
 
 
 def cmd_push(name: str, gpu: bool, subst: dict | None = None, kernel_sources: list | None = None,
-             accelerator: str = "NvidiaTeslaT4") -> None:
+             accelerator: str = "NvidiaTeslaT4", datasets: list | None = None) -> None:
     kd = HERE / "kernels" / name
     kd.mkdir(parents=True, exist_ok=True)
     (kd / "notebook.ipynb").write_text(json.dumps(build_notebook(name, subst), indent=1))
     meta = {"id": f"{USER}/trafficuq-{name.replace('_', '-')}", "title": f"trafficuq {name.replace('_', ' ')}",
             "code_file": "notebook.ipynb", "language": "python", "kernel_type": "notebook",
             "is_private": True, "enable_gpu": gpu, "enable_tpu": False, "enable_internet": False,
-            "dataset_sources": [DATA_SLUG, CODE_SLUG], "competition_sources": [],
+            "dataset_sources": [DATA_SLUG, CODE_SLUG] + [f"{USER}/{d}" for d in (datasets or [])],
+            "competition_sources": [],
             "kernel_sources": kernel_sources or []}
     if gpu:
         meta["machine_shape"] = accelerator
@@ -175,12 +176,13 @@ if __name__ == "__main__":
         if sess.get("cpu"):
             cmd_push(f"cpu_{name}", False, {"_TEMPLATE": "cpu_session.py", "SESSION": name,
                                             "COMMANDS": json.dumps(sess["commands"])},
-                     kernel_sources=[src_slug(s) for s in sess.get("inputs", [])])
+                     kernel_sources=[src_slug(s) for s in sess.get("inputs", [])],
+                     datasets=sess.get("datasets"))
         else:
             cmd_push(f"gpu_{name}", True, {"SESSION": name, "JOBS": json.dumps(sess["jobs"]),
                                            "COMMON": sess.get("common", cfg["_common"])},
                      kernel_sources=[src_slug(s) for s in sess.get("inputs", [])],
-                     accelerator=sess.get("accelerator", "NvidiaTeslaT4"))
+                     accelerator=sess.get("accelerator", "NvidiaTeslaT4"), datasets=sess.get("datasets"))
     elif c == "status":
         cmd_status(sys.argv[2])
     elif c == "fetch":

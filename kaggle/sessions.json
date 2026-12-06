@@ -429,5 +429,57 @@
   "commands": [
    "ls /kaggle/input; ls /kaggle/input/* ; find /kaggle/input -maxdepth 5 -name config.json | head -40; find /kaggle/input -maxdepth 6 -name '*.pt' | head"
   ]
+ },
+ "S13b": {
+  "accelerator": "NvidiaTeslaP100",
+  "inputs": [],
+  "estimate_h": 0.3,
+  "jobs": [
+   "0|gwnet_seas_E1_s2p|--model gwnet --inputs seasonal --split E1 --seed 2 --predict-only {RUN:gwnet_seas_E1_s2}"
+  ],
+  "what": "S13 again, best.pt from the re-uploaded dataset (S12 errored, its outputs cannot be attached)",
+  "datasets": [
+   "trafficuq-reruns"
+  ]
+ },
+ "N7c": {
+  "cpu": true,
+  "inputs": [],
+  "datasets": [
+   "trafficuq-reruns"
+  ],
+  "estimate_h": 1.5,
+  "what": "score STID+seas E1 s0-s2 (S12 runs, re-uploaded, test trimmed to < 2020-03)",
+  "commands": [
+   "cd {CODE}; (PYTHONDONTWRITEBYTECODE=1 {PY} -u scripts/score_conformal.py --data {DATA} --run {RUN:stid_seas_E1_s0} --out {OUT}/scores/stid_seas_E1_s0 > {OUT}/score_stid_seas_E1_s0.log 2>&1) & p0=$!; (PYTHONDONTWRITEBYTECODE=1 {PY} -u scripts/score_conformal.py --data {DATA} --run {RUN:stid_seas_E1_s1} --out {OUT}/scores/stid_seas_E1_s1 > {OUT}/score_stid_seas_E1_s1.log 2>&1) & p1=$!; wait $p0; r0=$?; wait $p1; r1=$?; (PYTHONDONTWRITEBYTECODE=1 {PY} -u scripts/score_conformal.py --data {DATA} --run {RUN:stid_seas_E1_s2} --out {OUT}/scores/stid_seas_E1_s2 > {OUT}/score_stid_seas_E1_s2.log 2>&1) & p0=$!; wait $p0; r2=$?; exit $((r0+r1+r2))"
+  ]
+ },
+ "N7d": {
+  "cpu": true,
+  "inputs": [
+   "S13b"
+  ],
+  "estimate_h": 0.8,
+  "what": "score GWNet+seas E1 s2 (re-predicted in S13b)",
+  "commands": [
+   "cd {CODE}; (PYTHONDONTWRITEBYTECODE=1 {PY} -u scripts/score_conformal.py --data {DATA} --run {RUN:gwnet_seas_E1_s2p} --out {OUT}/scores/gwnet_seas_E1_s2 > {OUT}/score_gwnet_seas_E1_s2.log 2>&1) & p0=$!; wait $p0; exit $?"
+  ]
+ },
+ "T2b": {
+  "cpu": true,
+  "inputs": [
+   "S6",
+   "S2"
+  ],
+  "estimate_h": 2.0,
+  "what": "E3 STID yearly retrain (2018<-E1, 2019<-R18, 2020<-E2; stitched) + score it and both monthly fine-tunes (no-COVID scope); S9 runs from the re-uploaded dataset",
+  "commands": [
+   "cd {CODE}; PYTHONDONTWRITEBYTECODE=1 {PY} -u scripts/stitch_runs.py --data {DATA} --out {TMP}/retrain_stid_E1_s0 --year 2018={RUN:stid_E1_s0} --year 2019={RUN:stid_R18_s0} --year 2020={RUN:stid_E2_s0}",
+   "mkdir -p {OUT}/runs/retrain_stid_E1_s0; cp {TMP}/retrain_stid_E1_s0/*.json {OUT}/runs/retrain_stid_E1_s0/",
+   "cd {CODE}; (PYTHONDONTWRITEBYTECODE=1 {PY} -u scripts/score_conformal.py --data {DATA} --run {TMP}/retrain_stid_E1_s0 --out {OUT}/scores/retrain_stid_E1_s0 > {OUT}/score_retrain_stid_E1_s0.log 2>&1) & p0=$!; (PYTHONDONTWRITEBYTECODE=1 {PY} -u scripts/score_conformal.py --data {DATA} --run {RUN:ft_stid_E1_s0} --out {OUT}/scores/ft_stid_E1_s0 > {OUT}/score_ft_stid_E1_s0.log 2>&1) & p1=$!; wait $p0; r0=$?; wait $p1; r1=$?; (PYTHONDONTWRITEBYTECODE=1 {PY} -u scripts/score_conformal.py --data {DATA} --run {RUN:ft_gwnet_E1_s0} --out {OUT}/scores/ft_gwnet_E1_s0 > {OUT}/score_ft_gwnet_E1_s0.log 2>&1) & p0=$!; wait $p0; r2=$?; exit $((r0+r1+r2))"
+  ],
+  "datasets": [
+   "trafficuq-reruns"
+  ]
  }
 }
