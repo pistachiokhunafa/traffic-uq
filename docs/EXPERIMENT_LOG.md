@@ -5,6 +5,17 @@ D = data steps, E1 forward decay, E2 COVID break, E3 repair strategies, E4 more 
 
 ---
 
+## 2026-12-06 · T2 failed: outputs of errored sessions cannot be attached; X1 diagnostic
+- **T2** (CPU) failed at once: "run stid_R18_s0 not found under /kaggle/input". **X1** (CPU, 2 min) listed the
+  attached inputs: only S6's outputs were there; **S9 and S12 (status ERROR) are not attached**, although their
+  files can be downloaded. Kaggle does not pass on outputs of errored sessions.
+- Consequences: T2 (STID yearly retrain, monthly fine-tunes), N7b (STID+seas scoring) and S13 (needs S12's
+  best.pt) cannot run as defined. M1 is unaffected.
+- Options given to the user: re-upload the needed files as a private dataset (~18 GB), re-run S9/S12 after the
+  quota reset (Sat 12 Dec), or skip. **User decision: wait for the running results first.**
+- Lesson: a session must end with status COMPLETE for its outputs to be reusable; report/notebook errors after
+  the runs (S9) or a full output disk (S12) make all its outputs unusable as inputs.
+
 ## 2026-12-06 · S12, S9 · STID + seasonal as strong as GWNet + seasonal; E3 runs done; S12 output disk full; S13, T2, M1 pushed
 - **S12** (pushed 01:17, Kaggle T4, both queues on GPU 0; ran ~6 h): status ERROR. Cause: the 20.9 GB output disk
   filled up. 3 STID runs + 1 GWNet run with 4-year E1 test predictions (~5.6 GB each) do not fit. The STID runs had

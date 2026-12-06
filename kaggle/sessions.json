@@ -416,5 +416,18 @@
    "0|gwnet_seas_E1_s2p|--model gwnet --inputs seasonal --split E1 --seed 2 --predict-only {RUN:gwnet_seas_E1_s2}"
   ],
   "what": "re-predict GWNet+seas E1 s2 from S12's best.pt (S12 filled the 20.9 GB output disk while writing its test predictions)"
+ },
+ "X1": {
+  "cpu": true,
+  "inputs": [
+   "S9",
+   "S12",
+   "S6"
+  ],
+  "estimate_h": 0.05,
+  "what": "diagnostic: which kernel outputs are attached (errored S9/S12?)",
+  "commands": [
+   "ls /kaggle/input; ls /kaggle/input/* ; find /kaggle/input -maxdepth 5 -name config.json | head -40; find /kaggle/input -maxdepth 6 -name '*.pt' | head"
+  ]
  }
 }

@@ -152,3 +152,7 @@ Analysis code written: `scripts/stitch_runs.py` (E3 yearly-retrain assembly), `s
 - Final report draft: `docs/04_final_report.md` (pending: STID+seas scores, combination, monthly fine-tune).
   Figures: `scripts/report_figures.py` -> `results/figures/fig_models_by_horizon.png`, `fig_methods_h12.png`,
   `fig_repair_by_year.png` (re-run when the last results arrive).
+
+### 2026-12-06 09:05 IST
+- T2 failed (errored S9/S12 outputs cannot be attached). Running: M1 (CPU). Queued: S13 (will fail for the same
+  reason). Waiting for running results before deciding on recovery (user).
