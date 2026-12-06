@@ -168,3 +168,7 @@ Analysis code written: `scripts/stitch_runs.py` (E3 yearly-retrain assembly), `s
 ### 2026-12-06 17:30 IST
 - Done: T2b, N7c, S13b (all scored and in the tables/reports). Running: N7d (CPU, GWNet+seas s2 scoring).
 - GPU: S13b used 8 min of the last hour (about 50 min left); quota resets Sat 12 Dec.
+
+### 2026-12-06 18:00 IST
+- Done: N7d. **All planned main-scope experiments are scored**; nothing running on Kaggle.
+- Optional next: combine STID+seas with LightGBM; monthly fine-tuning of seasonal-input models; MAPIE cross-check.

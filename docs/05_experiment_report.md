@@ -11,7 +11,7 @@
   really cover 90% of the time.
 - **Setup:** train on 2017, test on January 2018 – February 2020 without ever touching the model again.
 - **Best forecaster:** GWNet with our new "seasonal" inputs, averaged with LightGBM. **Best single model:** STID
-  with the seasonal inputs (3 h error 16.6, slightly ahead of GWNet + seasonal at 16.8, and about 40% cheaper).
+  with the seasonal inputs (3 h error 16.6, slightly ahead of GWNet + seasonal at 16.75, and about 40% cheaper).
   - 3 h-ahead median error: **16.3**. Plain GWNet: 21.9; last-week baseline: 23.7.
   - 3 h interval score: **100.3**. Plain GWNet: 127.9.
 - **Biggest win:** the seasonal inputs, i.e. giving the neural nets yesterday's and last week's traffic around each
@@ -29,7 +29,7 @@
     every year, vs 21.4–21.6 with yearly retraining).
   - The seasonal-input models barely drift (GWNet + seas 16.5 → 17.0 → 16.9) and still beat every updated plain
     model.
-- **Still missing:** the 3rd seed of GWNet + seasonal (being scored now, N7d).
+- **Everything planned is scored**, all neural models with 3 seeds.
 
 ---
 
@@ -189,7 +189,7 @@ MAE (in LargeST flow units, lower is better), mean over seeds:
 |---|---|---|---|---|
 | **GWNet + seasonal & LightGBM** | **11.66** | **12.89** | **14.07** | **16.30** |
 | **STID + seasonal inputs** (best single model) | 11.80 | 12.91 | 14.17 | 16.60 |
-| GWNet + seasonal inputs | 11.88 | 13.10 | 14.32 | 16.80 |
+| GWNet + seasonal inputs | 11.86 | 13.05 | 14.29 | 16.75 |
 | LightGBM | 12.57 | 14.22 | 15.82 | 17.93 |
 | GWNet | 12.68 | 14.43 | 16.65 | 21.89 |
 | STID | 12.77 | 14.45 | 16.56 | 21.97 |
@@ -205,7 +205,7 @@ CRPS at 3 h:
 
 | GWNet + seas & LGBM | STID + seas | GWNet + seas | LightGBM | GWNet | STID | seasonal-naive |
 |---|---|---|---|---|---|---|
-| 9.82 | 10.03 | 10.15 | 10.97 | 13.31 | 13.34 | 15.90 |
+| 9.82 | 10.03 | 10.13 | 10.97 | 13.31 | 13.34 | 15.90 |
 
 Observations:
 - **Plain GWNet and STID are almost identical.** The graph convolution buys nothing over STID's sensor
@@ -221,14 +221,14 @@ Observations:
   - The gain is small because both models now carry the same seasonal information.
 - **Everything beats the last-week baseline** comfortably, even at 3 h.
 - **STID + seasonal inputs is the best single model**, slightly ahead of GWNet + seasonal at every horizon
-  (3 h: 16.6 vs 16.8), at about 60% of the training time and without any graph convolution. The seasonal inputs
+  (3 h: 16.60 vs 16.75), at about 60% of the training time and without any graph convolution. The seasonal inputs
   cut STID's 3 h error by 24% (22.0 → 16.6). With the plain inputs too, GWNet and STID were tied: the graph
   doesn't help either way.
 - We haven't combined STID + seas with LightGBM yet; it would likely land around the GWNet combination.
 - **Seed spread at 3 h (MAE standard deviation):**
   - GWNet 0.78. One seed trained the full 50 epochs, the others stopped earlier, so it's sensitive to training
     length.
-  - STID 0.06; GWNet + seas 0.06 (2 seeds); STID + seas 0.27 (3 seeds); combination 0.02.
+  - STID 0.06; GWNet + seas 0.09 (3 seeds; 16.84 / 16.75 / 16.65); STID + seas 0.27 (3 seeds); combination 0.02.
 
 ### 5.2 Calibration methods
 
@@ -238,23 +238,23 @@ Observations:
 
 | method | GWNet+seas & LGBM | STID + seas | GWNet + seas | LightGBM | GWNet | STID | seasonal-naive |
 |---|---|---|---|---|---|---|---|
-| raw | 101.2 (0.905) | 103.9 (0.889) | 104.9 (0.883) | 115.9 (0.881) | 139.0 (0.859) | 138.9 (0.877) | 193.3 (0.879) |
-| split CQR global | 101.6 (0.919) | 104.2 (0.919) | 105.0 (0.917) | 116.3 (0.922) | 137.0 (0.900) | 138.1 (0.901) | 193.6 (0.924) |
-| split CQR per sensor | 107.1 (0.918) | 109.2 (0.919) | 110.2 (0.916) | 121.8 (0.920) | 137.5 (0.900) | 139.9 (0.900) | 196.9 (0.922) |
-| ACI global | 100.9 (0.899) | 103.5 (0.899) | 104.4 (0.899) | 115.6 (0.899) | 136.5 (0.900) | 138.0 (0.900) | 182.3 (0.899) |
-| ACI per sensor | 115.4 (0.899) | 117.2 (0.899) | 119.0 (0.899) | 128.1 (0.899) | 143.7 (0.899) | 145.1 (0.899) | 187.6 (0.899) |
-| graph-pooled ACI | 114.1 (0.899) | 115.9 (0.899) | 122.4 (0.899) | 126.9 (0.899) | 143.0 (0.899) | 144.6 (0.899) | 186.9 (0.899) |
-| DtACI | 112.8 (0.878) | 114.6 (0.880) | 116.7 (0.881) | 124.3 (0.877) | 140.6 (0.879) | 141.6 (0.878) | 183.2 (0.865) |
-| **quantile tracking** | **100.3 (0.899)** | **102.5 (0.899)** | **103.6 (0.899)** | **113.5 (0.899)** | **127.9 (0.899)** | **129.8 (0.899)** | **178.1 (0.899)** |
+| raw | 101.2 (0.905) | 103.9 (0.889) | 104.7 (0.886) | 115.9 (0.881) | 139.0 (0.859) | 138.9 (0.877) | 193.3 (0.879) |
+| split CQR global | 101.6 (0.919) | 104.2 (0.919) | 104.8 (0.916) | 116.3 (0.922) | 137.0 (0.900) | 138.1 (0.901) | 193.6 (0.924) |
+| split CQR per sensor | 107.1 (0.918) | 109.2 (0.919) | 110.0 (0.916) | 121.8 (0.920) | 137.5 (0.900) | 139.9 (0.900) | 196.9 (0.922) |
+| ACI global | 100.9 (0.899) | 103.5 (0.899) | 104.2 (0.899) | 115.6 (0.899) | 136.5 (0.900) | 138.0 (0.900) | 182.3 (0.899) |
+| ACI per sensor | 115.4 (0.899) | 117.2 (0.899) | 118.8 (0.899) | 128.1 (0.899) | 143.7 (0.899) | 145.1 (0.899) | 187.6 (0.899) |
+| graph-pooled ACI | 114.1 (0.899) | 115.9 (0.899) | 122.3 (0.899) | 126.9 (0.899) | 143.0 (0.899) | 144.6 (0.899) | 186.9 (0.899) |
+| DtACI | 112.8 (0.878) | 114.6 (0.880) | 116.5 (0.881) | 124.3 (0.877) | 140.6 (0.879) | 141.6 (0.878) | 183.2 (0.865) |
+| **quantile tracking** | **100.3 (0.899)** | **102.5 (0.899)** | **103.4 (0.899)** | **113.5 (0.899)** | **127.9 (0.899)** | **129.8 (0.899)** | **178.1 (0.899)** |
 
 Same thing, 15 min ahead (interval score):
 
 | method | GWNet+seas & LGBM | STID + seas | GWNet + seas | LightGBM | GWNet | STID |
 |---|---|---|---|---|---|---|
 | raw | 68.1 | 69.1 | 69.1 | 74.7 | 73.8 | 74.6 |
-| split CQR per sensor | 73.6 | 74.6 | 74.6 | 80.0 | 79.1 | 79.8 |
-| ACI global | 68.0 | 69.0 | 69.1 | 74.5 | 73.7 | 74.5 |
-| ACI per sensor | 81.8 | 82.6 | 82.7 | 88.0 | 87.0 | 87.7 |
+| split CQR per sensor | 73.6 | 74.6 | 74.5 | 80.0 | 79.1 | 79.8 |
+| ACI global | 68.0 | 69.0 | 69.0 | 74.5 | 73.7 | 74.5 |
+| ACI per sensor | 81.8 | 82.6 | 82.6 | 88.0 | 87.0 | 87.7 |
 | graph-pooled ACI | 81.2 | 82.1 | 82.2 | 87.5 | 86.5 | 87.2 |
 | DtACI | 73.7 | 74.6 | 74.6 | 79.9 | 79.0 | 79.6 |
 | **quantile tracking** | **67.8** | **68.7** | **68.7** | **74.2** | **73.2** | **73.9** |
@@ -274,11 +274,11 @@ What we learned, good and bad:
 4. **Our graph-pooled ACI: mostly a flop.**
    - Pooling the feedback with neighbours helps per-sensor ACI a little for most models at 3 h: −1.1% for the
      combination, −1.1% for STID + seas, −1.0% for LightGBM, −0.5% for GWNet, −0.4% for STID.
-   - It makes it **3% worse for GWNet + seas** (122.4 vs 119.0).
+   - It makes it **3% worse for GWNet + seas** (122.3 vs 118.8).
    - It's still far behind quantile tracking and even behind raw.
    - Honest conclusion: sharing coverage errors across the road graph does not fix ACI's basic problem.
 5. **Global ACI is surprisingly good on the average score.** It is roughly as good as raw/QT on average
-   (e.g. 104.4 vs 103.6 for GWNet + seas). But it doesn't fix individual sensors: 12–15% of sensors stay more
+   (e.g. 104.2 vs 103.4 for GWNet + seas). But it doesn't fix individual sensors: 12–15% of sensors stay more
    than 5 points under target for plain GWNet (5.2).
 6. **DtACI under-covers at 3 h** (0.865–0.881), and is worse than raw in score.
 7. **Split CQR over-covers for the good models** (0.916–0.922 instead of 0.90), so intervals are too wide. It also
@@ -287,7 +287,7 @@ What we learned, good and bad:
 8. **Delay matters.** If feedback came immediately (impossible in reality), per-sensor ACI at 3 h would look
    about 3–5% better:
    - GWNet 137.0 vs 143.7.
-   - GWNet + seas 115.3 vs 119.0; STID + seas 113.5 vs 117.2.
+   - GWNet + seas 115.1 vs 118.8; STID + seas 113.5 vs 117.2.
    - LightGBM 123.5 vs 128.1.
    - Seasonal-naive 8% better.
 
@@ -299,17 +299,17 @@ Share of sensors whose 90% interval at 3 h covers less than 85%, i.e. more than 
 
 | method | GWNet 2018 / 2019 | STID | LightGBM | GWNet + seas | STID + seas | combination | seasonal-naive |
 |---|---|---|---|---|---|---|---|
-| raw | **20.6% / 32.9%** | 11.7 / 22.3 | 6.2 / 12.6 | 8.7 / 14.0 | 5.4 / 10.8 | 1.7 / 4.3 | 8.0 / 15.4 |
-| split CQR per sensor | 5.9 / 13.3 | 6.3 / 13.6 | 2.8 / 4.2 | 1.2 / 2.5 | 1.5 / 3.6 | 1.4 / 2.9 | 3.5 / 6.2 |
-| split CQR global | 9.5 / 15.6 | 8.6 / 16.5 | 2.0 / 3.8 | 1.8 / 2.8 | 1.9 / 4.9 | 0.7 / 2.2 | 3.0 / 5.3 |
+| raw | **20.6% / 32.9%** | 11.7 / 22.3 | 6.2 / 12.6 | 7.6 / 12.6 | 5.4 / 10.8 | 1.7 / 4.3 | 8.0 / 15.4 |
+| split CQR per sensor | 5.9 / 13.3 | 6.3 / 13.6 | 2.8 / 4.2 | 1.2 / 2.4 | 1.5 / 3.6 | 1.4 / 2.9 | 3.5 / 6.2 |
+| split CQR global | 9.5 / 15.6 | 8.6 / 16.5 | 2.0 / 3.8 | 1.7 / 2.9 | 1.9 / 4.9 | 0.7 / 2.2 | 3.0 / 5.3 |
 | ACI global | 12.5 / 15.1 | 10.3 / 14.8 | 4.2 / 7.7 | 4.2 / 6.1 | 4.9 / 7.2 | 2.0 / 5.1 | 7.3 / 9.4 |
 | ACI per sensor | 0.3 / 0.5 | 0.3 / 0.5 | 0.3 / 0.6 | 0.3 / 0.6 | 0.3 / 0.4 | 0.3 / 0.6 | 0.6 / 0.8 |
 | graph-pooled ACI | 0.5 / 0.7 | 0.4 / 0.7 | 0.3 / 0.6 | 0.5 / 0.9 | 0.3 / 0.4 | 0.3 / 0.6 | 0.6 / 0.8 |
-| DtACI | 1.4 / 1.3 | 1.0 / 1.2 | 1.4 / 2.1 | 0.6 / 1.5 | 0.7 / 0.8 | 0.6 / 1.3 | 6.6 / 7.7 |
+| DtACI | 1.4 / 1.3 | 1.0 / 1.2 | 1.4 / 2.1 | 0.6 / 1.4 | 0.7 / 0.8 | 0.6 / 1.3 | 6.6 / 7.7 |
 | **quantile tracking** | **0.3 / 0.4** | 0.3 / 0.4 | 0.3 / 0.4 | 0.3 / 0.6 | 0.3 / 0.4 | 0.3 / 0.6 | 0.3 / 0.6 |
 
 - **Uncalibrated plain GWNet is unfair across sensors:** a third of sensors under-covered by 2019.
-- **The seasonal inputs** cut that to 14% (GWNet) and 11% (STID); the combination to 4%.
+- **The seasonal inputs** cut that to 13% (GWNet) and 11% (STID); the combination to 4%.
 - **Per-sensor online methods** (ACI, QT) fix nearly every sensor. Global methods don't.
 - **Quantile tracking** gets both: the best average score *and* almost no badly served sensors.
 
@@ -322,7 +322,7 @@ Share of sensors whose 90% interval at 3 h covers less than 85%, i.e. more than 
 | GWNet | 20.6 | 23.0 | 23.2 | 0.874 → 0.846 → 0.845 | 120.8 → 133.8 → 135.7 | 126.2 → 152.6 |
 | STID | 20.8 | 22.8 | 23.8 | 0.891 → 0.866 → 0.855 | 123.3 → 134.5 → 140.4 | 129.3 → 156.5 |
 | LightGBM | 17.5 | 18.2 | 18.9 | 0.885 → 0.878 → 0.873 | 111.6 → 114.4 → 120.3 | 116.3 → 135.6 |
-| **GWNet + seas** | 16.5 | 17.0 | 16.9 | 0.886 → 0.880 → 0.883 | 101.5 → 105.3 → 106.2 | 104.5 → 120.5 |
+| **GWNet + seas** | 16.5 | 17.0 | 16.9 | 0.889 → 0.883 → 0.887 | 101.2 → 105.2 → 105.9 | 104.2 → 120.2 |
 | **STID + seas** | 16.2 | 17.0 | 16.7 | 0.895 → 0.884 → 0.890 | 99.6 → 105.0 → 105.0 | 102.9 → 118.6 |
 | **combination** | 16.0 | 16.5 | 16.5 | 0.907 → 0.902 → 0.906 | 98.7 → 101.6 → 102.8 | 101.9 → 117.2 |
 | seasonal-naive | 23.1 | 24.3 | 23.7 | 0.887 → 0.871 → 0.871 | 175.2 → 180.3 → 182.4 | 190.1 → 203.9 |
@@ -339,7 +339,7 @@ Share of sensors whose 90% interval at 3 h covers less than 85%, i.e. more than 
 
 | GWNet | STID | LightGBM | GWNet + seas | STID + seas | combination |
 |---|---|---|---|---|---|
-| 127.9 / 124.5 | 129.8 / 126.9 | 113.5 / 112.8 | 103.6 / 103.0 | 102.5 / 101.4 | 100.3 / 99.7 |
+| 127.9 / 124.5 | 129.8 / 126.9 | 113.5 / 112.8 | 103.4 / 102.8 | 102.5 / 101.4 | 100.3 / 99.7 |
 
 - Same ranking on both. Sensors with patchy data hurt the plain neural nets most.
 
@@ -349,13 +349,13 @@ The same story at 80%, 3 h interval score:
 
 | method | GWNet+seas & LGBM | STID + seas | GWNet + seas | LightGBM | GWNet | STID |
 |---|---|---|---|---|---|---|
-| raw | 79.6 | 81.3 | 82.3 | 90.0 | 107.9 | 108.1 |
-| split CQR per sensor | 85.4 | 86.7 | 87.8 | 95.8 | 110.0 | 111.1 |
-| ACI per sensor | 93.0 | 94.2 | 95.6 | 102.4 | 116.7 | 117.6 |
-| graph-pooled ACI | 93.9 | 96.5 | 96.5 | 102.1 | 117.7 | 117.5 |
-| **quantile tracking** | **79.3** | **80.7** | **81.8** | **88.7** | **103.1** | **104.0** |
+| raw | 79.6 | 81.3 | 82.1 | 90.0 | 107.9 | 108.1 |
+| split CQR per sensor | 85.4 | 86.7 | 87.6 | 95.8 | 110.0 | 111.1 |
+| ACI per sensor | 93.0 | 94.2 | 95.4 | 102.4 | 116.7 | 117.6 |
+| graph-pooled ACI | 93.9 | 96.5 | 96.7 | 102.1 | 117.7 | 117.5 |
+| **quantile tracking** | **79.3** | **80.7** | **81.6** | **88.7** | **103.1** | **104.0** |
 
-- Raw 80% coverage at 3 h: 0.801 for the combination, 0.784 for STID + seas, 0.772 for GWNet + seas, 0.767 for LightGBM, 0.750 for
+- Raw 80% coverage at 3 h: 0.801 for the combination, 0.784 for STID + seas, 0.778 for GWNet + seas, 0.767 for LightGBM, 0.750 for
   GWNet.
 - Graph pooling is slightly *worse* than plain per-sensor ACI here for most models.
 
@@ -459,8 +459,8 @@ monthly fine-tune **18.7 / 18.5**. Interval score with QT: 131.6 / 131.1 → 124
 | **Kaggle does not let a notebook read the outputs of a session that ended in error** (found with a diagnostic session, X1) | S9 and S12 both ended in "error", so their outputs could be downloaded but not used by the next notebook. T2 (scoring retrain and fine-tunes) failed at once |
 | Fix: downloaded the stuck runs (about 24 GB), trimmed the test predictions to the study period, re-uploaded them as two private datasets (7.6 + 9.2 GB) | T2b, N7c and S13b then ran fine. Two internet outages on the Mac side broke the first download and upload attempts; the scripts now wait for the connection and retry |
 
-Status now: everything is scored except **GWNet + seasonal, seed 2** (re-predicted in S13b, scoring in N7d).
-The GWNet + seasonal numbers in this report are from 2 seeds and may move slightly when the 3rd comes in.
+Status now: **everything is scored.** GWNet + seasonal seed 2 was re-predicted from its saved model (S13b, 8 min
+on GPU) and scored (N7d); it agrees with the other two seeds.
 
 ## 10. Where this leaves us
 
@@ -473,7 +473,6 @@ The GWNet + seasonal numbers in this report are from 2 seeds and may move slight
 - If a plain model has to be used, **fine-tune it every month**; that beats yearly retraining clearly.
 - The road graph, fancier ACI variants and yearly retraining all helped less than that, or not at all.
 - **Open next steps:**
-  - Add the 3rd GWNet + seas seed (N7d running).
   - Combine STID + seas with LightGBM too.
   - Monthly fine-tuning of the seasonal-input models.
   - Train GWNet + seas longer than 50 epochs.

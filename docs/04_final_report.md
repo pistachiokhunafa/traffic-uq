@@ -1,6 +1,6 @@
 # Calibrated probabilistic traffic forecasting over several years: LargeST San Diego, 2017–2021
 
-**Draft, 2026-12-06.** GWNet + seasonal inputs is from 2 seeds; the 3rd is being scored. All numbers come from `results/tables/` (main) and
+**Draft, 2026-12-06.** All numbers come from `results/tables/` (main) and
 `results/tables_covid_appendix/`; every run is listed in `docs/EXPERIMENT_LOG.md`.
 
 ## Summary
@@ -11,7 +11,7 @@ Six findings, all on the main test period (January 2018 – February 2020, COVID
 
 1. **Seasonal inputs matter most.** The neural models (GWNet, STID) see only the last 3 hours. Adding
    yesterday's and last week's flow (±30 min around each forecast step) and holiday flags cuts their 3 h error by
-   about a quarter (MAE 21.9 → 16.8 for GWNet). They then beat a strong LightGBM baseline at every horizon.
+   about a quarter (MAE 21.9 → 16.75 for GWNet, 22.0 → 16.6 for STID). They then beat a strong LightGBM baseline at every horizon.
 2. **Quantile tracking is the best calibration method** for every model and horizon. It keeps 90% coverage with
    the narrowest intervals, improving the 3 h interval score by up to 8% over the uncalibrated model.
 3. **Calibration helps less for better models.** For GWNet with seasonal inputs, quantile tracking improves the
@@ -20,7 +20,7 @@ Six findings, all on the main test period (January 2018 – February 2020, COVID
    at most about 1% at 3 h, and is 3% worse for GWNet + seasonal inputs. ACI-type methods reach 90% coverage but with
    intervals so wide that they score worse than the uncalibrated model.
 5. **Combining GWNet + seasonal inputs with LightGBM is best overall**, but only 1–3% better than the GWNet
-   model alone (3 h interval score 100.3 vs 103.6).
+   model alone (3 h interval score 100.3 vs 103.4).
 6. **Without updates, forecasts drift.** GWNet's 3 h error grows from 21.4 (2018) to 23.9 (2019). Retraining once
    a year restores it (21.6), and retraining and calibration add up. The seasonal inputs give a larger gain than
    retraining.
@@ -85,7 +85,7 @@ every miss (lower is better). Intervals are clipped to [0, the sensor's training
 
 | model | MAE 15 min / 1 h / 3 h | 90% interval score after quantile tracking | raw 90% coverage at 3 h |
 |---|---|---|---|
-| **GWNet + seasonal inputs** (2 of 3 seeds) | **11.9 / 14.3 / 16.8** | **68.7 / 86.4 / 103.6** | 0.883 |
+| GWNet + seasonal inputs (3 seeds) | 11.9 / 14.3 / 16.75 | 68.7 / 86.3 / 103.4 | 0.886 |
 | STID + seasonal inputs (3 seeds) | 11.8 / 14.2 / 16.6 | 68.7 / 85.7 / 102.5 | 0.889 |
 | LightGBM (1 seed) | 12.6 / 15.8 / 17.9 | 74.2 / 96.0 / 113.5 | 0.881 |
 | GWNet (3 seeds) | 12.7 / 16.7 / 21.9 | 73.2 / 98.1 / 127.9 | 0.859 |
@@ -98,7 +98,7 @@ about 60% of the training time and without graph convolution.
 
 **Combination.** Averaging the quantiles of GWNet + seasonal inputs and LightGBM, with one weight per horizon chosen
 on the validation month (GWNet weight 0.6–0.8), gives the best results overall: 1–3% better than GWNet + seasonal
-inputs alone (3 h MAE 16.3 vs 16.8; interval score after quantile tracking 100.3 vs 103.6), and the uncalibrated
+inputs alone (3 h MAE 16.3 vs 16.75; interval score after quantile tracking 100.3 vs 103.4), and the uncalibrated
 combination already covers 90.5% at 3 h. The gain is small because both models now use the same seasonal
 information.
 
@@ -110,15 +110,15 @@ information.
 
 | method | GWNet + seasonal & LightGBM | GWNet + seasonal | LightGBM | GWNet | STID |
 |---|---|---|---|---|---|
-| uncalibrated | 101.2 (0.905) | 104.9 (0.883) | 115.9 (0.881) | 139.0 (0.859) | 138.9 (0.877) |
-| split CQR (per sensor) | 107.1 (0.918) | 110.2 (0.916) | 121.8 (0.920) | 137.5 (0.900) | 139.9 (0.900) |
-| ACI (per sensor) | 115.4 | 119.0 | 128.1 | 143.7 | 145.1 |
-| graph-pooled ACI | 114.1 | 122.4 | 126.9 | 143.0 | 144.6 |
-| DtACI | 112.8 (0.878) | 116.7 (0.880) | 124.3 (0.877) | 140.6 (0.879) | 141.6 (0.878) |
-| **quantile tracking** | **100.3** | **103.6** | **113.5** | **127.9** | **129.8** |
+| uncalibrated | 101.2 (0.905) | 104.7 (0.886) | 115.9 (0.881) | 139.0 (0.859) | 138.9 (0.877) |
+| split CQR (per sensor) | 107.1 (0.918) | 110.0 (0.916) | 121.8 (0.920) | 137.5 (0.900) | 139.9 (0.900) |
+| ACI (per sensor) | 115.4 | 118.8 | 128.1 | 143.7 | 145.1 |
+| graph-pooled ACI | 114.1 | 122.3 | 126.9 | 143.0 | 144.6 |
+| DtACI | 112.8 (0.878) | 116.5 (0.881) | 124.3 (0.877) | 140.6 (0.879) | 141.6 (0.878) |
+| **quantile tracking** | **100.3** | **103.4** | **113.5** | **127.9** | **129.8** |
 
 - Sensors more than 5 points under the 90% target at 3 h, uncalibrated GWNet: 21% in 2018, 33% in 2019; with
-  seasonal inputs 9% and 14%; after quantile tracking under 1% for every model.
+  seasonal inputs 8% and 13%; after quantile tracking under 1% for every model.
 - Assuming feedback arrives at once (not deployable) would make per-sensor ACI look about 5% better at 3 h than
   it really is (about 15% during COVID).
 

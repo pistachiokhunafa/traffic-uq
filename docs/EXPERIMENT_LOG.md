@@ -5,6 +5,14 @@ D = data steps, E1 forward decay, E2 COVID break, E3 repair strategies, E4 more 
 
 ---
 
+## 2026-12-06 · N7d · GWNet + seasonal inputs seed 2 scored: 3 seeds now, consistent
+- **Ran:** `trafficuq-cpu-n7d`, Kaggle CPU, 0.7 h, exit 0; scores gwnet_seas_E1_s2p (re-predicted in S13b from S12's
+  best.pt).
+- Seed 2 MAE h=1/4/12: 11.84 / 14.22 / 16.65 (seeds 0, 1: 16.84, 16.75). 3-seed means: MAE 11.86 / 13.05 / 14.29 /
+  16.75; Winkler h=12 raw 104.7 (cov 0.886), QT 103.4, split per sensor 110.0, ACI per sensor 118.8, graph-pooled
+  ACI 122.3, DtACI 116.5. Rankings unchanged; STID+seas (16.60 / 102.5) stays slightly ahead.
+- All planned main-scope experiments are now scored. Reports 04/05, tables, figures updated.
+
 ## 2026-12-06 · N7c, T2b, S13b: STID+seas best single model; monthly fine-tuning beats yearly retraining
 - **Ran:** T2b (CPU, 2.2 h), N7c (CPU, 1.3 h), S13b (GPU T4, 8 min, predict-only), all exit 0. Code `cae04f4`.
   Inputs from the re-uploaded datasets. Main scope (test Jan 2018 – Feb 2020), h=12 unless noted.

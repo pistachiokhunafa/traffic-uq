@@ -51,7 +51,9 @@ CRPS h=12: GWNet + seasonal 10.2, LightGBM 11.0, GWNet 13.3. Sensors > 5 pp unde
 GWNet + seasonal 8.7% (2018) / 14.0% (2019) vs GWNet 20.6% / 32.9%.
 E3 yearly retrain (GWNet seed 0, T1): see EXPERIMENT_LOG (2019 MAE h=12 23.9 -> 21.6).
 
-**Added 2026-12-06 (M1, N7c, T2b):**
+**Added 2026-12-06 (M1, N7c, T2b, N7d):**
+- GWNet + seasonal inputs, now 3 seeds (N7d added seed 2): MAE 11.86 / 14.29 / 16.75 (seed std 0.09 at h=12);
+  Winkler h=12 raw 104.7 (0.886), QT 103.4, split per sensor 110.0, ACI 118.8, graph-pooled ACI 122.3, DtACI 116.5.
 - Combination GWNet+seas & LightGBM (2 seeds): MAE h=1/4/12 **11.7 / 14.1 / 16.3**; Winkler QT 67.8 / 84.8 / **100.3**
   (raw 101.2, cov 0.905). Best overall.
 - **STID + seasonal inputs** (3 seeds): MAE 11.8 / 14.2 / 16.6 (best single model); Winkler h=1/4/12: raw
