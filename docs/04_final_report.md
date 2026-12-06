@@ -122,6 +122,14 @@ information.
 - Assuming feedback arrives at once (not deployable) would make per-sensor ACI look about 5% better at 3 h than
   it really is (about 15% during COVID).
 
+**Uncertainty.** A paired day-block bootstrap over the 790 test days (1,000 resamples) finds quantile tracking
+better than the uncalibrated model for every model and horizon (all 95% intervals exclude 0). Graph-pooled ACI
+beats per-sensor ACI by 0.3–1.1% for six models and is 3% worse for GWNet + seasonal inputs, both significant.
+The combination beats GWNet + seasonal inputs (3 h interval score −3.0%, 95% CI [−3.7, −2.4]). STID vs GWNet with
+seasonal inputs differ by less than their seed spread and are treated as tied. Intervals cover test-period
+variability only and ignore day-to-day correlation, so they are probably somewhat narrow
+(`results/tables/bootstrap_ci.csv`).
+
 ### 4.3 Keeping the model up to date
 
 ![repair strategies](../results/figures/fig_repair_by_year.png)

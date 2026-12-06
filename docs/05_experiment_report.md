@@ -19,6 +19,8 @@
   small next to this.
 - **Best calibration method: quantile tracking**, for every model and every horizon. Coverage is exactly 90% and
   intervals are the narrowest.
+- **Significance:** a day-block bootstrap (5.8) confirms nearly every difference; quantile tracking's gain is
+  real for every model and horizon. STID + seas vs GWNet + seas is within training noise: call them tied.
 - **Disappointing methods:**
   - ACI-style methods (including our graph-pooled ACI) hit 90% coverage but with intervals so wide that they
     score *worse* than doing nothing.
@@ -276,6 +278,7 @@ What we learned, good and bad:
      combination, −1.1% for STID + seas, −1.0% for LightGBM, −0.5% for GWNet, −0.4% for STID.
    - It makes it **3% worse for GWNet + seas** (122.3 vs 118.8).
    - It's still far behind quantile tracking and even behind raw.
+   - The bootstrap (5.8) says the small gains and the 3% loss are both real, not noise.
    - Honest conclusion: sharing coverage errors across the road graph does not fix ACI's basic problem.
 5. **Global ACI is surprisingly good on the average score.** It is roughly as good as raw/QT on average
    (e.g. 104.2 vs 103.4 for GWNet + seas). But it doesn't fix individual sensors: 12–15% of sensors stay more
@@ -403,6 +406,64 @@ monthly fine-tune **18.7 / 18.5**. Interval score with QT: 131.6 / 131.1 → 124
   seasonal-input models; that combination is untested.
 - The STID yearly retrain for Jan–Feb 2020 uses a model trained on 2019.
 
+### 5.8 Are the differences real? Day-block bootstrap
+
+How sure are we about the differences above? We resampled whole **test days** (790 of them, Jan 2018 – Feb
+2020) with replacement, 1,000 times (seed 0), and recomputed each **paired** difference on the same drawn days.
+Neural models use the seed-averaged daily value. Difference = A − B (negative = A better); "sig." = the 95%
+interval excludes 0. Full table: `results/tables/bootstrap_ci.csv`. (Per-day scores came from a re-scoring run,
+B1–B3, whose overall averages match the main tables to within 0.002.)
+
+**Quantile tracking vs uncalibrated** (interval score, % change, 95% CI in score points):
+
+| model | 15 min | 1 h | 3 h |
+|---|---|---|---|
+| GWNet | −0.8% [−0.63, −0.55] | −2.7% [−2.86, −2.60] | −8.0% [−11.6, −10.5] |
+| STID | −0.9% [−0.71, −0.60] | −2.5% [−2.68, −2.43] | −6.6% [−9.8, −8.5] |
+| GWNet + seas | −0.6% [−0.47, −0.40] | −0.7% [−0.67, −0.57] | −1.2% [−1.53, −1.02] |
+| STID + seas | −0.6% [−0.45, −0.36] | −0.7% [−0.70, −0.54] | −1.3% [−1.73, −1.10] |
+| LightGBM | −0.7% [−0.61, −0.49] | −1.3% [−1.55, −1.11] | −2.0% [−3.14, −1.69] |
+| combination | −0.5% [−0.40, −0.32] | −0.5% [−0.48, −0.40] | −0.9% [−1.04, −0.73] |
+| seasonal-naive | −24.2% | −15.7% | −7.9% |
+
+All 21 significant: quantile tracking helps every model at every horizon, even where the gain is under 1%.
+
+**Graph-pooled ACI vs per-sensor ACI, 3 h:**
+
+| model | difference | 95% CI | sig. |
+|---|---|---|---|
+| GWNet | −0.5% (−0.71) | [−1.14, −0.23] | yes |
+| STID | −0.4% (−0.51) | [−0.93, −0.03] | yes (barely) |
+| GWNet + seas | **+3.0% (+3.56)** | [+2.83, +4.34] | yes, **worse** |
+| STID + seas | −1.1% (−1.33) | [−1.70, −0.90] | yes |
+| LightGBM | −1.0% (−1.22) | [−1.65, −0.77] | yes |
+| combination | −1.1% (−1.30) | [−1.67, −0.89] | yes |
+| seasonal-naive | −0.3% (−0.64) | [−1.12, −0.17] | yes |
+
+So graph pooling gives a **real but small** improvement (0.3–1.1%) for 6 of 7 models, and a real 3%
+*deterioration* for GWNet + seas. Either way it stays far behind quantile tracking.
+
+**Model vs model, 3 h:**
+
+| comparison | MAE | interval score after QT | interval score uncalibrated |
+|---|---|---|---|
+| STID + seas − GWNet + seas | −0.15 (−0.9%) [−0.27, −0.04] sig. | −0.91 (−0.9%) [−1.70, −0.13] sig. | −0.78 (−0.7%) [−1.67, +0.12] **not sig.** |
+| combination − GWNet + seas | −0.45 (−2.7%) [−0.54, −0.36] sig. | −3.06 (−3.0%) [−3.67, −2.41] sig. | −3.44 (−3.3%) [−4.14, −2.68] sig. |
+| GWNet + seas − LightGBM | −1.18 (−6.6%) [−1.46, −0.92] sig. | −10.1 (−8.9%) [−13.0, −7.7] sig. | −11.2 (−9.7%) [−14.7, −8.3] sig. |
+
+**Split CQR vs quantile tracking, 3 h:** split CQR is significantly worse for every model, by 6.4–7.8% (10.6% for
+seasonal-naive); all intervals far from 0.
+
+Caveats, so these aren't over-read:
+- The intervals cover **test-period variability only**, for these trained models. They don't include training
+  randomness. That matters for **STID + seas vs GWNet + seas**: the difference (0.15 MAE) is about the size of
+  the seed spread (STID + seas seed std 0.27, GWNet + seas 0.09). So "STID + seas is better" holds for these
+  seeds but is not a robust ranking; call them tied.
+- Resampling single days ignores correlation between neighbouring days (weekly patterns, multi-day events), so
+  the intervals are probably somewhat too narrow. Differences with intervals far from 0 (quantile tracking at
+  1 h and 3 h, combination vs GWNet + seas, GWNet + seas vs LightGBM, split CQR vs QT) are safe; borderline
+  ones (STID graph pooling, STID + seas vs GWNet + seas) are not.
+
 ## 6. Things we tried / built that are not results
 
 - **Mixed precision (AMP):** 2.3× faster, the same accuracy. Used for all neural runs.
@@ -420,6 +481,8 @@ monthly fine-tune **18.7 / 18.5**. Interval score with QT: 131.6 / 131.1 → 124
   after a run lost its predictions.
 - **Combination script** (`scripts/combine_runs.py`): handles models split over several run folders. Generic, so
   STID + seas could be combined the same way (not done yet).
+- **Bootstrap scripts:** `scripts/score_daily.py` (per-day sums; same tuning code as the main scoring) and
+  `scripts/bootstrap_ci.py` (paired day-block bootstrap); re-scoring took about 40 CPU-minutes for 17 runs.
 - **Trim script** (`scripts/trim_run_test.py`): cuts a run's test predictions to a date range, used to shrink
   the re-uploads (section 9).
 - **Tests:** unit tests for metrics, conformal methods, splits, holiday list and seasonal-input layout. Smoke
@@ -436,7 +499,7 @@ monthly fine-tune **18.7 / 18.5**. Interval score with QT: 131.6 / 131.1 → 124
 - **The graph adds almost nothing**, at least here:
   - GWNet with a graph ≈ STID without one.
   - LightGBM gives the graph 0.1% importance.
-  - Our graph-pooled ACI gives at most 1% and sometimes hurts.
+  - Our graph-pooled ACI gives at most 1% (statistically real, practically small) and sometimes hurts (3%).
   - The original hypothesis ("the road graph helps calibration") is **not supported**.
 - **ACI-family methods disappointed** across the board.
 - **Split CQR over-covers at first and decays over time.**

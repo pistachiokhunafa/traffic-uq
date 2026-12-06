@@ -1,0 +1,171 @@
+{
+  "run": "/kaggle/input/notebooks/vishalkumar5459/trafficuq-gpu-s6/runs/stid_E1_s0",
+  "run_config": {
+    "model": "stid",
+    "data": "/tmp/sd-data",
+    "split": "E1",
+    "seed": 0,
+    "out": "/kaggle/working/runs/stid_E1_s0",
+    "epochs": 50,
+    "patience": 10,
+    "bs": 64,
+    "lr": 0.002,
+    "wd": 0.0001,
+    "dropout": 0.15,
+    "nhid": 32,
+    "clip": 5.0,
+    "amp": true,
+    "max_train_minutes": 1000000000.0,
+    "max_train_batches": 0,
+    "max_eval_origins": 0,
+    "pred_parts": "val,calib,test",
+    "save_horizons": "1,2,4,12",
+    "device": "auto",
+    "code_commit": "3de49d41a24ff9655bc3c8b9ecad5b35c019288e",
+    "device_name": "Tesla T4",
+    "cuda_visible_devices": "0",
+    "n_params": 136532,
+    "quantiles": [
+      0.05,
+      0.1,
+      0.25,
+      0.5,
+      0.75,
+      0.9,
+      0.95
+    ],
+    "scaler": [
+      251.94508009649454,
+      182.39009257367968
+    ],
+    "n_origins": {
+      "train": 29161,
+      "val": 2869,
+      "calib": 2965,
+      "test": 140245
+    },
+    "torch": "2.11.0+cu130"
+  },
+  "code_commit": "6ad635e73d5acab8279fbf8f5dad83435b73a244",
+  "methods": [
+    "raw",
+    "split_node",
+    "aci_node",
+    "graph_aci",
+    "qt_node"
+  ],
+  "alpha": 0.1,
+  "horizons": [
+    1,
+    4,
+    12
+  ],
+  "before": "2020-03-01",
+  "tuning": {
+    "h1_a0.1": {
+      "graph_best": "0.25,0.25",
+      "qt_best": "0.005"
+    },
+    "h4_a0.1": {
+      "graph_best": "0.25,0.25",
+      "qt_best": "0.005"
+    },
+    "h12_a0.1": {
+      "graph_best": "0.5,0.25",
+      "qt_best": "0.01"
+    }
+  },
+  "pooled_check": {
+    "raw_h1": {
+      "ae": 12.919953383839697,
+      "winkler": 74.96349182843001,
+      "cov": 0.8911321237621764,
+      "days": 790
+    },
+    "split_node_h1": {
+      "ae": 12.919953383839697,
+      "winkler": 80.20770310434098,
+      "cov": 0.8958847988068186,
+      "days": 790
+    },
+    "aci_node_h1": {
+      "ae": 12.919953383839697,
+      "winkler": 88.08450026926529,
+      "cov": 0.898970499493308,
+      "days": 790
+    },
+    "graph_aci_h1": {
+      "ae": 12.919953383839697,
+      "winkler": 87.50847484993432,
+      "cov": 0.8989900284133593,
+      "days": 790
+    },
+    "qt_node_h1": {
+      "ae": 12.919953383839697,
+      "winkler": 74.31043420809132,
+      "cov": 0.898937257181751,
+      "days": 790
+    },
+    "raw_h4": {
+      "ae": 16.622208788102093,
+      "winkler": 101.0788254808094,
+      "cov": 0.8905368666234774,
+      "days": 790
+    },
+    "split_node_h4": {
+      "ae": 16.622208788102093,
+      "winkler": 105.22978896731894,
+      "cov": 0.8987214597240658,
+      "days": 790
+    },
+    "aci_node_h4": {
+      "ae": 16.622208788102093,
+      "winkler": 112.20384252641459,
+      "cov": 0.8991067443972288,
+      "days": 790
+    },
+    "graph_aci_h4": {
+      "ae": 16.622208788102093,
+      "winkler": 111.41731517380506,
+      "cov": 0.8991478674436121,
+      "days": 790
+    },
+    "qt_node_h4": {
+      "ae": 16.622208788102093,
+      "winkler": 98.43934837177214,
+      "cov": 0.8991134794217049,
+      "days": 790
+    },
+    "raw_h12": {
+      "ae": 21.997177323553636,
+      "winkler": 140.55837266176854,
+      "cov": 0.8740053530160454,
+      "days": 790
+    },
+    "split_node_h12": {
+      "ae": 21.997177323553636,
+      "winkler": 141.21880311026868,
+      "cov": 0.9011783487364695,
+      "days": 790
+    },
+    "aci_node_h12": {
+      "ae": 21.997177323553636,
+      "winkler": 146.39954339750636,
+      "cov": 0.8992144967173507,
+      "days": 790
+    },
+    "graph_aci_h12": {
+      "ae": 21.997177323553636,
+      "winkler": 149.20651916887488,
+      "cov": 0.8989674321290986,
+      "days": 790
+    },
+    "qt_node_h12": {
+      "ae": 21.997177323553636,
+      "winkler": 131.11195996366988,
+      "cov": 0.8992225458294679,
+      "days": 790
+    }
+  },
+  "total_s": 399.0
+}

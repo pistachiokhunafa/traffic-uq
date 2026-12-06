@@ -176,3 +176,6 @@ Analysis code written: `scripts/stitch_runs.py` (E3 yearly-retrain assembly), `s
 ### 2026-12-06 launch of B1-B3
 - Running: B1, B2, B3 (CPU; per-day scores for bootstrap CIs). Next: fetch, check pooled means vs tables, run
   bootstrap_ci.py -> results/tables/bootstrap_ci.csv.
+
+### 2026-12-06 23:00 IST
+- Done: B1-B3 and the bootstrap (`results/tables/bootstrap_ci.csv`). Nothing running on Kaggle.

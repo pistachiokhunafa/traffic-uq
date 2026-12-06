@@ -1,0 +1,163 @@
+{
+  "run": "/kaggle/input/notebooks/vishalkumar5459/trafficuq-cpu-p2/runs/lgbmp_E1_h412",
+  "run_config": {
+    "model": "lgbm_quantile",
+    "split": "E1",
+    "seed": 0,
+    "code_commit": "5689dd8770389e1ea021c5675cf955401a9b2163",
+    "save_horizons": "4,12",
+    "quantiles": [
+      0.05,
+      0.1,
+      0.25,
+      0.5,
+      0.75,
+      0.9,
+      0.95
+    ],
+    "features": [
+      "lag0",
+      "lag1",
+      "lag2",
+      "lag3",
+      "lag4",
+      "lag5",
+      "lag6",
+      "lag7",
+      "lag8",
+      "lag9",
+      "lag10",
+      "lag11",
+      "d1",
+      "nbf0",
+      "nbf1",
+      "nbf2",
+      "nbb0",
+      "seas_d1",
+      "seas_w1",
+      "seas_w2",
+      "tod",
+      "dow",
+      "holiday",
+      "node",
+      "fwy",
+      "lanes",
+      "dir",
+      "lat",
+      "lng"
+    ],
+    "params": {
+      "objective": "quantile",
+      "learning_rate": 0.15,
+      "num_leaves": 63,
+      "min_data_in_leaf": 200,
+      "feature_fraction": 0.8,
+      "bagging_fraction": 0.8,
+      "bagging_freq": 1,
+      "lambda_l2": 1.0,
+      "num_threads": 4,
+      "seed": 0,
+      "verbose": -1,
+      "max_bin": 63
+    },
+    "max_train_rows": 4000000,
+    "val_rows": 500000,
+    "rounds": 600,
+    "lr": 0.08,
+    "leaves": 127,
+    "threads": 4,
+    "pred_parts": "val,calib,test",
+    "limit_origins": 0,
+    "chunk_origins": 1000,
+    "horizons": "4,12",
+    "max_bin": 255,
+    "load_models": "/kaggle/input/notebooks/vishalkumar5459/trafficuq-cpu-l2/runs/lgbm_E1_h412"
+  },
+  "code_commit": "6ad635e73d5acab8279fbf8f5dad83435b73a244",
+  "methods": [
+    "raw",
+    "split_node",
+    "aci_node",
+    "graph_aci",
+    "qt_node"
+  ],
+  "alpha": 0.1,
+  "horizons": [
+    4,
+    12
+  ],
+  "before": "2020-03-01",
+  "tuning": {
+    "h4_a0.1": {
+      "graph_best": "0.25,0.25",
+      "qt_best": "0.005"
+    },
+    "h12_a0.1": {
+      "graph_best": "0.25,0.25",
+      "qt_best": "0.01"
+    }
+  },
+  "pooled_check": {
+    "raw_h4": {
+      "ae": 15.822298777518332,
+      "winkler": 97.3463524304516,
+      "cov": 0.8799508151856004,
+      "days": 790
+    },
+    "split_node_h4": {
+      "ae": 15.822298777518332,
+      "winkler": 102.62991745589055,
+      "cov": 0.9088822103127145,
+      "days": 790
+    },
+    "aci_node_h4": {
+      "ae": 15.822298777518332,
+      "winkler": 109.79608698381537,
+      "cov": 0.8990154369762674,
+      "days": 790
+    },
+    "graph_aci_h4": {
+      "ae": 15.822298777518332,
+      "winkler": 109.24046600312397,
+      "cov": 0.8990306142319809,
+      "days": 790
+    },
+    "qt_node_h4": {
+      "ae": 15.822298777518332,
+      "winkler": 96.04129936242002,
+      "cov": 0.8989989652450975,
+      "days": 790
+    },
+    "raw_h12": {
+      "ae": 17.926947482470453,
+      "winkler": 115.8774453698297,
+      "cov": 0.881136866351942,
+      "days": 790
+    },
+    "split_node_h12": {
+      "ae": 17.926947482470453,
+      "winkler": 121.75186970050675,
+      "cov": 0.9200593142636796,
+      "days": 790
+    },
+    "aci_node_h12": {
+      "ae": 17.926947482470453,
+      "winkler": 128.09673977363505,
+      "cov": 0.8989591766294911,
+      "days": 790
+    },
+    "graph_aci_h12": {
+      "ae": 17.926947482470453,
+      "winkler": 126.87406631978762,
+      "cov": 0.8990373036757762,
+      "days": 790
+    },
+    "qt_node_h12": {
+      "ae": 17.926947482470453,
+      "winkler": 113.52488260678845,
+      "cov": 0.898982292028392,
+      "days": 790
+    }
+  },
+  "total_s": 186.2
+}

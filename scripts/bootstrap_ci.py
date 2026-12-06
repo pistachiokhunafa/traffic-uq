@@ -29,7 +29,7 @@ def label(cfg: dict) -> str:
 def load(dirs: list[str]) -> pd.DataFrame:
     parts = []
     for root in dirs:
-        for f in Path(root).rglob("daily.csv"):
+        for f in Path(root).rglob("daily.csv*"):
             s = json.loads((f.parent / "summary.json").read_text())
             df = pd.read_csv(f)
             df["model"], df["seed"] = label(s["run_config"]), s["run_config"].get("seed", 0)

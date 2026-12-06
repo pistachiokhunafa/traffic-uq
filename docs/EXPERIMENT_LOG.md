@@ -5,6 +5,24 @@ D = data steps, E1 forward decay, E2 COVID break, E3 repair strategies, E4 more 
 
 ---
 
+## 2026-12-06 · B1-B3 + bootstrap: day-block 95% CIs for the main comparisons
+- **Ran:** B1 (13 min), B2 (9 min), B3 (18 min), Kaggle CPU, all exit 0; 17 runs of `score_daily.py`. Check:
+  pooled means match `tables/overall.csv` for all 240 (model, seed, method, h) cells within 0.002 (rounding);
+  790 days each. LightGBM P1/P2 predictions reproduce L1/L2 exactly. Bootstrap on the Mac (0.6 s):
+  `results/tables/bootstrap_ci.csv`, 1,000 resamples, seed 0, paired, seed-averaged days.
+- **Results** (diff = A − B at 3 h unless noted, 95% CI):
+  - QT vs raw: significant for all 7 models at 15 min, 1 h and 3 h (21/21); e.g. GWNet+seas 3 h −1.26
+    [−1.53, −1.02], combination −0.88 [−1.04, −0.73], GWNet −11.1 [−11.6, −10.5].
+  - Graph-pooled vs per-sensor ACI: significant small gains for 6 models (−0.3 to −1.1%; STID borderline
+    [−0.93, −0.03]); GWNet+seas significantly worse, +3.56 [+2.83, +4.34].
+  - STID+seas − GWNet+seas: MAE −0.15 [−0.27, −0.04], QT −0.91 [−1.70, −0.13], raw −0.78 [−1.67, +0.12] (n.s.).
+    Within seed spread (std 0.27 / 0.09): treated as tied.
+  - Combination − GWNet+seas: MAE −0.45 [−0.54, −0.36], QT −3.06 [−3.67, −2.41]. GWNet+seas − LightGBM: MAE
+    −1.18 [−1.46, −0.92], QT −10.1 [−13.0, −7.7].
+  - Split CQR − QT: +6.4 to +7.8% for all learned models (seasonal-naive +10.6%), all significant.
+- **Caveats:** test-period variability only (no training randomness); single-day blocks ignore serial
+  correlation, so CIs are likely somewhat narrow. Reports 04/05 updated (05: section 5.8).
+
 ## 2026-12-06 · B1-B3 launched: per-day scores for day-block bootstrap CIs
 - New `scripts/score_daily.py` (per-day sums of AE / interval score / coverage / width; 90% level; raw, split
   per sensor, ACI per sensor, graph-pooled ACI, quantile tracking; h=1,4,12; test targets < 2020-03-01; same

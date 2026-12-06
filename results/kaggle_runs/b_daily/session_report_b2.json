@@ -1,0 +1,30 @@
+{
+ "session": "B2",
+ "code_commit": "6ad635e73d5acab8279fbf8f5dad83435b73a244",
+ "system": {
+  "code_commit": "6ad635e73d5acab8279fbf8f5dad83435b73a244",
+  "data": "/kaggle/input/datasets/vishalkumar5459/trafficuq-sd-data",
+  "data_copy_s": 1.8,
+  "python": "3.13.18",
+  "torch": "2.11.0+cpu",
+  "cpu_count": 4,
+  "ram_gb": 33.7,
+  "disk_working_free_gb": 20.9,
+  "disk_tmp_free_gb": 2697.8,
+  "gpus": [],
+  "gpu_mem_gb": []
+ },
+ "steps": [
+  {
+   "cmd": "cd /tmp/trafficuq; (PYTHONDONTWRITEBYTECODE=1 /usr/bin/python3 -u scripts/score_daily.py --data /tmp/sd-data --run /kaggle/input/notebooks/vishalkumar5459/trafficuq-gpu-s11/runs/gwnet_seas_E1_s0 --out /kaggle/working/daily/gwnet_seas_E1_s0 > /kaggle/working/daily_gwnet_seas_E1_s0.log 2>&1) & p0=$!; (PYTHONDONTWRITEBYTECODE=1 /usr/bin/python3 -u scripts/score_daily.py --data /tmp/sd-data --run /kaggle/input/notebooks/vishalkumar5459/trafficuq-gpu-s11/runs/gwnet_seas_E1_s1 --out /kaggle/working/daily/gwnet_seas_E1_s1 > /kaggle/working/daily_gwnet_seas_E1_s1.log 2>&1) & p1=$!; (PYTHONDONTWRITEBYTECODE=1 /usr/bin/python3 -u scripts/score_daily.py --data /tmp/sd-data --run /kaggle/input/notebooks/vishalkumar5459/trafficuq-gpu-s13b/runs/gwnet_seas_E1_s2p --out /kaggle/working/daily/gwnet_seas_E1_s2p > /kaggle/working/daily_gwnet_seas_E1_s2p.log 2>&1) & p2=$!; wait $p0; r0=$?; wait $p1; r1=$?; wait $p2; r2=$?; exit $((r0+r1+r2))",
+   "returncode": 0,
+   "seconds": 246.1
+  },
+  {
+   "cmd": "cd /tmp/trafficuq; (PYTHONDONTWRITEBYTECODE=1 /usr/bin/python3 -u scripts/score_daily.py --data /tmp/sd-data --run /tmp/reruns/stid_seas_E1_s0 --out /kaggle/working/daily/stid_seas_E1_s0 > /kaggle/working/daily_stid_seas_E1_s0.log 2>&1) & p0=$!; (PYTHONDONTWRITEBYTECODE=1 /usr/bin/python3 -u scripts/score_daily.py --data /tmp/sd-data --run /tmp/reruns/stid_seas_E1_s1 --out /kaggle/working/daily/stid_seas_E1_s1 > /kaggle/working/daily_stid_seas_E1_s1.log 2>&1) & p1=$!; (PYTHONDONTWRITEBYTECODE=1 /usr/bin/python3 -u scripts/score_daily.py --data /tmp/sd-data --run /tmp/reruns/stid_seas_E1_s2 --out /kaggle/working/daily/stid_seas_E1_s2 > /kaggle/working/daily_stid_seas_E1_s2.log 2>&1) & p2=$!; wait $p0; r0=$?; wait $p1; r1=$?; wait $p2; r2=$?; exit $((r0+r1+r2))",
+   "returncode": 0,
+   "seconds": 266.7
+  }
+ ],
+ "session_s": 515.1
+}
