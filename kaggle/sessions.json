@@ -481,5 +481,52 @@
   "datasets": [
    "trafficuq-reruns-s9"
   ]
+ },
+ "B1": {
+  "cpu": true,
+  "inputs": [
+   "S1",
+   "S2",
+   "S6"
+  ],
+  "estimate_h": 0.6,
+  "what": "bootstrap CIs: per-day scores (score_daily.py) GWNet s0-2, STID s0-2, E1 test < 2020-03",
+  "commands": [
+   "cd {CODE}; (PYTHONDONTWRITEBYTECODE=1 {PY} -u scripts/score_daily.py --data {DATA} --run {RUN:gwnet_E1_s0} --out {OUT}/daily/gwnet_E1_s0 > {OUT}/daily_gwnet_E1_s0.log 2>&1) & p0=$!; (PYTHONDONTWRITEBYTECODE=1 {PY} -u scripts/score_daily.py --data {DATA} --run {RUN:gwnet_E1_s1} --out {OUT}/daily/gwnet_E1_s1 > {OUT}/daily_gwnet_E1_s1.log 2>&1) & p1=$!; (PYTHONDONTWRITEBYTECODE=1 {PY} -u scripts/score_daily.py --data {DATA} --run {RUN:gwnet_E1_s2} --out {OUT}/daily/gwnet_E1_s2 > {OUT}/daily_gwnet_E1_s2.log 2>&1) & p2=$!; wait $p0; r0=$?; wait $p1; r1=$?; wait $p2; r2=$?; exit $((r0+r1+r2))",
+   "cd {CODE}; (PYTHONDONTWRITEBYTECODE=1 {PY} -u scripts/score_daily.py --data {DATA} --run {RUN:stid_E1_s0} --out {OUT}/daily/stid_E1_s0 > {OUT}/daily_stid_E1_s0.log 2>&1) & p0=$!; (PYTHONDONTWRITEBYTECODE=1 {PY} -u scripts/score_daily.py --data {DATA} --run {RUN:stid_E1_s1} --out {OUT}/daily/stid_E1_s1 > {OUT}/daily_stid_E1_s1.log 2>&1) & p1=$!; (PYTHONDONTWRITEBYTECODE=1 {PY} -u scripts/score_daily.py --data {DATA} --run {RUN:stid_E1_s2} --out {OUT}/daily/stid_E1_s2 > {OUT}/daily_stid_E1_s2.log 2>&1) & p2=$!; wait $p0; r0=$?; wait $p1; r1=$?; wait $p2; r2=$?; exit $((r0+r1+r2))"
+  ]
+ },
+ "B2": {
+  "cpu": true,
+  "inputs": [
+   "S11",
+   "S13b"
+  ],
+  "datasets": [
+   "trafficuq-reruns-s12"
+  ],
+  "estimate_h": 0.6,
+  "what": "bootstrap CIs: per-day scores GWNet+seas s0,s1,s2p, STID+seas s0-2",
+  "commands": [
+   "cd {CODE}; (PYTHONDONTWRITEBYTECODE=1 {PY} -u scripts/score_daily.py --data {DATA} --run {RUN:gwnet_seas_E1_s0} --out {OUT}/daily/gwnet_seas_E1_s0 > {OUT}/daily_gwnet_seas_E1_s0.log 2>&1) & p0=$!; (PYTHONDONTWRITEBYTECODE=1 {PY} -u scripts/score_daily.py --data {DATA} --run {RUN:gwnet_seas_E1_s1} --out {OUT}/daily/gwnet_seas_E1_s1 > {OUT}/daily_gwnet_seas_E1_s1.log 2>&1) & p1=$!; (PYTHONDONTWRITEBYTECODE=1 {PY} -u scripts/score_daily.py --data {DATA} --run {RUN:gwnet_seas_E1_s2p} --out {OUT}/daily/gwnet_seas_E1_s2p > {OUT}/daily_gwnet_seas_E1_s2p.log 2>&1) & p2=$!; wait $p0; r0=$?; wait $p1; r1=$?; wait $p2; r2=$?; exit $((r0+r1+r2))",
+   "cd {CODE}; (PYTHONDONTWRITEBYTECODE=1 {PY} -u scripts/score_daily.py --data {DATA} --run {RUN:stid_seas_E1_s0} --out {OUT}/daily/stid_seas_E1_s0 > {OUT}/daily_stid_seas_E1_s0.log 2>&1) & p0=$!; (PYTHONDONTWRITEBYTECODE=1 {PY} -u scripts/score_daily.py --data {DATA} --run {RUN:stid_seas_E1_s1} --out {OUT}/daily/stid_seas_E1_s1 > {OUT}/daily_stid_seas_E1_s1.log 2>&1) & p1=$!; (PYTHONDONTWRITEBYTECODE=1 {PY} -u scripts/score_daily.py --data {DATA} --run {RUN:stid_seas_E1_s2} --out {OUT}/daily/stid_seas_E1_s2 > {OUT}/daily_stid_seas_E1_s2.log 2>&1) & p2=$!; wait $p0; r0=$?; wait $p1; r1=$?; wait $p2; r2=$?; exit $((r0+r1+r2))"
+  ]
+ },
+ "B3": {
+  "cpu": true,
+  "inputs": [
+   "S11",
+   "cpu-p1",
+   "cpu-p2"
+  ],
+  "estimate_h": 0.8,
+  "what": "bootstrap CIs: per-day scores LightGBM (P1/P2 predictions), seasonal-naive (rebuilt), combinations s0,s1 (rebuilt as in M1)",
+  "commands": [
+   "scripts/seasonal_naive.py --data {DATA} --split E1 --out {TMP}/snaive_E1",
+   "cd {CODE}; PYTHONDONTWRITEBYTECODE=1 {PY} -u scripts/combine_runs.py --data {DATA} --a {RUN:gwnet_seas_E1_s0} --b {RUN:lgbmp_E1_h12},{RUN:lgbmp_E1_h412} --out {TMP}/comb_gwnetseas_lgbm_E1_s0 --name gwnet_seas+lgbm",
+   "cd {CODE}; PYTHONDONTWRITEBYTECODE=1 {PY} -u scripts/combine_runs.py --data {DATA} --a {RUN:gwnet_seas_E1_s1} --b {RUN:lgbmp_E1_h12},{RUN:lgbmp_E1_h412} --out {TMP}/comb_gwnetseas_lgbm_E1_s1 --name gwnet_seas+lgbm",
+   "cd {CODE}; (PYTHONDONTWRITEBYTECODE=1 {PY} -u scripts/score_daily.py --data {DATA} --run {RUN:lgbmp_E1_h12} --out {OUT}/daily/lgbmp_E1_h12 > {OUT}/daily_lgbmp_E1_h12.log 2>&1) & p0=$!; (PYTHONDONTWRITEBYTECODE=1 {PY} -u scripts/score_daily.py --data {DATA} --run {RUN:lgbmp_E1_h412} --out {OUT}/daily/lgbmp_E1_h412 > {OUT}/daily_lgbmp_E1_h412.log 2>&1) & p1=$!; (PYTHONDONTWRITEBYTECODE=1 {PY} -u scripts/score_daily.py --data {DATA} --run {TMP}/snaive_E1 --out {OUT}/daily/snaive_E1 > {OUT}/daily_snaive_E1.log 2>&1) & p2=$!; wait $p0; r0=$?; wait $p1; r1=$?; wait $p2; r2=$?; exit $((r0+r1+r2))",
+   "cd {CODE}; (PYTHONDONTWRITEBYTECODE=1 {PY} -u scripts/score_daily.py --data {DATA} --run {TMP}/comb_gwnetseas_lgbm_E1_s0 --out {OUT}/daily/comb_gwnetseas_lgbm_E1_s0 > {OUT}/daily_comb_gwnetseas_lgbm_E1_s0.log 2>&1) & p0=$!; (PYTHONDONTWRITEBYTECODE=1 {PY} -u scripts/score_daily.py --data {DATA} --run {TMP}/comb_gwnetseas_lgbm_E1_s1 --out {OUT}/daily/comb_gwnetseas_lgbm_E1_s1 > {OUT}/daily_comb_gwnetseas_lgbm_E1_s1.log 2>&1) & p1=$!; wait $p0; r0=$?; wait $p1; r1=$?; exit $((r0+r1))"
+  ]
  }
 }
