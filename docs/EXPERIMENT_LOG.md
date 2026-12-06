@@ -5,6 +5,13 @@ D = data steps, E1 forward decay, E2 COVID break, E3 repair strategies, E4 more 
 
 ---
 
+## 2026-12-06 · M3, M4 launched: STID+seas & LightGBM, and the 3-model combination
+- **M3** (CPU): quantile averaging STID+seas s0-2 with LightGBM (P1/P2 predictions), one weight per horizon on
+  validation; full scoring (score_conformal) + per-day scores (score_daily) for the bootstrap.
+- **M4** (CPU): GWNet+seas s0/s1/s2p averaged with STID+seas (same seed), then with LightGBM; weights tuned on
+  validation at each step; same scoring. Test limited to Jan 2018 – Feb 2020 (STID+seas predictions were
+  trimmed). No GPU used.
+
 ## 2026-12-06 · B1-B3 + bootstrap: day-block 95% CIs for the main comparisons
 - **Ran:** B1 (13 min), B2 (9 min), B3 (18 min), Kaggle CPU, all exit 0; 17 runs of `score_daily.py`. Check:
   pooled means match `tables/overall.csv` for all 240 (model, seed, method, h) cells within 0.002 (rounding);

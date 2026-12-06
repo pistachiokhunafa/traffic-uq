@@ -179,3 +179,6 @@ Analysis code written: `scripts/stitch_runs.py` (E3 yearly-retrain assembly), `s
 
 ### 2026-12-06 23:00 IST
 - Done: B1-B3 and the bootstrap (`results/tables/bootstrap_ci.csv`). Nothing running on Kaggle.
+
+### 2026-12-06 23:20 IST
+- Running: M3, M4 (CPU combinations). GPU: ~50 min left this week (resets Sat 12 Dec).
