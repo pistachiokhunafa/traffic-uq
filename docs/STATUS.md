@@ -147,3 +147,8 @@ Analysis code written: `scripts/stitch_runs.py` (E3 yearly-retrain assembly), `s
 - Done: S12 (STID+seas ×3 OK; GWNet+seas s2 test predictions lost to a full disk), S9 (all E3 runs OK), P1, P2.
 - Running: CPU M1, T2. Queued GPU: S13 (re-predict GWNet+seas s2, ~0.3 h). Quota left ~1 h.
 - Next: N7b and M2 after S13; final tables, figures, report.
+
+### 2026-12-06 08:50 IST
+- Final report draft: `docs/04_final_report.md` (pending: STID+seas scores, combination, monthly fine-tune).
+  Figures: `scripts/report_figures.py` -> `results/figures/fig_models_by_horizon.png`, `fig_methods_h12.png`,
+  `fig_repair_by_year.png` (re-run when the last results arrive).
