@@ -156,3 +156,8 @@ Analysis code written: `scripts/stitch_runs.py` (E3 yearly-retrain assembly), `s
 ### 2026-12-06 09:05 IST
 - T2 failed (errored S9/S12 outputs cannot be attached). Running: M1 (CPU). Queued: S13 (will fail for the same
   reason). Waiting for running results before deciding on recovery (user).
+
+### 2026-12-06 11:05 IST
+- Done: M1 (combination GWNet+seas & LightGBM: best overall, Winkler h12 100.3 vs 103.6).
+- Nothing running on CPU. S13 queued (will fail). Open: recovery of S9/S12 outputs (re-upload, re-run after
+  Sat 12 Dec, or skip) — user to decide.

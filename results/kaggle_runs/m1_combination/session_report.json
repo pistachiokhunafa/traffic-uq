@@ -1,0 +1,40 @@
+{
+ "session": "M1",
+ "code_commit": "3f0aada006ba6f796094f636a762aa630f61316f",
+ "system": {
+  "code_commit": "3f0aada006ba6f796094f636a762aa630f61316f",
+  "data": "/kaggle/input/datasets/vishalkumar5459/trafficuq-sd-data",
+  "data_copy_s": 2.3,
+  "python": "3.13.18",
+  "torch": "2.11.0+cpu",
+  "cpu_count": 4,
+  "ram_gb": 33.7,
+  "disk_working_free_gb": 20.9,
+  "disk_tmp_free_gb": 2697.8,
+  "gpus": [],
+  "gpu_mem_gb": []
+ },
+ "steps": [
+  {
+   "cmd": "cd /tmp/trafficuq; PYTHONDONTWRITEBYTECODE=1 /usr/bin/python3 -u scripts/combine_runs.py --data /tmp/sd-data --a /kaggle/input/notebooks/vishalkumar5459/trafficuq-gpu-s11/runs/gwnet_seas_E1_s0 --b /kaggle/input/notebooks/vishalkumar5459/trafficuq-cpu-p1/runs/lgbmp_E1_h12,/kaggle/input/notebooks/vishalkumar5459/trafficuq-cpu-p2/runs/lgbmp_E1_h412 --out /tmp/work/comb_gwnetseas_lgbm_E1_s0 --name gwnet_seas+lgbm",
+   "returncode": 0,
+   "seconds": 193.6
+  },
+  {
+   "cmd": "cd /tmp/trafficuq; PYTHONDONTWRITEBYTECODE=1 /usr/bin/python3 -u scripts/combine_runs.py --data /tmp/sd-data --a /kaggle/input/notebooks/vishalkumar5459/trafficuq-gpu-s11/runs/gwnet_seas_E1_s1 --b /kaggle/input/notebooks/vishalkumar5459/trafficuq-cpu-p1/runs/lgbmp_E1_h12,/kaggle/input/notebooks/vishalkumar5459/trafficuq-cpu-p2/runs/lgbmp_E1_h412 --out /tmp/work/comb_gwnetseas_lgbm_E1_s1 --name gwnet_seas+lgbm",
+   "returncode": 0,
+   "seconds": 190.9
+  },
+  {
+   "cmd": "mkdir -p /kaggle/working/runs; for s in 0 1; do mkdir -p /kaggle/working/runs/comb_gwnetseas_lgbm_E1_s$s; cp /tmp/work/comb_gwnetseas_lgbm_E1_s$s/*.json /kaggle/working/runs/comb_gwnetseas_lgbm_E1_s$s/; done",
+   "returncode": 0,
+   "seconds": 0.0
+  },
+  {
+   "cmd": "cd /tmp/trafficuq; (PYTHONDONTWRITEBYTECODE=1 /usr/bin/python3 -u scripts/score_conformal.py --data /tmp/sd-data --run /tmp/work/comb_gwnetseas_lgbm_E1_s0 --out /kaggle/working/scores/comb_gwnetseas_lgbm_E1_s0 > /kaggle/working/score_comb_gwnetseas_lgbm_E1_s0.log 2>&1) & p0=$!; (PYTHONDONTWRITEBYTECODE=1 /usr/bin/python3 -u scripts/score_conformal.py --data /tmp/sd-data --run /tmp/work/comb_gwnetseas_lgbm_E1_s1 --out /kaggle/working/scores/comb_gwnetseas_lgbm_E1_s1 > /kaggle/working/score_comb_gwnetseas_lgbm_E1_s1.log 2>&1) & p1=$!; wait $p0; r0=$?; wait $p1; r1=$?; exit $((r0+r1))",
+   "returncode": 0,
+   "seconds": 5216.1
+  }
+ ],
+ "session_s": 5602.3
+}

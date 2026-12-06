@@ -5,6 +5,19 @@ D = data steps, E1 forward decay, E2 COVID break, E3 repair strategies, E4 more 
 
 ---
 
+## 2026-12-06 · M1 · Combining GWNet + seasonal inputs with LightGBM: best overall, small gain
+- **Ran:** `trafficuq-cpu-m1`, Kaggle CPU, code `cae04f4`, 1.56 h, all steps exit 0. Quantile averaging of
+  gwnet_seas_E1_s0/s1 with LightGBM E1 (P1/P2 predictions), weight per horizon tuned on the validation month by
+  pinball loss: GWNet weight 0.7/0.8/0.7/0.6 (s0) and 0.6/0.7/0.7/0.6 (s1) for h=1/2/4/12. Validation pinball at
+  h=12: 5.64 combined vs 5.95 GWNet+seas alone vs 6.31 LightGBM alone (s0).
+- **Main results** (no COVID, 2 seeds), combination vs GWNet + seasonal alone:
+  - MAE h=1 / 4 / 12: **11.7 / 14.1 / 16.3** vs 11.9 / 14.3 / 16.8. CRPS h=12 9.82 vs 10.15.
+  - Winkler 90% after quantile tracking: **67.8 / 84.8 / 100.3** vs 68.7 / 86.4 / 103.6 (−1 to −3%).
+  - Raw 90% coverage at 3 h 0.905 (0.883 alone): averaging widens the intervals slightly.
+  - Graph-pooled ACI beats per-sensor ACI again for the combination (114.1 vs 115.4 at 3 h).
+- **Lesson:** combining helps, but little, because both models now carry the same seasonal information.
+- Report (`docs/04_final_report.md`) and figures updated. S13 still QUEUED (will fail: its input S12 errored).
+
 ## 2026-12-06 · T2 failed: outputs of errored sessions cannot be attached; X1 diagnostic
 - **T2** (CPU) failed at once: "run stid_R18_s0 not found under /kaggle/input". **X1** (CPU, 2 min) listed the
   attached inputs: only S6's outputs were there; **S9 and S12 (status ERROR) are not attached**, although their
