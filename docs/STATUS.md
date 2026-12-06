@@ -161,3 +161,6 @@ Analysis code written: `scripts/stitch_runs.py` (E3 yearly-retrain assembly), `s
 - Done: M1 (combination GWNet+seas & LightGBM: best overall, Winkler h12 100.3 vs 103.6).
 - Nothing running on CPU. S13 queued (will fail). Open: recovery of S9/S12 outputs (re-upload, re-run after
   Sat 12 Dec, or skip) — user to decide.
+
+### 2026-12-06 14:35 IST
+- Running: T2b (CPU), N7c (CPU), S13b (GPU, ~20 min; last GPU hour of the week). Next: N7d after S13b.

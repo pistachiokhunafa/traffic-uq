@@ -11,7 +11,7 @@ TMP = "/tmp/work"
 os.makedirs(TMP, exist_ok=True)
 
 def _unflatten_reruns(dst="/tmp/reruns"):        # re-uploaded runs: dataset files "<run>__<file>" -> dst/<run>/<file>
-    for p in glob.glob("/kaggle/input/**/trafficuq-reruns/**/*__*", recursive=True):
+    for p in glob.glob("/kaggle/input/**/trafficuq-reruns*/**/*__*", recursive=True):
         run, _, f = os.path.basename(p).partition("__")
         if not run or not f:
             continue

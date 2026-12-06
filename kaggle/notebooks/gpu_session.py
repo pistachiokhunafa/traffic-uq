@@ -9,7 +9,7 @@ JOBS = {{JOBS}}          # "<gpu>|<run name>|<extra args>"; jobs on the same GPU
 COMMON = f"--data {DATA} {{COMMON}}"
 
 def _unflatten_reruns(dst="/tmp/reruns"):        # re-uploaded runs: dataset files "<run>__<file>" -> dst/<run>/<file>
-    for p in glob.glob("/kaggle/input/**/trafficuq-reruns/**/*__*", recursive=True):
+    for p in glob.glob("/kaggle/input/**/trafficuq-reruns*/**/*__*", recursive=True):
         run, _, f = os.path.basename(p).partition("__")
         if not run or not f:
             continue

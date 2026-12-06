@@ -439,14 +439,14 @@
   ],
   "what": "S13 again, best.pt from the re-uploaded dataset (S12 errored, its outputs cannot be attached)",
   "datasets": [
-   "trafficuq-reruns"
+   "trafficuq-reruns-s12"
   ]
  },
  "N7c": {
   "cpu": true,
   "inputs": [],
   "datasets": [
-   "trafficuq-reruns"
+   "trafficuq-reruns-s12"
   ],
   "estimate_h": 1.5,
   "what": "score STID+seas E1 s0-s2 (S12 runs, re-uploaded, test trimmed to < 2020-03)",
@@ -479,7 +479,7 @@
    "cd {CODE}; (PYTHONDONTWRITEBYTECODE=1 {PY} -u scripts/score_conformal.py --data {DATA} --run {TMP}/retrain_stid_E1_s0 --out {OUT}/scores/retrain_stid_E1_s0 > {OUT}/score_retrain_stid_E1_s0.log 2>&1) & p0=$!; (PYTHONDONTWRITEBYTECODE=1 {PY} -u scripts/score_conformal.py --data {DATA} --run {RUN:ft_stid_E1_s0} --out {OUT}/scores/ft_stid_E1_s0 > {OUT}/score_ft_stid_E1_s0.log 2>&1) & p1=$!; wait $p0; r0=$?; wait $p1; r1=$?; (PYTHONDONTWRITEBYTECODE=1 {PY} -u scripts/score_conformal.py --data {DATA} --run {RUN:ft_gwnet_E1_s0} --out {OUT}/scores/ft_gwnet_E1_s0 > {OUT}/score_ft_gwnet_E1_s0.log 2>&1) & p0=$!; wait $p0; r2=$?; exit $((r0+r1+r2))"
   ],
   "datasets": [
-   "trafficuq-reruns"
+   "trafficuq-reruns-s9"
   ]
  }
 }

@@ -5,6 +5,19 @@ D = data steps, E1 forward decay, E2 COVID break, E3 repair strategies, E4 more 
 
 ---
 
+## 2026-12-06 · Re-upload of the S9/S12 outputs as private datasets; T2b, N7c, S13b running
+- Downloaded the needed S9 runs (stid_R18_s0, ft_gwnet_E1_s0, ft_stid_E1_s0; 7.6 GB) and S12 runs
+  (stid_seas_E1_s0-s2 predictions, gwnet_seas_E1_s2 best.pt) to the SSD. Two network outages on the Mac side
+  interrupted the download and the first uploads; scripts now wait for the connection and retry.
+- `scripts/trim_run_test.py` cut the STID+seas test predictions to origins before 2020-03-01 (140,245 -> 75,841
+  origins; S12 upload 16.5 -> 9.2 GB). The S9 fine-tunes were already limited to that period.
+- Uploaded flat (`<run>__<file>`) as private datasets `trafficuq-reruns-s9` and `trafficuq-reruns-s12`; the
+  notebooks rebuild run folders from them (`_unflatten_reruns`), and `kaggle_tool.py` takes a session's
+  `datasets` list.
+- Pushed (14:30 IST): **T2b** (CPU, STID yearly retrain stitched + scoring of it and both monthly fine-tunes),
+  **N7c** (CPU, scoring STID+seas s0-s2), **S13b** (GPU, P100 request -> T4; re-predict GWNet+seas s2). All
+  RUNNING past the run lookup that killed T2. Next: N7d (score GWNet+seas s2) after S13b completes.
+
 ## 2026-12-06 · M1 · Combining GWNet + seasonal inputs with LightGBM: best overall, small gain
 - **Ran:** `trafficuq-cpu-m1`, Kaggle CPU, code `cae04f4`, 1.56 h, all steps exit 0. Quantile averaging of
   gwnet_seas_E1_s0/s1 with LightGBM E1 (P1/P2 predictions), weight per horizon tuned on the validation month by
