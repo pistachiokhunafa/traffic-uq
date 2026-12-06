@@ -1,0 +1,43 @@
+{
+  "model": "gwnet",
+  "split": "E1",
+  "seed": 0,
+  "strategy": "monthly_finetune",
+  "base_run": "/kaggle/input/notebooks/vishalkumar5459/trafficuq-gpu-s1/runs/gwnet_E1_s0",
+  "base_code_commit": "9eea0a1fd77d77ee8bec29f6af5ee5b850ba5eb9",
+  "code_commit": "3f0aada006ba6f796094f636a762aa630f61316f",
+  "epochs_per_month": 5,
+  "lr": 0.0001,
+  "lr_factor": 0.1,
+  "bs": 64,
+  "amp": true,
+  "save_horizons": "1,2,4,12",
+  "quantiles": [
+    0.05,
+    0.1,
+    0.25,
+    0.5,
+    0.75,
+    0.9,
+    0.95
+  ],
+  "scaler": [
+    251.94508009649454,
+    182.39009257367968
+  ],
+  "device_name": "Tesla T4",
+  "cuda_visible_devices": "1",
+  "ignored_args": [
+    "epochs=50",
+    "patience=10",
+    "pred_parts=val,calib,test"
+  ],
+  "nhid": 32,
+  "dropout": 0.3,
+  "inputs": "recent",
+  "months": 27,
+  "finetunes": 25,
+  "finetune_s": 2800.0,
+  "predict_s": 265.0,
+  "total_s": 3070.0
+}

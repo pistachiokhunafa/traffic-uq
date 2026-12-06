@@ -1,0 +1,1375 @@
+{
+ "session": "S9",
+ "code_commit": "3f0aada006ba6f796094f636a762aa630f61316f",
+ "system": {
+  "code_commit": "3f0aada006ba6f796094f636a762aa630f61316f",
+  "data": "/kaggle/input/datasets/vishalkumar5459/trafficuq-sd-data",
+  "data_copy_s": 1.9,
+  "python": "3.13.16",
+  "torch": "2.11.0+cu130",
+  "cpu_count": 4,
+  "ram_gb": 33.7,
+  "disk_working_free_gb": 20.9,
+  "disk_tmp_free_gb": 2697.8,
+  "gpus": [
+   "Tesla T4",
+   "Tesla T4"
+  ],
+  "gpu_mem_gb": [
+   15.6,
+   15.6
+  ]
+ },
+ "jobs": [
+  "0|stid_R18_s0|--model stid --split R18 --seed 0",
+  "0|ft_stid_E1_s0|--base-run /kaggle/input/notebooks/vishalkumar5459/trafficuq-gpu-s6/runs/stid_E1_s0 --epochs-per-month 5 --lr-factor 0.1 --max-months 27",
+  "1|ft_gwnet_E1_s0|--base-run /kaggle/input/notebooks/vishalkumar5459/trafficuq-gpu-s1/runs/gwnet_E1_s0 --epochs-per-month 5 --lr-factor 0.1 --max-months 27"
+ ],
+ "common": "--data /tmp/sd-data --amp --epochs 50 --patience 10 --pred-parts val,calib,test --save-horizons 1,2,4,12",
+ "session_s": 3075.8,
+ "returncode": 0,
+ "runs": {
+  "ft_gwnet_E1_s0": {
+   "model": "gwnet",
+   "split": "E1",
+   "seed": 0,
+   "strategy": "monthly_finetune",
+   "base_run": "/kaggle/input/notebooks/vishalkumar5459/trafficuq-gpu-s1/runs/gwnet_E1_s0",
+   "base_code_commit": "9eea0a1fd77d77ee8bec29f6af5ee5b850ba5eb9",
+   "code_commit": "3f0aada006ba6f796094f636a762aa630f61316f",
+   "epochs_per_month": 5,
+   "lr": 0.0001,
+   "lr_factor": 0.1,
+   "bs": 64,
+   "amp": true,
+   "save_horizons": "1,2,4,12",
+   "quantiles": [
+    0.05,
+    0.1,
+    0.25,
+    0.5,
+    0.75,
+    0.9,
+    0.95
+   ],
+   "scaler": [
+    251.94508009649454,
+    182.39009257367968
+   ],
+   "device_name": "Tesla T4",
+   "cuda_visible_devices": "1",
+   "ignored_args": [
+    "epochs=50",
+    "patience=10",
+    "pred_parts=val,calib,test"
+   ],
+   "nhid": 32,
+   "dropout": 0.3,
+   "inputs": "recent",
+   "months": 27,
+   "finetunes": 25,
+   "finetune_s": 2800.0,
+   "predict_s": 265.0,
+   "total_s": 3070.0,
+   "log": [
+    {
+     "month": "2017-12",
+     "n_pred": 1,
+     "n_ft": 0,
+     "ft_s": 0.0,
+     "test_pinball_month": 22.4859,
+     "pred_s": 5.35
+    },
+    {
+     "month": "2018-01",
+     "n_pred": 2976,
+     "n_ft": 0,
+     "ft_s": 0.0,
+     "test_pinball_month": 5.1322,
+     "pred_s": 8.84
+    },
+    {
+     "month": "2018-02",
+     "n_pred": 2688,
+     "n_ft": 2965,
+     "ft_pinball_by_epoch": [
+      4.9718,
+      4.8211,
+      4.7372,
+      4.714,
+      4.6694
+     ],
+     "ft_s": 114.24,
+     "test_pinball_month": 4.8263,
+     "pred_s": 8.83
+    },
+    {
+     "month": "2018-03",
+     "n_pred": 2976,
+     "n_ft": 2677,
+     "ft_pinball_by_epoch": [
+      4.9384,
+      4.8556,
+      4.8246,
+      4.7932,
+      4.784
+     ],
+     "ft_s": 99.66,
+     "test_pinball_month": 4.8985,
+     "pred_s": 9.93
+    },
+    {
+     "month": "2018-04",
+     "n_pred": 2880,
+     "n_ft": 2965,
+     "ft_pinball_by_epoch": [
+      4.8965,
+      4.8233,
+      4.8093,
+      4.7911,
+      4.7681
+     ],
+     "ft_s": 112.02,
+     "test_pinball_month": 4.3912,
+     "pred_s": 9.71
+    },
+    {
+     "month": "2018-05",
+     "n_pred": 2976,
+     "n_ft": 2869,
+     "ft_pinball_by_epoch": [
+      4.5294,
+      4.4707,
+      4.459,
+      4.4241,
+      4.4038
+     ],
+     "ft_s": 107.94,
+     "test_pinball_month": 4.4325,
+     "pred_s": 10.14
+    },
+    {
+     "month": "2018-06",
+     "n_pred": 2880,
+     "n_ft": 2965,
+     "ft_pinball_by_epoch": [
+      4.6057,
+      4.5756,
+      4.5443,
+      4.5169,
+      4.5128
+     ],
+     "ft_s": 112.97,
+     "test_pinball_month": 4.9195,
+     "pred_s": 9.79
+    },
+    {
+     "month": "2018-07",
+     "n_pred": 2976,
+     "n_ft": 2869,
+     "ft_pinball_by_epoch": [
+      4.943,
+      4.8622,
+      4.8171,
+      4.8049,
+      4.7809
+     ],
+     "ft_s": 108.15,
+     "test_pinball_month": 4.9831,
+     "pred_s": 10.12
+    },
+    {
+     "month": "2018-08",
+     "n_pred": 2976,
+     "n_ft": 2965,
+     "ft_pinball_by_epoch": [
+      5.0479,
+      4.9569,
+      4.9234,
+      4.8889,
+      4.8704
+     ],
+     "ft_s": 113.13,
+     "test_pinball_month": 4.7274,
+     "pred_s": 10.13
+    },
+    {
+     "month": "2018-09",
+     "n_pred": 2880,
+     "n_ft": 2965,
+     "ft_pinball_by_epoch": [
+      4.7802,
+      4.6985,
+      4.664,
+      4.6503,
+      4.6213
+     ],
+     "ft_s": 113.16,
+     "test_pinball_month": 4.7225,
+     "pred_s": 9.8
+    },
+    {
+     "month": "2018-10",
+     "n_pred": 2976,
+     "n_ft": 2869,
+     "ft_pinball_by_epoch": [
+      4.8093,
+      4.7255,
+      4.7068,
+      4.6769,
+      4.6639
+     ],
+     "ft_s": 108.16,
+     "test_pinball_month": 4.6269,
+     "pred_s": 10.13
+    },
+    {
+     "month": "2018-11",
+     "n_pred": 2880,
+     "n_ft": 2965,
+     "ft_pinball_by_epoch": [
+      4.7339,
+      4.6732,
+      4.659,
+      4.6401,
+      4.6215
+     ],
+     "ft_s": 113.08,
+     "test_pinball_month": 4.9516,
+     "pred_s": 9.72
+    },
+    {
+     "month": "2018-12",
+     "n_pred": 2976,
+     "n_ft": 2869,
+     "ft_pinball_by_epoch": [
+      5.0028,
+      4.8768,
+      4.8219,
+      4.7901,
+      4.7713
+     ],
+     "ft_s": 107.69,
+     "test_pinball_month": 5.1912,
+     "pred_s": 10.55
+    },
+    {
+     "month": "2019-01",
+     "n_pred": 2976,
+     "n_ft": 2965,
+     "ft_pinball_by_epoch": [
+      5.0573,
+      4.9588,
+      4.9042,
+      4.8832,
+      4.8541
+     ],
+     "ft_s": 116.74,
+     "test_pinball_month": 4.7901,
+     "pred_s": 10.12
+    },
+    {
+     "month": "2019-02",
+     "n_pred": 2688,
+     "n_ft": 2965,
+     "ft_pinball_by_epoch": [
+      4.8166,
+      4.7084,
+      4.674,
+      4.6503,
+      4.6527
+     ],
+     "ft_s": 112.65,
+     "test_pinball_month": 4.9376,
+     "pred_s": 9.07
+    },
+    {
+     "month": "2019-03",
+     "n_pred": 2976,
+     "n_ft": 2677,
+     "ft_pinball_by_epoch": [
+      5.0644,
+      4.9802,
+      4.9771,
+      4.9325,
+      4.9001
+     ],
+     "ft_s": 100.39,
+     "test_pinball_month": 4.846,
+     "pred_s": 10.05
+    },
+    {
+     "month": "2019-04",
+     "n_pred": 2880,
+     "n_ft": 2965,
+     "ft_pinball_by_epoch": [
+      4.8888,
+      4.8215,
+      4.777,
+      4.7726,
+      4.7483
+     ],
+     "ft_s": 112.77,
+     "test_pinball_month": 4.5499,
+     "pred_s": 9.75
+    },
+    {
+     "month": "2019-05",
+     "n_pred": 2976,
+     "n_ft": 2869,
+     "ft_pinball_by_epoch": [
+      4.6785,
+      4.6243,
+      4.5895,
+      4.5639,
+      4.5696
+     ],
+     "ft_s": 107.97,
+     "test_pinball_month": 4.6293,
+     "pred_s": 10.07
+    },
+    {
+     "month": "2019-06",
+     "n_pred": 2880,
+     "n_ft": 2965,
+     "ft_pinball_by_epoch": [
+      4.7313,
+      4.6833,
+      4.6483,
+      4.6366,
+      4.6265
+     ],
+     "ft_s": 112.87,
+     "test_pinball_month": 4.8761,
+     "pred_s": 9.98
+    },
+    {
+     "month": "2019-07",
+     "n_pred": 2976,
+     "n_ft": 2869,
+     "ft_pinball_by_epoch": [
+      4.892,
+      4.7946,
+      4.7722,
+      4.7308,
+      4.7311
+     ],
+     "ft_s": 112.74,
+     "test_pinball_month": 4.8915,
+     "pred_s": 10.61
+    },
+    {
+     "month": "2019-08",
+     "n_pred": 2976,
+     "n_ft": 2965,
+     "ft_pinball_by_epoch": [
+      4.9333,
+      4.8405,
+      4.78,
+      4.769,
+      4.7531
+     ],
+     "ft_s": 117.34,
+     "test_pinball_month": 4.8426,
+     "pred_s": 10.49
+    },
+    {
+     "month": "2019-09",
+     "n_pred": 2880,
+     "n_ft": 2965,
+     "ft_pinball_by_epoch": [
+      4.8625,
+      4.7692,
+      4.731,
+      4.6994,
+      4.69
+     ],
+     "ft_s": 118.12,
+     "test_pinball_month": 4.9596,
+     "pred_s": 10.18
+    },
+    {
+     "month": "2019-10",
+     "n_pred": 2976,
+     "n_ft": 2869,
+     "ft_pinball_by_epoch": [
+      4.893,
+      4.8053,
+      4.7604,
+      4.7464,
+      4.7161
+     ],
+     "ft_s": 112.38,
+     "test_pinball_month": 4.6121,
+     "pred_s": 10.52
+    },
+    {
+     "month": "2019-11",
+     "n_pred": 2880,
+     "n_ft": 2965,
+     "ft_pinball_by_epoch": [
+      4.7253,
+      4.6759,
+      4.6446,
+      4.6248,
+      4.6109
+     ],
+     "ft_s": 117.48,
+     "test_pinball_month": 5.2056,
+     "pred_s": 10.14
+    },
+    {
+     "month": "2019-12",
+     "n_pred": 2976,
+     "n_ft": 2869,
+     "ft_pinball_by_epoch": [
+      5.2591,
+      5.0849,
+      5.0477,
+      4.9946,
+      4.9884
+     ],
+     "ft_s": 112.74,
+     "test_pinball_month": 5.2638,
+     "pred_s": 10.6
+    },
+    {
+     "month": "2020-01",
+     "n_pred": 2976,
+     "n_ft": 2965,
+     "ft_pinball_by_epoch": [
+      5.2108,
+      5.1013,
+      5.0447,
+      5.0096,
+      4.9843
+     ],
+     "ft_s": 117.95,
+     "test_pinball_month": 4.803,
+     "pred_s": 10.57
+    },
+    {
+     "month": "2020-02",
+     "n_pred": 2784,
+     "n_ft": 2965,
+     "ft_pinball_by_epoch": [
+      4.7688,
+      4.6563,
+      4.6247,
+      4.6003,
+      4.5863
+     ],
+     "ft_s": 117.63,
+     "test_pinball_month": 4.673,
+     "pred_s": 9.81
+    }
+   ]
+  },
+  "stid_R18_s0": {
+   "model": "stid",
+   "split": "R18",
+   "seed": 0,
+   "code_commit": "3f0aada006ba6f796094f636a762aa630f61316f",
+   "device_name": "Tesla T4",
+   "cuda_visible_devices": "0",
+   "epochs_run": 23,
+   "best_epoch": 13,
+   "best_val_pinball": 5.44674185554335,
+   "stopped": "early_stopping",
+   "setup_s": 7.1,
+   "train_s": 1258.8,
+   "epoch_s_mean": 54.72,
+   "epoch_s_first": 53.59,
+   "epoch_s_rest_mean": 54.77,
+   "predict_s": {
+    "val": 3.0,
+    "calib": 3.1,
+    "test": 37.1
+   },
+   "total_s": 1309.2,
+   "quick_metrics": {
+    "val": {
+     "ae": [
+      12.5201,
+      14.4157,
+      15.6031,
+      16.6011,
+      17.5934,
+      18.3418,
+      18.9396,
+      19.5071,
+      20.0976,
+      20.638,
+      21.1756,
+      21.9741
+     ],
+     "pin": [
+      3.6729,
+      4.2475,
+      4.6212,
+      4.9377,
+      5.2419,
+      5.483,
+      5.6904,
+      5.8909,
+      6.0983,
+      6.2896,
+      6.4755,
+      6.7121
+     ],
+     "c80": [
+      0.8096,
+      0.7921,
+      0.7758,
+      0.7701,
+      0.7653,
+      0.7651,
+      0.7691,
+      0.77,
+      0.7758,
+      0.78,
+      0.7826,
+      0.7778
+     ],
+     "c90": [
+      0.9131,
+      0.9009,
+      0.8888,
+      0.8846,
+      0.8811,
+      0.8805,
+      0.881,
+      0.8796,
+      0.8826,
+      0.8836,
+      0.8849,
+      0.8804
+     ],
+     "note": "per horizon 1..12; ae = MAE of median; pin = mean pinball (~CRPS/2-scale); uncalibrated"
+    },
+    "calib": {
+     "ae": [
+      12.3258,
+      14.1885,
+      15.5149,
+      16.7042,
+      17.901,
+      18.8546,
+      19.658,
+      20.4706,
+      21.3408,
+      22.1329,
+      22.8442,
+      23.5934
+     ],
+     "pin": [
+      3.6189,
+      4.1779,
+      4.5861,
+      4.9567,
+      5.3223,
+      5.6231,
+      5.8916,
+      6.1661,
+      6.4543,
+      6.7238,
+      6.9686,
+      7.1882
+     ],
+     "c80": [
+      0.806,
+      0.7911,
+      0.7736,
+      0.7662,
+      0.7605,
+      0.7569,
+      0.758,
+      0.7559,
+      0.758,
+      0.7601,
+      0.7613,
+      0.7598
+     ],
+     "c90": [
+      0.9096,
+      0.9,
+      0.8876,
+      0.8818,
+      0.8768,
+      0.8735,
+      0.8719,
+      0.868,
+      0.868,
+      0.8674,
+      0.8676,
+      0.8654
+     ],
+     "note": "per horizon 1..12; ae = MAE of median; pin = mean pinball (~CRPS/2-scale); uncalibrated"
+    },
+    "test": {
+     "ae": [
+      12.83,
+      14.5971,
+      15.7428,
+      16.6583,
+      17.6156,
+      18.2792,
+      18.7733,
+      19.2852,
+      19.8064,
+      20.2702,
+      20.7755,
+      21.5013
+     ],
+     "pin": [
+      3.783,
+      4.3273,
+      4.6905,
+      4.974,
+      5.2653,
+      5.4773,
+      5.6491,
+      5.8226,
+      5.9953,
+      6.1538,
+      6.3155,
+      6.527
+     ],
+     "c80": [
+      0.804,
+      0.7907,
+      0.7759,
+      0.7723,
+      0.7677,
+      0.7677,
+      0.7714,
+      0.7716,
+      0.7769,
+      0.7815,
+      0.7839,
+      0.7806
+     ],
+     "c90": [
+      0.9074,
+      0.8986,
+      0.8879,
+      0.8849,
+      0.8816,
+      0.8809,
+      0.8814,
+      0.8798,
+      0.8827,
+      0.8843,
+      0.8854,
+      0.8819
+     ],
+     "note": "per horizon 1..12; ae = MAE of median; pin = mean pinball (~CRPS/2-scale); uncalibrated"
+    }
+   },
+   "log": [
+    {
+     "epoch": 1,
+     "train_pinball": 9.16315686571729,
+     "val_pinball": 7.077179576919488,
+     "train_s": 51.11,
+     "val_s": 2.48,
+     "batches": 455,
+     "gpu_mem_gb": 2.05,
+     "wall_min": 1.01
+    },
+    {
+     "epoch": 2,
+     "train_pinball": 6.20928466293838,
+     "val_pinball": 6.376292211536778,
+     "train_s": 52.95,
+     "val_s": 2.45,
+     "batches": 455,
+     "gpu_mem_gb": 2.05,
+     "wall_min": 1.94
+    },
+    {
+     "epoch": 3,
+     "train_pinball": 5.7373077581217,
+     "val_pinball": 6.2001346639921,
+     "train_s": 52.05,
+     "val_s": 2.48,
+     "batches": 455,
+     "gpu_mem_gb": 2.05,
+     "wall_min": 2.84
+    },
+    {
+     "epoch": 4,
+     "train_pinball": 5.506927567785913,
+     "val_pinball": 5.901022099346519,
+     "train_s": 52.26,
+     "val_s": 2.48,
+     "batches": 455,
+     "gpu_mem_gb": 2.05,
+     "wall_min": 3.76
+    },
+    {
+     "epoch": 5,
+     "train_pinball": 5.355039829212231,
+     "val_pinball": 5.74300025639324,
+     "train_s": 52.13,
+     "val_s": 2.46,
+     "batches": 455,
+     "gpu_mem_gb": 2.05,
+     "wall_min": 4.67
+    },
+    {
+     "epoch": 6,
+     "train_pinball": 5.268832724434989,
+     "val_pinball": 5.695269833012376,
+     "train_s": 52.12,
+     "val_s": 2.47,
+     "batches": 455,
+     "gpu_mem_gb": 2.05,
+     "wall_min": 5.58
+    },
+    {
+     "epoch": 7,
+     "train_pinball": 5.199511464087518,
+     "val_pinball": 5.520191482383005,
+     "train_s": 52.14,
+     "val_s": 2.48,
+     "batches": 455,
+     "gpu_mem_gb": 2.05,
+     "wall_min": 6.49
+    },
+    {
+     "epoch": 8,
+     "train_pinball": 5.153223329061991,
+     "val_pinball": 5.762264418867473,
+     "train_s": 52.28,
+     "val_s": 2.48,
+     "batches": 455,
+     "gpu_mem_gb": 2.05,
+     "wall_min": 7.4
+    },
+    {
+     "epoch": 9,
+     "train_pinball": 5.117520410935957,
+     "val_pinball": 5.565974172454809,
+     "train_s": 52.31,
+     "val_s": 2.48,
+     "batches": 455,
+     "gpu_mem_gb": 2.05,
+     "wall_min": 8.31
+    },
+    {
+     "epoch": 10,
+     "train_pinball": 5.079576364454332,
+     "val_pinball": 5.513338197300207,
+     "train_s": 52.3,
+     "val_s": 2.48,
+     "batches": 455,
+     "gpu_mem_gb": 2.05,
+     "wall_min": 9.23
+    },
+    {
+     "epoch": 11,
+     "train_pinball": 5.052558956565438,
+     "val_pinball": 5.549709818293685,
+     "train_s": 52.27,
+     "val_s": 2.48,
+     "batches": 455,
+     "gpu_mem_gb": 2.05,
+     "wall_min": 10.14
+    },
+    {
+     "epoch": 12,
+     "train_pinball": 5.025414270883078,
+     "val_pinball": 5.5505176525452065,
+     "train_s": 52.3,
+     "val_s": 2.49,
+     "batches": 455,
+     "gpu_mem_gb": 2.05,
+     "wall_min": 11.05
+    },
+    {
+     "epoch": 13,
+     "train_pinball": 5.0078616488110885,
+     "val_pinball": 5.44674185554335,
+     "train_s": 52.28,
+     "val_s": 2.48,
+     "batches": 455,
+     "gpu_mem_gb": 2.05,
+     "wall_min": 11.97
+    },
+    {
+     "epoch": 14,
+     "train_pinball": 4.997448087000585,
+     "val_pinball": 5.481099060396993,
+     "train_s": 52.29,
+     "val_s": 2.47,
+     "batches": 455,
+     "gpu_mem_gb": 2.05,
+     "wall_min": 12.88
+    },
+    {
+     "epoch": 15,
+     "train_pinball": 4.971889083988064,
+     "val_pinball": 5.51163933518856,
+     "train_s": 52.33,
+     "val_s": 2.49,
+     "batches": 455,
+     "gpu_mem_gb": 2.05,
+     "wall_min": 13.79
+    },
+    {
+     "epoch": 16,
+     "train_pinball": 4.966958436861143,
+     "val_pinball": 5.503197312324069,
+     "train_s": 52.47,
+     "val_s": 2.48,
+     "batches": 455,
+     "gpu_mem_gb": 2.05,
+     "wall_min": 14.71
+    },
+    {
+     "epoch": 17,
+     "train_pinball": 4.941313237410325,
+     "val_pinball": 5.4838645352708015,
+     "train_s": 52.46,
+     "val_s": 2.49,
+     "batches": 455,
+     "gpu_mem_gb": 2.05,
+     "wall_min": 15.62
+    },
+    {
+     "epoch": 18,
+     "train_pinball": 4.937702895782806,
+     "val_pinball": 5.447128674774873,
+     "train_s": 52.3,
+     "val_s": 2.48,
+     "batches": 455,
+     "gpu_mem_gb": 2.05,
+     "wall_min": 16.54
+    },
+    {
+     "epoch": 19,
+     "train_pinball": 4.91284226323222,
+     "val_pinball": 5.461150840902964,
+     "train_s": 52.33,
+     "val_s": 2.47,
+     "batches": 455,
+     "gpu_mem_gb": 2.05,
+     "wall_min": 17.45
+    },
+    {
+     "epoch": 20,
+     "train_pinball": 4.911178258749155,
+     "val_pinball": 5.473223329687013,
+     "train_s": 52.29,
+     "val_s": 2.48,
+     "batches": 455,
+     "gpu_mem_gb": 2.05,
+     "wall_min": 18.36
+    },
+    {
+     "epoch": 21,
+     "train_pinball": 4.90439486346402,
+     "val_pinball": 5.45065046808118,
+     "train_s": 52.3,
+     "val_s": 2.49,
+     "batches": 455,
+     "gpu_mem_gb": 2.05,
+     "wall_min": 19.28
+    },
+    {
+     "epoch": 22,
+     "train_pinball": 4.900692729111556,
+     "val_pinball": 5.465502925941432,
+     "train_s": 52.24,
+     "val_s": 2.49,
+     "batches": 455,
+     "gpu_mem_gb": 2.05,
+     "wall_min": 20.19
+    },
+    {
+     "epoch": 23,
+     "train_pinball": 4.887921450688289,
+     "val_pinball": 5.471749601965464,
+     "train_s": 52.09,
+     "val_s": 2.47,
+     "batches": 455,
+     "gpu_mem_gb": 2.05,
+     "wall_min": 21.1
+    }
+   ]
+  },
+  "ft_stid_E1_s0": {
+   "model": "stid",
+   "split": "E1",
+   "seed": 0,
+   "strategy": "monthly_finetune",
+   "base_run": "/kaggle/input/notebooks/vishalkumar5459/trafficuq-gpu-s6/runs/stid_E1_s0",
+   "base_code_commit": "3de49d41a24ff9655bc3c8b9ecad5b35c019288e",
+   "code_commit": "3f0aada006ba6f796094f636a762aa630f61316f",
+   "epochs_per_month": 5,
+   "lr": 0.0002,
+   "lr_factor": 0.1,
+   "bs": 64,
+   "amp": true,
+   "save_horizons": "1,2,4,12",
+   "quantiles": [
+    0.05,
+    0.1,
+    0.25,
+    0.5,
+    0.75,
+    0.9,
+    0.95
+   ],
+   "scaler": [
+    251.94508009649454,
+    182.39009257367968
+   ],
+   "device_name": "Tesla T4",
+   "cuda_visible_devices": "0",
+   "ignored_args": [
+    "epochs=50",
+    "patience=10",
+    "pred_parts=val,calib,test"
+   ],
+   "nhid": 32,
+   "dropout": 0.15,
+   "inputs": "recent",
+   "months": 27,
+   "finetunes": 25,
+   "finetune_s": 650.0,
+   "predict_s": 66.3,
+   "total_s": 720.9,
+   "log": [
+    {
+     "month": "2017-12",
+     "n_pred": 1,
+     "n_ft": 0,
+     "ft_s": 0.0,
+     "test_pinball_month": 21.8081,
+     "pred_s": 0.22
+    },
+    {
+     "month": "2018-01",
+     "n_pred": 2976,
+     "n_ft": 0,
+     "ft_s": 0.0,
+     "test_pinball_month": 5.0175,
+     "pred_s": 2.66
+    },
+    {
+     "month": "2018-02",
+     "n_pred": 2688,
+     "n_ft": 2965,
+     "ft_pinball_by_epoch": [
+      4.9088,
+      4.7175,
+      4.6334,
+      4.5787,
+      4.5402
+     ],
+     "ft_s": 30.37,
+     "test_pinball_month": 4.7684,
+     "pred_s": 2.36
+    },
+    {
+     "month": "2018-03",
+     "n_pred": 2976,
+     "n_ft": 2677,
+     "ft_pinball_by_epoch": [
+      4.7682,
+      4.6904,
+      4.6451,
+      4.6095,
+      4.5877
+     ],
+     "ft_s": 23.73,
+     "test_pinball_month": 4.7199,
+     "pred_s": 2.59
+    },
+    {
+     "month": "2018-04",
+     "n_pred": 2880,
+     "n_ft": 2965,
+     "ft_pinball_by_epoch": [
+      4.7244,
+      4.6286,
+      4.6001,
+      4.574,
+      4.5549
+     ],
+     "ft_s": 26.46,
+     "test_pinball_month": 4.2685,
+     "pred_s": 2.5
+    },
+    {
+     "month": "2018-05",
+     "n_pred": 2976,
+     "n_ft": 2869,
+     "ft_pinball_by_epoch": [
+      4.281,
+      4.2016,
+      4.1683,
+      4.1344,
+      4.1134
+     ],
+     "ft_s": 25.21,
+     "test_pinball_month": 4.4613,
+     "pred_s": 2.58
+    },
+    {
+     "month": "2018-06",
+     "n_pred": 2880,
+     "n_ft": 2965,
+     "ft_pinball_by_epoch": [
+      4.5576,
+      4.4565,
+      4.4225,
+      4.3948,
+      4.3748
+     ],
+     "ft_s": 26.38,
+     "test_pinball_month": 4.7493,
+     "pred_s": 2.51
+    },
+    {
+     "month": "2018-07",
+     "n_pred": 2976,
+     "n_ft": 2869,
+     "ft_pinball_by_epoch": [
+      4.6932,
+      4.5872,
+      4.5354,
+      4.5175,
+      4.4927
+     ],
+     "ft_s": 25.17,
+     "test_pinball_month": 5.0655,
+     "pred_s": 2.58
+    },
+    {
+     "month": "2018-08",
+     "n_pred": 2976,
+     "n_ft": 2965,
+     "ft_pinball_by_epoch": [
+      5.0295,
+      4.8912,
+      4.8265,
+      4.7816,
+      4.7485
+     ],
+     "ft_s": 26.35,
+     "test_pinball_month": 4.5255,
+     "pred_s": 2.59
+    },
+    {
+     "month": "2018-09",
+     "n_pred": 2880,
+     "n_ft": 2965,
+     "ft_pinball_by_epoch": [
+      4.5147,
+      4.4029,
+      4.3535,
+      4.3278,
+      4.3005
+     ],
+     "ft_s": 26.31,
+     "test_pinball_month": 4.8272,
+     "pred_s": 2.53
+    },
+    {
+     "month": "2018-10",
+     "n_pred": 2976,
+     "n_ft": 2869,
+     "ft_pinball_by_epoch": [
+      4.7685,
+      4.6221,
+      4.5608,
+      4.5355,
+      4.4985
+     ],
+     "ft_s": 25.19,
+     "test_pinball_month": 4.3724,
+     "pred_s": 2.58
+    },
+    {
+     "month": "2018-11",
+     "n_pred": 2880,
+     "n_ft": 2965,
+     "ft_pinball_by_epoch": [
+      4.4619,
+      4.3722,
+      4.3451,
+      4.316,
+      4.2966
+     ],
+     "ft_s": 26.39,
+     "test_pinball_month": 5.3181,
+     "pred_s": 2.52
+    },
+    {
+     "month": "2018-12",
+     "n_pred": 2976,
+     "n_ft": 2869,
+     "ft_pinball_by_epoch": [
+      5.1644,
+      4.9581,
+      4.8858,
+      4.8362,
+      4.8135
+     ],
+     "ft_s": 25.26,
+     "test_pinball_month": 5.2245,
+     "pred_s": 2.59
+    },
+    {
+     "month": "2019-01",
+     "n_pred": 2976,
+     "n_ft": 2965,
+     "ft_pinball_by_epoch": [
+      5.1373,
+      5.0043,
+      4.9486,
+      4.8996,
+      4.8741
+     ],
+     "ft_s": 26.47,
+     "test_pinball_month": 4.8194,
+     "pred_s": 2.59
+    },
+    {
+     "month": "2019-02",
+     "n_pred": 2688,
+     "n_ft": 2965,
+     "ft_pinball_by_epoch": [
+      4.7245,
+      4.6127,
+      4.5678,
+      4.5412,
+      4.5216
+     ],
+     "ft_s": 26.43,
+     "test_pinball_month": 4.8977,
+     "pred_s": 2.34
+    },
+    {
+     "month": "2019-03",
+     "n_pred": 2976,
+     "n_ft": 2677,
+     "ft_pinball_by_epoch": [
+      4.9701,
+      4.8676,
+      4.8336,
+      4.7981,
+      4.7746
+     ],
+     "ft_s": 23.57,
+     "test_pinball_month": 4.8738,
+     "pred_s": 2.59
+    },
+    {
+     "month": "2019-04",
+     "n_pred": 2880,
+     "n_ft": 2965,
+     "ft_pinball_by_epoch": [
+      4.6839,
+      4.5735,
+      4.538,
+      4.5167,
+      4.4993
+     ],
+     "ft_s": 26.46,
+     "test_pinball_month": 4.3478,
+     "pred_s": 2.5
+    },
+    {
+     "month": "2019-05",
+     "n_pred": 2976,
+     "n_ft": 2869,
+     "ft_pinball_by_epoch": [
+      4.433,
+      4.3523,
+      4.3148,
+      4.2858,
+      4.2726
+     ],
+     "ft_s": 25.34,
+     "test_pinball_month": 4.696,
+     "pred_s": 2.58
+    },
+    {
+     "month": "2019-06",
+     "n_pred": 2880,
+     "n_ft": 2965,
+     "ft_pinball_by_epoch": [
+      4.6794,
+      4.5589,
+      4.51,
+      4.4838,
+      4.4683
+     ],
+     "ft_s": 26.46,
+     "test_pinball_month": 4.7743,
+     "pred_s": 2.5
+    },
+    {
+     "month": "2019-07",
+     "n_pred": 2976,
+     "n_ft": 2869,
+     "ft_pinball_by_epoch": [
+      4.6508,
+      4.5267,
+      4.4815,
+      4.4486,
+      4.4283
+     ],
+     "ft_s": 25.34,
+     "test_pinball_month": 5.0224,
+     "pred_s": 2.59
+    },
+    {
+     "month": "2019-08",
+     "n_pred": 2976,
+     "n_ft": 2965,
+     "ft_pinball_by_epoch": [
+      4.9536,
+      4.8013,
+      4.7313,
+      4.6906,
+      4.6542
+     ],
+     "ft_s": 26.48,
+     "test_pinball_month": 4.6418,
+     "pred_s": 2.6
+    },
+    {
+     "month": "2019-09",
+     "n_pred": 2880,
+     "n_ft": 2965,
+     "ft_pinball_by_epoch": [
+      4.6032,
+      4.4749,
+      4.4219,
+      4.3786,
+      4.3528
+     ],
+     "ft_s": 26.49,
+     "test_pinball_month": 4.9462,
+     "pred_s": 2.52
+    },
+    {
+     "month": "2019-10",
+     "n_pred": 2976,
+     "n_ft": 2869,
+     "ft_pinball_by_epoch": [
+      4.8566,
+      4.7005,
+      4.6285,
+      4.5871,
+      4.5546
+     ],
+     "ft_s": 25.3,
+     "test_pinball_month": 4.4054,
+     "pred_s": 2.6
+    },
+    {
+     "month": "2019-11",
+     "n_pred": 2880,
+     "n_ft": 2965,
+     "ft_pinball_by_epoch": [
+      4.4656,
+      4.376,
+      4.3293,
+      4.296,
+      4.2751
+     ],
+     "ft_s": 26.5,
+     "test_pinball_month": 5.5946,
+     "pred_s": 2.51
+    },
+    {
+     "month": "2019-12",
+     "n_pred": 2976,
+     "n_ft": 2869,
+     "ft_pinball_by_epoch": [
+      5.3422,
+      5.0949,
+      5.0323,
+      4.9763,
+      4.9539
+     ],
+     "ft_s": 25.33,
+     "test_pinball_month": 5.3486,
+     "pred_s": 2.59
+    },
+    {
+     "month": "2020-01",
+     "n_pred": 2976,
+     "n_ft": 2965,
+     "ft_pinball_by_epoch": [
+      5.3322,
+      5.1892,
+      5.1257,
+      5.0721,
+      5.0497
+     ],
+     "ft_s": 26.49,
+     "test_pinball_month": 4.8339,
+     "pred_s": 2.59
+    },
+    {
+     "month": "2020-02",
+     "n_pred": 2784,
+     "n_ft": 2965,
+     "ft_pinball_by_epoch": [
+      4.684,
+      4.5378,
+      4.4846,
+      4.4479,
+      4.4202
+     ],
+     "ft_s": 26.48,
+     "test_pinball_month": 4.6366,
+     "pred_s": 2.42
+    }
+   ]
+  }
+ },
+ "files_gb": {
+  "ft_gwnet_E1_s0/pred_calib.npy": 0.119,
+  "ft_gwnet_E1_s0/origins_calib.npy": 0.0,
+  "ft_gwnet_E1_s0/last.pt": 0.006,
+  "ft_gwnet_E1_s0/config.json": 0.0,
+  "ft_gwnet_E1_s0/stdout.log": 0.0,
+  "ft_gwnet_E1_s0/origins_val.npy": 0.0,
+  "ft_gwnet_E1_s0/origins_test.npy": 0.001,
+  "ft_gwnet_E1_s0/pred_val.npy": 0.115,
+  "ft_gwnet_E1_s0/pred_test.npy": 3.041,
+  "ft_gwnet_E1_s0/log.jsonl": 0.0,
+  "ft_gwnet_E1_s0/summary.json": 0.0,
+  "stid_R18_s0/pred_calib.npy": 0.119,
+  "stid_R18_s0/origins_calib.npy": 0.0,
+  "stid_R18_s0/best.pt": 0.001,
+  "stid_R18_s0/last.pt": 0.002,
+  "stid_R18_s0/config.json": 0.0,
+  "stid_R18_s0/stdout.log": 0.0,
+  "stid_R18_s0/origins_val.npy": 0.0,
+  "stid_R18_s0/origins_test.npy": 0.0,
+  "stid_R18_s0/pred_val.npy": 0.115,
+  "stid_R18_s0/pred_test.npy": 1.405,
+  "stid_R18_s0/log.jsonl": 0.0,
+  "stid_R18_s0/summary.json": 0.0,
+  "ft_stid_E1_s0/pred_calib.npy": 0.119,
+  "ft_stid_E1_s0/origins_calib.npy": 0.0,
+  "ft_stid_E1_s0/last.pt": 0.001,
+  "ft_stid_E1_s0/config.json": 0.0,
+  "ft_stid_E1_s0/stdout.log": 0.0,
+  "ft_stid_E1_s0/origins_val.npy": 0.0,
+  "ft_stid_E1_s0/origins_test.npy": 0.001,
+  "ft_stid_E1_s0/pred_val.npy": 0.115,
+  "ft_stid_E1_s0/pred_test.npy": 3.041,
+  "ft_stid_E1_s0/log.jsonl": 0.0,
+  "ft_stid_E1_s0/summary.json": 0.0
+ }
+}

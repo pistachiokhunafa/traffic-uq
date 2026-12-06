@@ -1,0 +1,26 @@
+{
+  "phase": "S9",
+  "n_parallel": 2,
+  "n_jobs": 3,
+  "phase_wall_s": 3075.7,
+  "jobs": {
+    "stid_R18_s0": {
+      "gpu": "0",
+      "returncode": 0,
+      "wall_s": 1315.7,
+      "start_offset_s": 0.0
+    },
+    "ft_stid_E1_s0": {
+      "gpu": "0",
+      "returncode": 0,
+      "wall_s": 723.9,
+      "start_offset_s": 1315.7
+    },
+    "ft_gwnet_E1_s0": {
+      "gpu": "1",
+      "returncode": 0,
+      "wall_s": 3075.7,
+      "start_offset_s": 0.0
+    }
+  }
+}

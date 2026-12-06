@@ -142,3 +142,8 @@ Analysis code written: `scripts/stitch_runs.py` (E3 yearly-retrain assembly), `s
 ### 2026-12-06 01:25 IST
 - S12 re-pushed 01:17 and RUNNING (Kaggle gave a T4, both job queues on GPU 0; est. 4–4.5 h). S9 still QUEUED.
 - Running CPU: P1, P2. Quota left (user, 01:10): 8.5 h.
+
+### 2026-12-06 08:25 IST
+- Done: S12 (STID+seas ×3 OK; GWNet+seas s2 test predictions lost to a full disk), S9 (all E3 runs OK), P1, P2.
+- Running: CPU M1, T2. Queued GPU: S13 (re-predict GWNet+seas s2, ~0.3 h). Quota left ~1 h.
+- Next: N7b and M2 after S13; final tables, figures, report.

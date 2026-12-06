@@ -1,0 +1,27 @@
+{"month": "2017-12", "n_pred": 1, "n_ft": 0, "ft_s": 0.0, "test_pinball_month": 21.8081, "pred_s": 0.22}
+{"month": "2018-01", "n_pred": 2976, "n_ft": 0, "ft_s": 0.0, "test_pinball_month": 5.0175, "pred_s": 2.66}
+{"month": "2018-02", "n_pred": 2688, "n_ft": 2965, "ft_pinball_by_epoch": [4.9088, 4.7175, 4.6334, 4.5787, 4.5402], "ft_s": 30.37, "test_pinball_month": 4.7684, "pred_s": 2.36}
+{"month": "2018-03", "n_pred": 2976, "n_ft": 2677, "ft_pinball_by_epoch": [4.7682, 4.6904, 4.6451, 4.6095, 4.5877], "ft_s": 23.73, "test_pinball_month": 4.7199, "pred_s": 2.59}
+{"month": "2018-04", "n_pred": 2880, "n_ft": 2965, "ft_pinball_by_epoch": [4.7244, 4.6286, 4.6001, 4.574, 4.5549], "ft_s": 26.46, "test_pinball_month": 4.2685, "pred_s": 2.5}
+{"month": "2018-05", "n_pred": 2976, "n_ft": 2869, "ft_pinball_by_epoch": [4.281, 4.2016, 4.1683, 4.1344, 4.1134], "ft_s": 25.21, "test_pinball_month": 4.4613, "pred_s": 2.58}
+{"month": "2018-06", "n_pred": 2880, "n_ft": 2965, "ft_pinball_by_epoch": [4.5576, 4.4565, 4.4225, 4.3948, 4.3748], "ft_s": 26.38, "test_pinball_month": 4.7493, "pred_s": 2.51}
+{"month": "2018-07", "n_pred": 2976, "n_ft": 2869, "ft_pinball_by_epoch": [4.6932, 4.5872, 4.5354, 4.5175, 4.4927], "ft_s": 25.17, "test_pinball_month": 5.0655, "pred_s": 2.58}
+{"month": "2018-08", "n_pred": 2976, "n_ft": 2965, "ft_pinball_by_epoch": [5.0295, 4.8912, 4.8265, 4.7816, 4.7485], "ft_s": 26.35, "test_pinball_month": 4.5255, "pred_s": 2.59}
+{"month": "2018-09", "n_pred": 2880, "n_ft": 2965, "ft_pinball_by_epoch": [4.5147, 4.4029, 4.3535, 4.3278, 4.3005], "ft_s": 26.31, "test_pinball_month": 4.8272, "pred_s": 2.53}
+{"month": "2018-10", "n_pred": 2976, "n_ft": 2869, "ft_pinball_by_epoch": [4.7685, 4.6221, 4.5608, 4.5355, 4.4985], "ft_s": 25.19, "test_pinball_month": 4.3724, "pred_s": 2.58}
+{"month": "2018-11", "n_pred": 2880, "n_ft": 2965, "ft_pinball_by_epoch": [4.4619, 4.3722, 4.3451, 4.316, 4.2966], "ft_s": 26.39, "test_pinball_month": 5.3181, "pred_s": 2.52}
+{"month": "2018-12", "n_pred": 2976, "n_ft": 2869, "ft_pinball_by_epoch": [5.1644, 4.9581, 4.8858, 4.8362, 4.8135], "ft_s": 25.26, "test_pinball_month": 5.2245, "pred_s": 2.59}
+{"month": "2019-01", "n_pred": 2976, "n_ft": 2965, "ft_pinball_by_epoch": [5.1373, 5.0043, 4.9486, 4.8996, 4.8741], "ft_s": 26.47, "test_pinball_month": 4.8194, "pred_s": 2.59}
+{"month": "2019-02", "n_pred": 2688, "n_ft": 2965, "ft_pinball_by_epoch": [4.7245, 4.6127, 4.5678, 4.5412, 4.5216], "ft_s": 26.43, "test_pinball_month": 4.8977, "pred_s": 2.34}
+{"month": "2019-03", "n_pred": 2976, "n_ft": 2677, "ft_pinball_by_epoch": [4.9701, 4.8676, 4.8336, 4.7981, 4.7746], "ft_s": 23.57, "test_pinball_month": 4.8738, "pred_s": 2.59}
+{"month": "2019-04", "n_pred": 2880, "n_ft": 2965, "ft_pinball_by_epoch": [4.6839, 4.5735, 4.538, 4.5167, 4.4993], "ft_s": 26.46, "test_pinball_month": 4.3478, "pred_s": 2.5}
+{"month": "2019-05", "n_pred": 2976, "n_ft": 2869, "ft_pinball_by_epoch": [4.433, 4.3523, 4.3148, 4.2858, 4.2726], "ft_s": 25.34, "test_pinball_month": 4.696, "pred_s": 2.58}
+{"month": "2019-06", "n_pred": 2880, "n_ft": 2965, "ft_pinball_by_epoch": [4.6794, 4.5589, 4.51, 4.4838, 4.4683], "ft_s": 26.46, "test_pinball_month": 4.7743, "pred_s": 2.5}
+{"month": "2019-07", "n_pred": 2976, "n_ft": 2869, "ft_pinball_by_epoch": [4.6508, 4.5267, 4.4815, 4.4486, 4.4283], "ft_s": 25.34, "test_pinball_month": 5.0224, "pred_s": 2.59}
+{"month": "2019-08", "n_pred": 2976, "n_ft": 2965, "ft_pinball_by_epoch": [4.9536, 4.8013, 4.7313, 4.6906, 4.6542], "ft_s": 26.48, "test_pinball_month": 4.6418, "pred_s": 2.6}
+{"month": "2019-09", "n_pred": 2880, "n_ft": 2965, "ft_pinball_by_epoch": [4.6032, 4.4749, 4.4219, 4.3786, 4.3528], "ft_s": 26.49, "test_pinball_month": 4.9462, "pred_s": 2.52}
+{"month": "2019-10", "n_pred": 2976, "n_ft": 2869, "ft_pinball_by_epoch": [4.8566, 4.7005, 4.6285, 4.5871, 4.5546], "ft_s": 25.3, "test_pinball_month": 4.4054, "pred_s": 2.6}
+{"month": "2019-11", "n_pred": 2880, "n_ft": 2965, "ft_pinball_by_epoch": [4.4656, 4.376, 4.3293, 4.296, 4.2751], "ft_s": 26.5, "test_pinball_month": 5.5946, "pred_s": 2.51}
+{"month": "2019-12", "n_pred": 2976, "n_ft": 2869, "ft_pinball_by_epoch": [5.3422, 5.0949, 5.0323, 4.9763, 4.9539], "ft_s": 25.33, "test_pinball_month": 5.3486, "pred_s": 2.59}
+{"month": "2020-01", "n_pred": 2976, "n_ft": 2965, "ft_pinball_by_epoch": [5.3322, 5.1892, 5.1257, 5.0721, 5.0497], "ft_s": 26.49, "test_pinball_month": 4.8339, "pred_s": 2.59}
+{"month": "2020-02", "n_pred": 2784, "n_ft": 2965, "ft_pinball_by_epoch": [4.684, 4.5378, 4.4846, 4.4479, 4.4202], "ft_s": 26.48, "test_pinball_month": 4.6366, "pred_s": 2.42}

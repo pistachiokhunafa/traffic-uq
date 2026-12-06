@@ -5,6 +5,27 @@ D = data steps, E1 forward decay, E2 COVID break, E3 repair strategies, E4 more 
 
 ---
 
+## 2026-12-06 · S12, S9 · STID + seasonal as strong as GWNet + seasonal; E3 runs done; S12 output disk full; S13, T2, M1 pushed
+- **S12** (pushed 01:17, Kaggle T4, both queues on GPU 0; ran ~6 h): status ERROR. Cause: the 20.9 GB output disk
+  filled up. 3 STID runs + 1 GWNet run with 4-year E1 test predictions (~5.6 GB each) do not fit. The STID runs had
+  finished and are complete; GWNet+seas s2 trained all 50 epochs and saved best.pt and val/calib predictions, then
+  failed writing test predictions; the notebook file itself was then truncated.
+  - stid_seas_E1_s0: 50 ep (best 42), 121 min; MAE h1/h4/h12 11.17/13.51/16.36; cov90 0.905/0.897/0.886
+  - stid_seas_E1_s1: 50 ep (best 50), 121 min; MAE 11.33/13.73/16.55; cov90 0.900/0.893/0.879
+  - stid_seas_E1_s2: 41 ep (best 31, early stopping), 100 min; MAE 11.19/13.54/16.75; cov90 0.914/0.909/0.880
+  - gwnet_seas_E1_s2: 50 ep, val MAE h1/h4/h12 12.28/15.44/19.30 (test predictions lost).
+  - STID + seasonal inputs matches GWNet + seasonal (full-period MAE h=12 ~16.6 vs 16.7) at a third of the cost:
+    with the seasonal inputs, the graph adds little at long horizons.
+- **Fix:** `train_nn.py --predict-only RUN` reloads best.pt and only predicts. **S13** (pushed 08:20, ~0.3 GPU h)
+  re-predicts GWNet+seas s2 as `gwnet_seas_E1_s2p`. Rule for later sessions: at most 3 E1 runs with test
+  predictions per session.
+- **S9** (the T4 x2 version that had been queued, ran 0.85 h): all 3 runs exit 0; status ERROR only because the
+  session report expected training keys in the fine-tune summaries (fixed in gpu_session.py).
+  - stid_R18_s0: 23 ep (best 13), 22 min; test 2019 MAE h1/h4/h12 12.83/16.66/21.50.
+  - ft_gwnet_E1_s0: 27 months, 25 fine-tunes, 47 min fine-tuning; ft_stid_E1_s0: 25 fine-tunes, 11 min.
+- **Pushed:** S13 (GPU, queued), T2 (CPU: STID yearly retrain stitched + scoring of both fine-tunes), M1 (CPU:
+  GWNet+seas s0/s1 + LightGBM combination). GPU quota left (user, 08:20): ~1 h.
+
 ## 2026-12-06 · S12 re-pushed (01:17 IST) after a stuck GPU queue
 - S12 (T4 x2, pushed 20:30) stayed QUEUED for 4.7 h with 8.5 GPU h quota left; S9 likewise. Queued sessions hold
   the 2 GPU-session slots, so a re-push is refused until one is cancelled. User cancelled S12 in the web UI.
