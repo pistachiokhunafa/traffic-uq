@@ -1,7 +1,6 @@
 # Calibrated probabilistic traffic forecasting over several years: LargeST San Diego, 2017–2021
 
-**Draft, 2026-12-06.** Results marked **[pending]** are still running on Kaggle (scoring of the last seasonal-input
-runs, the model combination, monthly fine-tuning). All numbers come from `results/tables/` (main) and
+**Draft, 2026-12-06.** GWNet + seasonal inputs is from 2 seeds; the 3rd is being scored. All numbers come from `results/tables/` (main) and
 `results/tables_covid_appendix/`; every run is listed in `docs/EXPERIMENT_LOG.md`.
 
 ## Summary
@@ -87,15 +86,15 @@ every miss (lower is better). Intervals are clipped to [0, the sensor's training
 | model | MAE 15 min / 1 h / 3 h | 90% interval score after quantile tracking | raw 90% coverage at 3 h |
 |---|---|---|---|
 | **GWNet + seasonal inputs** (2 of 3 seeds) | **11.9 / 14.3 / 16.8** | **68.7 / 86.4 / 103.6** | 0.883 |
-| STID + seasonal inputs (3 seeds) | [pending] | [pending] | [pending] |
+| STID + seasonal inputs (3 seeds) | 11.8 / 14.2 / 16.6 | 68.7 / 85.7 / 102.5 | 0.889 |
 | LightGBM (1 seed) | 12.6 / 15.8 / 17.9 | 74.2 / 96.0 / 113.5 | 0.881 |
 | GWNet (3 seeds) | 12.7 / 16.7 / 21.9 | 73.2 / 98.1 / 127.9 | 0.859 |
 | STID (3 seeds) | 12.8 / 16.6 / 22.0 | 73.9 / 98.0 / 129.8 | 0.877 |
 | Seasonal-naive | 23.7 at every horizon | 146.6 / 163.1 / 178.1 | 0.879 |
 | **GWNet + seasonal combined with LightGBM** (2 seeds) | **11.7 / 14.1 / 16.3** | **67.8 / 84.8 / 100.3** | 0.905 |
 
-Training-time metrics over 2018–2021 put STID + seasonal inputs level with GWNet + seasonal inputs (3 h MAE 16.6
-vs 16.7), at a third of the training time.
+STID + seasonal inputs is the best single model, slightly ahead of GWNet + seasonal inputs at every horizon, at
+about 60% of the training time and without graph convolution.
 
 **Combination.** Averaging the quantiles of GWNet + seasonal inputs and LightGBM, with one weight per horizon chosen
 on the validation month (GWNet weight 0.6–0.8), gives the best results overall: 1–3% better than GWNet + seasonal
@@ -133,11 +132,12 @@ GWNet seed 0, 3 h ahead:
 |---|---|---|---|
 | MAE, never updated | 21.4 | 23.9 | 24.3 |
 | MAE, yearly retrain | 21.4 | 21.6 | 19.4 |
-| MAE, monthly fine-tune | [pending] | [pending] | [pending] |
+| MAE, monthly fine-tune | 18.6 | 18.9 | 18.6 |
 | interval score (quantile tracking), never updated | 124.2 | 137.8 | 139.2 |
 | interval score (quantile tracking), yearly retrain | 124.2 | 124.9 | 116.7 |
+| interval score (quantile tracking), monthly fine-tune | 111.6 | 113.1 | 113.4 |
 
-STID yearly retrain and both monthly fine-tunes: [pending, T2].
+Monthly fine-tuning beats yearly retraining clearly (STID likewise: 3 h MAE 18.5 vs 21.1 over the test period), but never-updated seasonal-input models remain better than any updated plain model.
 
 ## 5. COVID appendix (tests on March 2020 – 2021)
 

@@ -5,6 +5,21 @@ D = data steps, E1 forward decay, E2 COVID break, E3 repair strategies, E4 more 
 
 ---
 
+## 2026-12-06 · N7c, T2b, S13b: STID+seas best single model; monthly fine-tuning beats yearly retraining
+- **Ran:** T2b (CPU, 2.2 h), N7c (CPU, 1.3 h), S13b (GPU T4, 8 min, predict-only), all exit 0. Code `cae04f4`.
+  Inputs from the re-uploaded datasets. Main scope (test Jan 2018 – Feb 2020), h=12 unless noted.
+- **STID + seasonal inputs (3 seeds):** MAE h=1/2/4/12 11.80 / 12.91 / 14.17 / 16.60 (GWNet+seas 11.88 / 13.10 /
+  14.32 / 16.80); seed std 0.27. Winkler: raw 103.9 (cov 0.889), QT **102.5**, split per sensor 109.2, ACI per
+  sensor 117.2, graph-pooled ACI 115.9 (-1.1% vs ACI), DtACI 114.6. Sensors > 5 pp under target, raw: 5.4% / 10.8%
+  (2018 / 2019). Best single model, ~60% of GWNet+seas training time, no graph convolution.
+- **Repair strategies** (seed 0), MAE / Winkler QT over the test period:
+  - GWNet: never 22.8 / 131.6; yearly retrain 21.4 / 124.0; **monthly fine-tune 18.7 / 112.4**.
+  - STID: never 22.0 / 131.1; yearly retrain 21.1 / 125.4; **monthly fine-tune 18.5 / 114.4**.
+  - Fine-tuned GWNet by year: MAE 18.6 / 18.9 / 18.6, raw cov90 0.89 / 0.89 / 0.90 (never updated 0.87 / 0.84 /
+    0.84). Seasonal-input models, never updated, are still better (16.2–17.0).
+- **Lesson:** fresh months beat a fresh year; better inputs beat both. Reports 04/05, figures and
+  results_summary updated. N7d (score GWNet+seas s2 from S13b) pushed 17:08 IST.
+
 ## 2026-12-06 · Re-upload of the S9/S12 outputs as private datasets; T2b, N7c, S13b running
 - Downloaded the needed S9 runs (stid_R18_s0, ft_gwnet_E1_s0, ft_stid_E1_s0; 7.6 GB) and S12 runs
   (stid_seas_E1_s0-s2 predictions, gwnet_seas_E1_s2 best.pt) to the SSD. Two network outages on the Mac side

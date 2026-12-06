@@ -164,3 +164,7 @@ Analysis code written: `scripts/stitch_runs.py` (E3 yearly-retrain assembly), `s
 
 ### 2026-12-06 14:35 IST
 - Running: T2b (CPU), N7c (CPU), S13b (GPU, ~20 min; last GPU hour of the week). Next: N7d after S13b.
+
+### 2026-12-06 17:30 IST
+- Done: T2b, N7c, S13b (all scored and in the tables/reports). Running: N7d (CPU, GWNet+seas s2 scoring).
+- GPU: about 0.8 h used today of the last hour; quota resets Sat 12 Dec.

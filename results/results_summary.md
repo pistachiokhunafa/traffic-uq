@@ -51,6 +51,16 @@ CRPS h=12: GWNet + seasonal 10.2, LightGBM 11.0, GWNet 13.3. Sensors > 5 pp unde
 GWNet + seasonal 8.7% (2018) / 14.0% (2019) vs GWNet 20.6% / 32.9%.
 E3 yearly retrain (GWNet seed 0, T1): see EXPERIMENT_LOG (2019 MAE h=12 23.9 -> 21.6).
 
+**Added 2026-12-06 (M1, N7c, T2b):**
+- Combination GWNet+seas & LightGBM (2 seeds): MAE h=1/4/12 **11.7 / 14.1 / 16.3**; Winkler QT 67.8 / 84.8 / **100.3**
+  (raw 101.2, cov 0.905). Best overall.
+- **STID + seasonal inputs** (3 seeds): MAE 11.8 / 14.2 / 16.6 (best single model); Winkler h=1/4/12: raw
+  69.1 / 86.3 / 103.9 (0.889), split per sensor 74.6 / 91.7 / 109.2, ACI per sensor 82.6 / 99.6 / 117.2,
+  graph-pooled ACI 82.1 / 99.0 / 115.9, DtACI 74.6 / 93.6 / 114.6, **QT 68.7 / 85.7 / 102.5**.
+- Repair strategies, seed 0, h=12, whole test period, MAE / Winkler QT: GWNet never 22.8 / 131.6, yearly retrain
+  21.4 / 124.0, **monthly fine-tune 18.7 / 112.4**; STID never 22.0 / 131.1, yearly 21.1 / 125.4, **monthly
+  18.5 / 114.4**.
+
 **The sections below are older and include COVID months (full test periods); they now belong to the COVID appendix.**
 
 ## Conformal methods, GWNet E1 (N1; 2 seeds; 90% interval; test 2018–2021; all sensors)
