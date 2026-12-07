@@ -1,34 +1,78 @@
 \documentclass[11pt,a4paper]{article}
-\usepackage[margin=2.4cm]{geometry}
+\usepackage[a4paper,top=2.6cm,bottom=2.6cm,left=2.5cm,right=2.5cm,headheight=14pt]{geometry}
 \usepackage[T1]{fontenc}
-\usepackage{lmodern}
+\usepackage{mathptmx}
+\usepackage[scaled=0.90]{helvet}
+\usepackage{microtype}
 \usepackage{amsmath,amssymb,bm}
 \usepackage{booktabs,array,tabularx,multirow}
 \usepackage{graphicx}
 \usepackage{xcolor}
-\usepackage[font=small,labelfont=bf]{caption}
+\usepackage[font=small,labelfont={bf,sf},labelsep=period]{caption}
 \usepackage{enumitem}
-\usepackage[hidelinks]{hyperref}
 \usepackage{needspace}
-\graphicspath{{../../results/figures/}}
-
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage[most]{tcolorbox}
 \definecolor{navy}{HTML}{1D3557}
+\definecolor{accent}{HTML}{2A6FDB}
+\usepackage[colorlinks=true,linkcolor=navy,citecolor=accent,urlcolor=accent]{hyperref}
+\graphicspath{{../../results/figures/}{./}}
+
 \newcommand{\yhat}{\hat{y}}
 \newcommand{\one}{\mathbf{1}}
 \newcommand{\IS}{\mathrm{IS}}
 \setlist{itemsep=2pt,topsep=3pt}
 
-\title{\color{navy}\textbf{Do Traffic Forecast Intervals Stay Honest?}\\[4pt]
-\Large A Multi-Year Study of Calibrated Probabilistic Forecasting\\ on LargeST San Diego}
-\author{Traffic-UQ project}
-\date{December 2026}
+% headings: sans-serif, navy
+\titleformat{\section}{\sffamily\Large\bfseries\color{navy}}{\thesection}{0.8em}{}
+\titleformat{\subsection}{\sffamily\large\bfseries\color{navy}}{\thesubsection}{0.8em}{}
+\titleformat{\paragraph}[runin]{\sffamily\bfseries\color{navy}}{}{0pt}{}
+\titlespacing*{\section}{0pt}{16pt}{8pt}
+\titlespacing*{\subsection}{0pt}{12pt}{6pt}
+
+% running header and footer
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\sffamily\footnotesize\color{navy} Do Traffic Forecast Intervals Stay Honest?}
+\fancyhead[R]{\sffamily\footnotesize\color{navy} V.~Kumar, IIT Delhi}
+\fancyfoot[C]{\sffamily\footnotesize\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{navy}\leaders\hrule height \headrulewidth\hfill}}
 
 \begin{document}
-\maketitle
 
-\begin{abstract}
-\noindent
-Traffic forecasts are increasingly expected to come with prediction intervals, but an interval is only useful if
+%======================== title page ========================
+\begin{titlepage}
+\centering
+\vspace*{0.6cm}
+\IfFileExists{iitd_logo.pdf}{\includegraphics[width=3.4cm]{iitd_logo.pdf}\par\vspace{0.6cm}}{%
+\IfFileExists{iitd_logo.png}{\includegraphics[width=3.4cm]{iitd_logo.png}\par\vspace{0.6cm}}{\vspace{3.4cm}}}
+{\sffamily\large\bfseries\color{navy} Indian Institute of Technology Delhi\par}
+\vspace{1.6cm}
+{\color{navy}\rule{\linewidth}{1.2pt}\par}
+\vspace{0.5cm}
+{\sffamily\Huge\bfseries\color{navy} Do Traffic Forecast Intervals\\[4pt] Stay Honest?\par}
+\vspace{0.5cm}
+{\Large A Multi-Year Study of Calibrated Probabilistic\\ Traffic Forecasting on LargeST San Diego\par}
+\vspace{0.4cm}
+{\color{navy}\rule{\linewidth}{1.2pt}\par}
+\vspace{1.8cm}
+{\sffamily\normalsize Project Report\par}
+\vspace{1.2cm}
+{\sffamily\Large\bfseries Vishal Kumar\par}
+\vspace{0.2cm}
+{\large Indian Institute of Technology Delhi\par}
+\vfill
+{\sffamily\large December 2026\par}
+\vspace{0.4cm}
+\end{titlepage}
+
+%======================== abstract ========================
+\thispagestyle{fancy}
+\begin{center}{\sffamily\Large\bfseries\color{navy} Abstract}\end{center}
+\vspace{2pt}
+\noindent Traffic forecasts are increasingly expected to come with prediction intervals, but an interval is only useful if
 its stated confidence is honest, and a deployed forecaster must stay honest for years while traffic changes.
 We study this on the San Diego subset of the LargeST benchmark (716 freeway sensors). Models are trained on 2017
 and then used untouched for 26 months (January 2018 -- February 2020), forecasting 15 minutes to 3 hours ahead
@@ -43,10 +87,31 @@ fixed split-conformal correction goes stale. (iii) The road graph adds little: g
 STID's sensor embeddings, and our graph-pooled variant of ACI improves per-sensor ACI by at most about 1\%. The
 best forecaster, a combination of both seasonal-input networks with LightGBM, reaches a 3-hour MAE of 15.97 and a
 90\% interval score of 98.1. All differences we report as findings hold under a week-block bootstrap.
-\end{abstract}
 
-\setcounter{tocdepth}{1}\tableofcontents
+\vspace{8pt}
+\noindent{\sffamily\bfseries\color{navy} Keywords:} traffic forecasting, probabilistic forecasting, conformal
+prediction, distribution shift, graph neural networks, LargeST.
+
+\vspace{14pt}
+\begin{tcolorbox}[colback=navy!4,colframe=navy,boxrule=0.6pt,arc=2pt,fonttitle=\sffamily\bfseries,
+  title={Key findings (test January 2018 -- February 2020, 3 hours ahead)}]
+\begin{itemize}[leftmargin=1.2em]
+\item \textbf{Seasonal inputs} (yesterday's and last week's traffic, holiday flags) cut the error of Graph
+WaveNet by 24\% and of STID by 25\%, beat LightGBM, and remove most drift.
+\item \textbf{Quantile tracking} is the best calibration method for every model and horizon: 90\% coverage,
+narrowest intervals, under 1\% of sensors badly served.
+\item \textbf{ACI-type methods} reach 90\% coverage but score worse than no calibration; \textbf{split CQR} goes
+stale; ignoring the feedback delay overstates ACI by 3--5\%.
+\item \textbf{The road graph adds little}; our graph-pooled ACI gains at most about 1\%.
+\item \textbf{Best forecaster:} both seasonal-input networks combined with LightGBM, MAE 15.97, 90\% interval
+score 98.1.
+\end{itemize}
+\end{tcolorbox}
 \newpage
+\setcounter{tocdepth}{1}
+{\hypersetup{linkcolor=black}\tableofcontents}
+\newpage
+
 
 %=====================================================================
 \section{Introduction}
@@ -142,7 +207,7 @@ mean flow $-48\%$ in April 2020) is a different regime; it is reported separatel
 Because every method uses only data from before each forecast, dropping these months afterwards is exact.
 \end{itemize}
 
-\begin{figure}[h]
+\begin{figure}[htbp]
 \centering
 \includegraphics[width=0.85\linewidth]{d1_monthly_mean_flow.png}
 \caption{Monthly mean flow on the 633 sensors with under 5\% missing data in every year. The main study ends in
@@ -192,7 +257,7 @@ This gives 19 input channels instead of 3. The newest value used is at $t+12-96+
 look-ahead. All channels were checked against an independent recomputation from timestamps on 366 forecast
 times, including year ends, holidays and daylight-saving days.
 
-\begin{table}[h]
+\begin{table}[htbp]
 \centering\small
 \caption{Share of LightGBM's total split gain by feature group (train 2017).}\label{tab:gain}
 \begin{tabular}{lcccc}
@@ -269,7 +334,7 @@ precision made GWNet 2.3$\times$ faster with unchanged accuracy.
 %=====================================================================
 \subsection{Point accuracy and the effect of seasonal inputs}
 
-\begin{table}[h]
+\begin{table}[htbp]
 \centering\small
 \caption{Median-forecast error on the test period (mean over seeds). MAE in vehicles per 5 minutes.}\label{tab:mae}
 \begin{tabular}{lcccc|cc}
@@ -290,7 +355,7 @@ STID + seas \& LGBM & 11.69 & 12.82 & 14.05 & 16.27 & 27.8 & 9.81 \\
 \end{tabular}
 \end{table}
 
-\begin{figure}[h]
+\begin{figure}[htbp]
 \centering
 \includegraphics[width=\linewidth]{fig_models_by_horizon.png}
 \caption{Median error (left) and 90\% interval score after quantile tracking (right) by horizon.}
@@ -304,15 +369,14 @@ previous days.
 \item \textbf{Seasonal inputs reverse this:} 3-hour MAE falls by 24\% for GWNet (21.89 $\to$ 16.75) and 25\% for
 STID (21.97 $\to$ 16.60), and both now beat LightGBM at every horizon (GWNet+seas vs LightGBM at 3 h: $-6.6\%$,
 95\% CI $[-8.9, -4.6]\%$). The gain is far larger than the seed spread (standard deviation of the 3-hour MAE 0.10 for GWNet+seas and 0.27 for STID+seas, against 0.78 for GWNet).
-\item \textbf{STID+seas is the best single model}, slightly ahead of GWNet+seas in MAE ($-0.9\%$, CI
-$[-1.7,-0.1]\%$) and tied in interval score, at about 60\% of the training time and without a graph.
+\item \textbf{STID+seas is the best single model}, slightly ahead of GWNet+seas in MAE (by 0.9\%, 95\% CI 0.1--1.7\%) and tied in interval score, at about 60\% of the training time and without a graph.
 \item \textbf{Combinations add 2--3\%.} The 3-model combination is the best forecaster, significantly better than
 either 2-model combination (3 h MAE $-2.0\%$ and $-1.8\%$).
 \end{itemize}
 
 \subsection{Calibration methods}
 
-\begin{table}[h]
+\begin{table}[htbp]
 \centering\small
 \caption{90\% interval score at 3 hours (lower is better); coverage in brackets where it is not 0.90.}\label{tab:methods}
 \resizebox{\linewidth}{!}{%
@@ -332,7 +396,7 @@ DtACI & 110.3 (0.878) & 114.6 (0.880) & 116.5 (0.881) & 124.3 (0.877) & 140.6 (0
 \end{tabular}}
 \end{table}
 
-\begin{figure}[h]
+\begin{figure}[htbp]
 \centering
 \includegraphics[width=0.8\linewidth]{fig_methods_h12.png}
 \caption{Interval score at 3 hours for each calibration method and model.}
@@ -360,7 +424,7 @@ remains far behind quantile tracking. The hypothesis that sharing calibration fe
 is \textbf{not supported} in any practically meaningful way.
 \end{enumerate}
 
-\begin{table}[h]
+\begin{table}[htbp]
 \centering\small
 \caption{Selected paired comparisons at 3 hours, week-block bootstrap (113 weeks, 1,000 resamples). IS = 90\%
 interval score. Difference = $(A-B)/B$; negative means $A$ is better.}\label{tab:boot}
@@ -392,7 +456,7 @@ Across all 77 pre-specified comparisons, 69 are significant with week blocks (72
 borderline ones change between the two.
 
 \subsection{Are individual sensors served fairly?}\label{sec:sensors}
-\begin{table}[h]
+\begin{table}[htbp]
 \centering\small
 \caption{Share of sensors whose 90\% coverage at 3 hours is more than 5 points under target, 2018 / 2019.}\label{tab:sensors}
 \begin{tabular}{lcccc}
@@ -413,7 +477,7 @@ this, but only per-sensor online methods fix nearly every sensor; quantile track
 best average score.
 
 \subsection{Drift over time}
-\begin{table}[h]
+\begin{table}[htbp]
 \centering\small
 \caption{3-hour results by test year for models never updated after 2017 (mean over seeds).}\label{tab:drift}
 \begin{tabular}{lccc|ccc}
@@ -435,14 +499,14 @@ Plain neural models lose 11--14\% in MAE over two years and their raw 3-hour cov
 last week. Figure~\ref{fig:monthly} shows the same at the monthly level: the uncalibrated model and split CQR drift
 below target, the online methods stay on it.
 
-\begin{figure}[h]
+\begin{figure}[htbp]
 \centering
 \includegraphics[width=0.8\linewidth]{coverage_monthly_gwnet_E1.png}
 \caption{Monthly 90\% coverage of GWNet at 1 hour, by calibration method.}\label{fig:monthly}
 \end{figure}
 
 \subsection{Keeping the model up to date}
-\begin{table}[h]
+\begin{table}[htbp]
 \centering\small
 \caption{Update strategies, 3 hours ahead, seed 0.}\label{tab:repair}
 \begin{tabular}{llccc}
@@ -466,7 +530,7 @@ STID + seas & monthly fine-tune & 102.1 & 106.1 & 102.1 \\
 \end{tabular}
 \end{table}
 
-\begin{figure}[h]
+\begin{figure}[htbp]
 \centering
 \includegraphics[width=\linewidth]{fig_repair_by_year.png}
 \caption{Repair strategies for GWNet against GWNet+seas never updated, by test year.}
@@ -501,7 +565,7 @@ holidays.
 but about 0.87 in the early-morning hours (Figure~\ref{fig:hourly}).
 \end{itemize}
 
-\begin{figure}[h]
+\begin{figure}[htbp]
 \centering
 \includegraphics[width=0.9\linewidth]{fig_hourly_coverage.png}
 \caption{Coverage and width of the 90\% interval by hour of day, 3 hours ahead.}\label{fig:hourly}
