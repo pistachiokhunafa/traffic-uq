@@ -561,7 +561,7 @@ and 712 normal days. 3 h ahead (`results/tables/holiday_effect.csv`):
 | STID + seas, monthly fine-tune | 15.0 / 21.5 / **38.8** | 0.903 / 0.897 / 0.796 |
 | seasonal-naive | 20.4 / 48.2 / 64.3 | 0.910 / 0.835 / 0.737 |
 
-- **Every model is much worse on holidays:** 3 h error up 40–100% vs normal days. Intervals under-cover there
+- **Every model is much worse on holidays:** 3 h error up 37–127% vs normal days. Intervals under-cover there
   (0.80–0.89 after QT), because an online method can't adapt within a single unusual day.
 - **The holiday flags help, but not enough:** on holidays STID + seas beats plain STID by 30% (42.3 → 29.5),
   GWNet + seas beats GWNet by 10%. But holidays are still the weakest spot. With only ~13 holidays in the 2017

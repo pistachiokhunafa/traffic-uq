@@ -1,6 +1,7 @@
 # Calibrated probabilistic traffic forecasting over several years: LargeST San Diego, 2017–2021
 
-**Draft, 2026-12-06.** All numbers come from `results/tables/` (main) and
+**Superseded draft (2026-12-06).** The final version is the paper, `reports/paper/paper.pdf`; numbers here that
+differed from `results/tables/` were corrected on 2026-12-07; where they differ, the paper is authoritative. All numbers come from `results/tables/` (main) and
 `results/tables_covid_appendix/`; every run is listed in `docs/EXPERIMENT_LOG.md`.
 
 ## Summary
@@ -121,9 +122,9 @@ best forecaster; STID + seasonal with LightGBM ties with GWNet + seasonal with L
 | DtACI | 112.8 (0.878) | 116.5 (0.881) | 124.3 (0.877) | 140.6 (0.879) | 141.6 (0.878) |
 | **quantile tracking** | **100.3** | **103.4** | **113.5** | **127.9** | **129.8** |
 
-- Sensors more than 5 points under the 90% target at 3 h, uncalibrated GWNet: 21% in 2018, 33% in 2019; with
+- Sensors more than 5 points under the 90% target at 3 h, uncalibrated GWNet: 20% in 2018, 37% in 2019; with
   seasonal inputs 8% and 13%; after quantile tracking under 1% for every model.
-- Assuming feedback arrives at once (not deployable) would make per-sensor ACI look about 5% better at 3 h than
+- Assuming feedback arrives at once (not deployable) would make per-sensor ACI look 3–5% better at 3 h than
   it really is (about 15% during COVID).
 
 **Uncertainty.** A paired day-block bootstrap over the 790 test days (1,000 resamples) finds quantile tracking
@@ -137,8 +138,8 @@ variability only and ignore day-to-day correlation, so they are probably somewha
 Resampling whole weeks instead of days widens the intervals by about 14%; 69 of 77 comparisons stay significant
 (72 with days), and only the three borderline ones change (`results/tables/bootstrap_ci_week.csv`).
 
-**Holidays and time of day.** All models are 40–100% worse on the 29 test holidays (3 h), and calibrated
-intervals under-cover there (0.80–0.89). The holiday flags reduce the holiday error of STID by 30% but do not close
+**Holidays and time of day.** All models are 37–127% worse on the 29 test holidays (3 h), and calibrated
+intervals under-cover there (0.81–0.89). The holiday flags reduce the holiday error of STID by 30% but do not close
 the gap. Days just after a holiday ("echo" days) carry holiday traffic into the seasonal inputs and are a new weak
 spot. Monthly fine-tuning unlearns holidays (STID + seasonal: 38.8 vs 29.5 holiday MAE). Quantile tracking reaches
 90% on average but 0.87–0.88 at night for the best model, because it keeps one correction per sensor, not per
@@ -164,7 +165,7 @@ Monthly fine-tuning beats yearly retraining clearly (STID likewise: 3 h MAE 18.5
 ## 5. COVID appendix (tests on March 2020 – 2021)
 
 - The lockdown broke the uncalibrated neural models: GWNet's 90% interval covered 71% at 3 h in 2020.
-- The online methods restored 90% coverage; split CQR, calibrated once in December 2019, left 41–68% of sensors
+- The online methods restored 90% coverage; split CQR, calibrated once in December 2019, left 85–89% of sensors (44–61% in 2021) for the neural models
   more than 5 points under target.
 - LightGBM, which sees last week's traffic, was far more robust: 3 h MAE 17.0 vs 30.4 for GWNet trained on
   2017–2019 (E4). More history (E4 vs E2) helped the neural models only slightly (3 h interval score after
