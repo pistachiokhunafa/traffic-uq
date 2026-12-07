@@ -1,78 +1,37 @@
 \documentclass[11pt,a4paper]{article}
-\usepackage[a4paper,top=2.6cm,bottom=2.6cm,left=2.5cm,right=2.5cm,headheight=14pt]{geometry}
+\usepackage[margin=2.4cm]{geometry}
 \usepackage[T1]{fontenc}
-\usepackage{mathptmx}
-\usepackage[scaled=0.90]{helvet}
-\usepackage{microtype}
+\usepackage{lmodern}
 \usepackage{amsmath,amssymb,bm}
 \usepackage{booktabs,array,tabularx,multirow}
 \usepackage{graphicx}
 \usepackage{xcolor}
-\usepackage[font=small,labelfont={bf,sf},labelsep=period]{caption}
+\usepackage[font=small,labelfont=bf]{caption}
 \usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
 \usepackage{needspace}
-\usepackage{fancyhdr}
-\usepackage{titlesec}
-\usepackage[most]{tcolorbox}
-\definecolor{navy}{HTML}{1D3557}
-\definecolor{accent}{HTML}{2A6FDB}
-\usepackage[colorlinks=true,linkcolor=navy,citecolor=accent,urlcolor=accent]{hyperref}
 \graphicspath{{../../results/figures/}{./}}
 
+\definecolor{navy}{HTML}{1D3557}
 \newcommand{\yhat}{\hat{y}}
 \newcommand{\one}{\mathbf{1}}
 \newcommand{\IS}{\mathrm{IS}}
 \setlist{itemsep=2pt,topsep=3pt}
 
-% headings: sans-serif, navy
-\titleformat{\section}{\sffamily\Large\bfseries\color{navy}}{\thesection}{0.8em}{}
-\titleformat{\subsection}{\sffamily\large\bfseries\color{navy}}{\thesubsection}{0.8em}{}
-\titleformat{\paragraph}[runin]{\sffamily\bfseries\color{navy}}{}{0pt}{}
-\titlespacing*{\section}{0pt}{16pt}{8pt}
-\titlespacing*{\subsection}{0pt}{12pt}{6pt}
-
-% running header and footer
-\pagestyle{fancy}
-\fancyhf{}
-\fancyhead[L]{\sffamily\footnotesize\color{navy} Do Traffic Forecast Intervals Stay Honest?}
-\fancyhead[R]{\sffamily\footnotesize\color{navy} V.~Kumar, IIT Delhi}
-\fancyfoot[C]{\sffamily\footnotesize\thepage}
-\renewcommand{\headrulewidth}{0.4pt}
-\renewcommand{\headrule}{\hbox to\headwidth{\color{navy}\leaders\hrule height \headrulewidth\hfill}}
+\title{%
+\IfFileExists{iitd_logo.pdf}{\includegraphics[width=2.6cm]{iitd_logo.pdf}\\[10pt]}{%
+\IfFileExists{iitd_logo.png}{\includegraphics[width=2.6cm]{iitd_logo.png}\\[10pt]}{}}%
+\color{navy}\textbf{Do Traffic Forecast Intervals Stay Honest?}\\[4pt]
+\Large A Multi-Year Study of Calibrated Probabilistic Forecasting\\ on LargeST San Diego}
+\author{\textbf{Vishal Kumar}\\ Indian Institute of Technology Delhi}
+\date{December 2026}
 
 \begin{document}
+\maketitle
 
-%======================== title page ========================
-\begin{titlepage}
-\centering
-\vspace*{0.6cm}
-\IfFileExists{iitd_logo.pdf}{\includegraphics[width=3.4cm]{iitd_logo.pdf}\par\vspace{0.6cm}}{%
-\IfFileExists{iitd_logo.png}{\includegraphics[width=3.4cm]{iitd_logo.png}\par\vspace{0.6cm}}{\vspace{3.4cm}}}
-{\sffamily\large\bfseries\color{navy} Indian Institute of Technology Delhi\par}
-\vspace{1.6cm}
-{\color{navy}\rule{\linewidth}{1.2pt}\par}
-\vspace{0.5cm}
-{\sffamily\Huge\bfseries\color{navy} Do Traffic Forecast Intervals\\[4pt] Stay Honest?\par}
-\vspace{0.5cm}
-{\Large A Multi-Year Study of Calibrated Probabilistic\\ Traffic Forecasting on LargeST San Diego\par}
-\vspace{0.4cm}
-{\color{navy}\rule{\linewidth}{1.2pt}\par}
-\vspace{1.8cm}
-{\sffamily\normalsize Project Report\par}
-\vspace{1.2cm}
-{\sffamily\Large\bfseries Vishal Kumar\par}
-\vspace{0.2cm}
-{\large Indian Institute of Technology Delhi\par}
-\vfill
-{\sffamily\large December 2026\par}
-\vspace{0.4cm}
-\end{titlepage}
-
-%======================== abstract ========================
-\thispagestyle{fancy}
-\begin{center}{\sffamily\Large\bfseries\color{navy} Abstract}\end{center}
-\vspace{2pt}
-\noindent Traffic forecasts are increasingly expected to come with prediction intervals, but an interval is only useful if
+\begin{abstract}
+\noindent
+Traffic forecasts are increasingly expected to come with prediction intervals, but an interval is only useful if
 its stated confidence is honest, and a deployed forecaster must stay honest for years while traffic changes.
 We study this on the San Diego subset of the LargeST benchmark (716 freeway sensors). Models are trained on 2017
 and then used untouched for 26 months (January 2018 -- February 2020), forecasting 15 minutes to 3 hours ahead
@@ -87,31 +46,10 @@ fixed split-conformal correction goes stale. (iii) The road graph adds little: g
 STID's sensor embeddings, and our graph-pooled variant of ACI improves per-sensor ACI by at most about 1\%. The
 best forecaster, a combination of both seasonal-input networks with LightGBM, reaches a 3-hour MAE of 15.97 and a
 90\% interval score of 98.1. All differences we report as findings hold under a week-block bootstrap.
+\end{abstract}
 
-\vspace{8pt}
-\noindent{\sffamily\bfseries\color{navy} Keywords:} traffic forecasting, probabilistic forecasting, conformal
-prediction, distribution shift, graph neural networks, LargeST.
-
-\vspace{14pt}
-\begin{tcolorbox}[colback=navy!4,colframe=navy,boxrule=0.6pt,arc=2pt,fonttitle=\sffamily\bfseries,
-  title={Key findings (test January 2018 -- February 2020, 3 hours ahead)}]
-\begin{itemize}[leftmargin=1.2em]
-\item \textbf{Seasonal inputs} (yesterday's and last week's traffic, holiday flags) cut the error of Graph
-WaveNet by 24\% and of STID by 25\%, beat LightGBM, and remove most drift.
-\item \textbf{Quantile tracking} is the best calibration method for every model and horizon: 90\% coverage,
-narrowest intervals, under 1\% of sensors badly served.
-\item \textbf{ACI-type methods} reach 90\% coverage but score worse than no calibration; \textbf{split CQR} goes
-stale; ignoring the feedback delay overstates ACI by 3--5\%.
-\item \textbf{The road graph adds little}; our graph-pooled ACI gains at most about 1\%.
-\item \textbf{Best forecaster:} both seasonal-input networks combined with LightGBM, MAE 15.97, 90\% interval
-score 98.1.
-\end{itemize}
-\end{tcolorbox}
+\setcounter{tocdepth}{1}\tableofcontents
 \newpage
-\setcounter{tocdepth}{1}
-{\hypersetup{linkcolor=black}\tableofcontents}
-\newpage
-
 
 %=====================================================================
 \section{Introduction}
