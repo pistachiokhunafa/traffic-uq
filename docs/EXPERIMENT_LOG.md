@@ -5,6 +5,19 @@ D = data steps, E1 forward decay, E2 COVID break, E3 repair strategies, E4 more 
 
 ---
 
+## 2026-12-07 · M3, M4: 3-model combination is the best forecaster
+- **Ran:** M3 (CPU, 0.8 h) and M4 (CPU, 0.9 h), all steps exit 0. Weights on validation: STID+seas & LGBM 0.7–0.8
+  STID; GWNet+seas vs STID+seas ~0.5 (0.3–0.4 GWNet at h=12), then 0.8–0.9 networks vs LightGBM.
+- **3 h results (3 seeds):** MAE / CRPS / raw cov / Winkler raw / Winkler QT
+  - 3-model (GWNet+seas, STID+seas, LGBM): **15.97 / 9.61 / 0.909 / 99.1 / 98.1**
+  - STID+seas & LGBM: 16.27 / 9.81 / 0.904 / 101.2 / 99.9
+  - (GWNet+seas & LGBM, 2 seeds: 16.30 / 9.82 / 0.905 / 101.2 / 100.3)
+- **Bootstrap** (added to `tables/bootstrap_ci.csv`): 3-model − GWNet+seas & LGBM: MAE −0.32 [−0.39, −0.26], QT
+  −2.26 [−2.89, −1.71]; 3-model − STID+seas & LGBM: QT −1.85 [−2.07, −1.65]; STID+seas & LGBM vs GWNet+seas & LGBM:
+  all n.s. (tied). QT vs raw significant for both new combinations at all horizons. Graph ACI: −1.1% (sig.) for
+  STID+seas & LGBM, +0.4% (borderline sig., worse) for the 3-model combination.
+- Figures now show the 3-model combination instead of GWNet+seas & LGBM. Reports 04/05 updated (05: new 5.1b).
+
 ## 2026-12-06 · M3, M4 launched: STID+seas & LightGBM, and the 3-model combination
 - **M3** (CPU): quantile averaging STID+seas s0-2 with LightGBM (P1/P2 predictions), one weight per horizon on
   validation; full scoring (score_conformal) + per-day scores (score_daily) for the bootstrap.

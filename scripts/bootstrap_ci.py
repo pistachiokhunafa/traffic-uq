@@ -18,7 +18,8 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-MODELS = ["gwnet", "stid", "gwnet_seas", "stid_seas", "lgbm_quantile", "gwnet_seas+lgbm", "seasonal_naive"]
+MODELS = ["gwnet", "stid", "gwnet_seas", "stid_seas", "lgbm_quantile", "gwnet_seas+lgbm", "stid_seas+lgbm",
+          "gwnet_seas+stid_seas+lgbm", "seasonal_naive"]
 
 
 def label(cfg: dict) -> str:
@@ -50,7 +51,9 @@ def comparisons(models: set[str]) -> list[tuple]:
             c.append(("quantile tracking vs uncalibrated", (m, "qt_node"), (m, "raw"), "winkler", h))
     for m in [x for x in MODELS if x in models]:
         c.append(("graph-pooled ACI vs per-sensor ACI", (m, "graph_aci"), (m, "aci_node"), "winkler", 12))
-    for a, b in (("stid_seas", "gwnet_seas"), ("gwnet_seas+lgbm", "gwnet_seas"), ("gwnet_seas", "lgbm_quantile")):
+    for a, b in (("stid_seas", "gwnet_seas"), ("gwnet_seas+lgbm", "gwnet_seas"), ("gwnet_seas", "lgbm_quantile"),
+                 ("stid_seas+lgbm", "stid_seas"), ("stid_seas+lgbm", "gwnet_seas+lgbm"),
+                 ("gwnet_seas+stid_seas+lgbm", "gwnet_seas+lgbm"), ("gwnet_seas+stid_seas+lgbm", "stid_seas+lgbm")):
         if a in models and b in models:
             c.append(("model vs model", (a, "raw"), (b, "raw"), "ae", 12))
             c.append(("model vs model", (a, "qt_node"), (b, "qt_node"), "winkler", 12))

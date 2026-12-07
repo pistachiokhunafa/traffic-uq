@@ -19,8 +19,9 @@ Six findings, all on the main test period (January 2018 – February 2020, COVID
 4. **Graph-pooled ACI** (our pooling of coverage errors over neighbouring sensors) improves per-sensor ACI by
    at most about 1% at 3 h, and is 3% worse for GWNet + seasonal inputs. ACI-type methods reach 90% coverage but with
    intervals so wide that they score worse than the uncalibrated model.
-5. **Combining GWNet + seasonal inputs with LightGBM is best overall**, but only 1–3% better than the GWNet
-   model alone (3 h interval score 100.3 vs 103.4).
+5. **Averaging GWNet + seasonal, STID + seasonal and LightGBM is best overall** (3 h MAE 15.97, interval
+   score 98.1), significantly better than any 2-model combination (about 2%) and 5% better than GWNet +
+   seasonal alone.
 6. **Without updates, forecasts drift.** GWNet's 3 h error grows from 21.4 (2018) to 23.9 (2019). Retraining once
    a year restores it (21.6), and retraining and calibration add up. The seasonal inputs give a larger gain than
    retraining.
@@ -91,7 +92,9 @@ every miss (lower is better). Intervals are clipped to [0, the sensor's training
 | GWNet (3 seeds) | 12.7 / 16.7 / 21.9 | 73.2 / 98.1 / 127.9 | 0.859 |
 | STID (3 seeds) | 12.8 / 16.6 / 22.0 | 73.9 / 98.0 / 129.8 | 0.877 |
 | Seasonal-naive | 23.7 at every horizon | 146.6 / 163.1 / 178.1 | 0.879 |
-| **GWNet + seasonal combined with LightGBM** (2 seeds) | **11.7 / 14.1 / 16.3** | **67.8 / 84.8 / 100.3** | 0.905 |
+| GWNet + seasonal combined with LightGBM (2 seeds) | 11.7 / 14.1 / 16.3 | 67.8 / 84.8 / 100.3 | 0.905 |
+| STID + seasonal combined with LightGBM (3 seeds) | 11.7 / 14.1 / 16.3 | 68.1 / 84.8 / 99.9 | 0.904 |
+| **GWNet + STID (seasonal) & LightGBM** (3 seeds) | **11.5 / 13.8 / 16.0** | **67.0 / 83.2 / 98.1** | 0.909 |
 
 STID + seasonal inputs is the best single model, slightly ahead of GWNet + seasonal inputs at every horizon, at
 about 60% of the training time and without graph convolution.
@@ -100,7 +103,8 @@ about 60% of the training time and without graph convolution.
 on the validation month (GWNet weight 0.6–0.8), gives the best results overall: 1–3% better than GWNet + seasonal
 inputs alone (3 h MAE 16.3 vs 16.75; interval score after quantile tracking 100.3 vs 103.4), and the uncalibrated
 combination already covers 90.5% at 3 h. The gain is small because both models now use the same seasonal
-information.
+information. Averaging the two networks (GWNet and STID, about 50/50) before adding LightGBM (10–20%) gives the
+best forecaster; STID + seasonal with LightGBM ties with GWNet + seasonal with LightGBM.
 
 ### 4.2 Calibration methods
 

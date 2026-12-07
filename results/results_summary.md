@@ -51,6 +51,9 @@ CRPS h=12: GWNet + seasonal 10.2, LightGBM 11.0, GWNet 13.3. Sensors > 5 pp unde
 GWNet + seasonal 8.7% (2018) / 14.0% (2019) vs GWNet 20.6% / 32.9%.
 E3 yearly retrain (GWNet seed 0, T1): see EXPERIMENT_LOG (2019 MAE h=12 23.9 -> 21.6).
 
+**Best forecaster (2026-12-07, M4):** GWNet+seas & STID+seas & LightGBM, 3 seeds: MAE h=1/4/12 11.54 / 13.76 / 15.97;
+Winkler QT 67.0 / 83.2 / 98.1 (raw 99.1, cov 0.909). STID+seas & LightGBM (M3): 11.69 / 14.05 / 16.27; QT 68.1 / 84.8 / 99.9.
+
 **Bootstrap 95% CIs (2026-12-06, `tables/bootstrap_ci.csv`):** QT beats raw for all models and horizons (21/21
 significant); graph-pooled ACI vs per-sensor ACI −0.3 to −1.1% for 6 models (significant), +3.0% for GWNet+seas
 (significant, worse); combination − GWNet+seas at 3 h: QT −3.06 [−3.67, −2.41]; STID+seas vs GWNet+seas within

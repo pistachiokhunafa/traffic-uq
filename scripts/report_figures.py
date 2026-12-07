@@ -21,7 +21,7 @@ import pandas as pd  # noqa: E402
 # fixed categorical order and colours (slots 1-6, never cycled); seasonal-naive = grey reference line
 MODELS = [("gwnet_seas", "GWNet + seasonal inputs"), ("stid_seas", "STID + seasonal inputs"),
           ("lgbm_quantile", "LightGBM"), ("gwnet", "GWNet"), ("stid", "STID"),
-          ("gwnet_seas+lgbm", "GWNet + seasonal & LightGBM, combined")]
+          ("gwnet_seas+stid_seas+lgbm", "GWNet + STID (seasonal) & LightGBM, combined")]
 COLOURS = ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17"]
 REF = ("seasonal_naive", "seasonal-naive (last week)", "#8c8c8c")
 METHODS = [("raw", "uncalibrated"), ("split_node", "split CQR (per sensor)"), ("aci_node", "ACI (per sensor)"),

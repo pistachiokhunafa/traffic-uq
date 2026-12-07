@@ -10,10 +10,11 @@
 - **Task:** forecast traffic flow at 716 freeway sensors 15 min to 3 h ahead, with 90% prediction intervals that
   really cover 90% of the time.
 - **Setup:** train on 2017, test on January 2018 – February 2020 without ever touching the model again.
-- **Best forecaster:** GWNet with our new "seasonal" inputs, averaged with LightGBM. **Best single model:** STID
-  with the seasonal inputs (3 h error 16.6, slightly ahead of GWNet + seasonal at 16.75, and about 40% cheaper).
-  - 3 h-ahead median error: **16.3**. Plain GWNet: 21.9; last-week baseline: 23.7.
-  - 3 h interval score: **100.3**. Plain GWNet: 127.9.
+- **Best forecaster:** all three good models averaged: GWNet + seasonal inputs, STID + seasonal inputs and
+  LightGBM (section 5.1b). **Best single model:** STID with the seasonal inputs (3 h error 16.6, level with
+  GWNet + seasonal at 16.75, and about 40% cheaper).
+  - 3 h-ahead median error: **15.97**. Plain GWNet: 21.9; last-week baseline: 23.7.
+  - 3 h interval score: **98.1**. Plain GWNet: 127.9.
 - **Biggest win:** the seasonal inputs, i.e. giving the neural nets yesterday's and last week's traffic around each
   forecast time, plus holiday flags. This cut the 3 h error by 23% for GWNet and 24% for STID. Everything else is
   small next to this.
@@ -189,7 +190,9 @@ MAE (in LargeST flow units, lower is better), mean over seeds:
 
 | model | 15 min | 30 min | 1 h | 3 h |
 |---|---|---|---|---|
-| **GWNet + seasonal & LightGBM** | **11.66** | **12.89** | **14.07** | **16.30** |
+| **GWNet + STID (seasonal) & LightGBM** (3-model combination) | **11.54** | **12.63** | **13.76** | **15.97** |
+| GWNet + seasonal & LightGBM | 11.66 | 12.89 | 14.07 | 16.30 |
+| STID + seasonal & LightGBM | 11.69 | 12.82 | 14.05 | 16.27 |
 | **STID + seasonal inputs** (best single model) | 11.80 | 12.91 | 14.17 | 16.60 |
 | GWNet + seasonal inputs | 11.86 | 13.05 | 14.29 | 16.75 |
 | LightGBM | 12.57 | 14.22 | 15.82 | 17.93 |
@@ -226,11 +229,41 @@ Observations:
   (3 h: 16.60 vs 16.75), at about 60% of the training time and without any graph convolution. The seasonal inputs
   cut STID's 3 h error by 24% (22.0 → 16.6). With the plain inputs too, GWNet and STID were tied: the graph
   doesn't help either way.
-- We haven't combined STID + seas with LightGBM yet; it would likely land around the GWNet combination.
+- Combinations are covered in 5.1b.
 - **Seed spread at 3 h (MAE standard deviation):**
   - GWNet 0.78. One seed trained the full 50 epochs, the others stopped earlier, so it's sensitive to training
     length.
   - STID 0.06; GWNet + seas 0.09 (3 seeds; 16.84 / 16.75 / 16.65); STID + seas 0.27 (3 seeds); combination 0.02.
+
+### 5.1b Combining models
+
+All combinations average the models' quantiles, with one weight per horizon chosen on the November validation
+month (pinball loss). The 3-model version first averages GWNet + seas and STID + seas (same seed), then averages
+that with LightGBM. 3 seeds each, except GWNet + seas & LightGBM (2 seeds).
+
+| 3 h ahead | MAE | CRPS | raw 90% cov | interval score raw | after QT | seed std (QT) |
+|---|---|---|---|---|---|---|
+| **GWNet + STID (seas) & LightGBM** | **15.97** | **9.61** | 0.909 | **99.1** | **98.1** | 0.26 |
+| STID + seas & LightGBM | 16.27 | 9.81 | 0.904 | 101.2 | 99.9 | 0.61 |
+| GWNet + seas & LightGBM | 16.30 | 9.82 | 0.905 | 101.2 | 100.3 | 0.16 |
+| STID + seas alone | 16.60 | 10.03 | 0.889 | 103.9 | 102.5 | 0.75 |
+| GWNet + seas alone | 16.75 | 10.13 | 0.886 | 104.6 | 103.4 | 0.48 |
+
+Interval score after QT at 15 min / 30 min / 1 h: 67.0 / 75.0 / 83.2 for the 3-model combination (GWNet + seas &
+LightGBM: 67.8 / 76.3 / 84.8).
+
+- **Weights chosen:** GWNet vs STID about 50/50 (STID slightly more at 3 h, 0.3–0.4 GWNet). The two-network
+  average then gets 80–90% vs 10–20% for LightGBM. STID + seas & LightGBM: 70–80% STID.
+- **The 3-model combination is the best forecaster overall**, and significantly better than both 2-model
+  combinations (bootstrap, 5.8): 3 h MAE −0.32 and interval score −2.3 vs GWNet + seas & LightGBM.
+  Averaging two different networks helps more than adding LightGBM, because their errors are less alike.
+- **STID + seas & LightGBM ties with GWNet + seas & LightGBM** (no significant difference). Since STID is cheaper,
+  it's the better 2-model choice.
+- Uncalibrated coverage of the combinations is already 0.90–0.91, so calibration adds only about 1%; quantile
+  tracking is still the best method for every combination. Sensors more than 5 points under target at 3 h, raw:
+  1.7% / 5.0% (2018 / 2019) for the 3-model combination; 0.3% / 0.4% after QT.
+- Graph-pooled ACI: −1.1% vs per-sensor ACI for STID + seas & LightGBM (significant), but +0.4% (barely
+  significant, worse) for the 3-model combination.
 
 ### 5.2 Calibration methods
 
@@ -450,6 +483,10 @@ So graph pooling gives a **real but small** improvement (0.3–1.1%) for 6 of 7 
 | STID + seas − GWNet + seas | −0.15 (−0.9%) [−0.27, −0.04] sig. | −0.91 (−0.9%) [−1.70, −0.13] sig. | −0.78 (−0.7%) [−1.67, +0.12] **not sig.** |
 | combination − GWNet + seas | −0.45 (−2.7%) [−0.54, −0.36] sig. | −3.06 (−3.0%) [−3.67, −2.41] sig. | −3.44 (−3.3%) [−4.14, −2.68] sig. |
 | GWNet + seas − LightGBM | −1.18 (−6.6%) [−1.46, −0.92] sig. | −10.1 (−8.9%) [−13.0, −7.7] sig. | −11.2 (−9.7%) [−14.7, −8.3] sig. |
+| STID + seas & LGBM − STID + seas | −0.33 (−2.0%) [−0.39, −0.27] sig. | −2.56 (−2.5%) [−3.04, −2.14] sig. | −2.65 (−2.6%) [−3.24, −2.17] sig. |
+| STID + seas & LGBM − GWNet + seas & LGBM | −0.02 (−0.1%) [−0.10, +0.05] n.s. | −0.40 (−0.4%) [−1.11, +0.21] n.s. | +0.01 (0.0%) [−0.73, +0.69] n.s. |
+| 3-model − GWNet + seas & LGBM | −0.32 (−2.0%) [−0.39, −0.26] sig. | −2.26 (−2.2%) [−2.89, −1.71] sig. | −2.13 (−2.1%) [−2.79, −1.55] sig. |
+| 3-model − STID + seas & LGBM | −0.30 (−1.8%) [−0.34, −0.27] sig. | −1.85 (−1.9%) [−2.07, −1.65] sig. | −2.14 (−2.1%) [−2.38, −1.90] sig. |
 
 **Split CQR vs quantile tracking, 3 h:** split CQR is significantly worse for every model, by 6.4–7.8% (10.6% for
 seasonal-naive); all intervals far from 0.
@@ -480,7 +517,7 @@ Caveats, so these aren't over-read:
 - **Predict-only mode** for neural nets and LightGBM: reload a saved model and only produce predictions. Built
   after a run lost its predictions.
 - **Combination script** (`scripts/combine_runs.py`): handles models split over several run folders. Generic, so
-  STID + seas could be combined the same way (not done yet).
+  STID + seas was combined the same way (M3), and nested for the 3-model combination (M4).
 - **Bootstrap scripts:** `scripts/score_daily.py` (per-day sums; same tuning code as the main scoring) and
   `scripts/bootstrap_ci.py` (paired day-block bootstrap); re-scoring took about 40 CPU-minutes for 17 runs.
 - **Trim script** (`scripts/trim_run_test.py`): cuts a run's test predictions to a date range, used to shrink
@@ -528,15 +565,14 @@ on GPU) and scored (N7d); it agrees with the other two seeds.
 ## 10. Where this leaves us
 
 - For a forecaster that has to run untouched for two years, the recipe that worked here is: give the network
-  **last week's and yesterday's traffic around the target time**, optionally average it with LightGBM, and wrap
-  it in **per-sensor quantile tracking**.
+  **last week's and yesterday's traffic around the target time**, average two different networks (GWNet and
+  STID) with a little LightGBM, and wrap it in **per-sensor quantile tracking**.
 - That gives 90% coverage for essentially every sensor, the narrowest intervals, and almost no drift.
 - STID with the seasonal inputs is the best single model and cheaper than GWNet, so the graph convolution is
   not needed for this.
 - If a plain model has to be used, **fine-tune it every month**; that beats yearly retraining clearly.
 - The road graph, fancier ACI variants and yearly retraining all helped less than that, or not at all.
 - **Open next steps:**
-  - Combine STID + seas with LightGBM too.
   - Monthly fine-tuning of the seasonal-input models.
   - Train GWNet + seas longer than 50 epochs.
   - Optionally cross-check our conformal code against MAPIE.
