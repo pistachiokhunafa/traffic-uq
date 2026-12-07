@@ -5,6 +5,12 @@ D = data steps, E1 forward decay, E2 COVID break, E3 repair strategies, E4 more 
 
 ---
 
+## 2026-12-07 · S14 done (STID+seas monthly fine-tune, 12 min GPU); N8 scoring launched
+- **S14** (T4): COMPLETE, 12.2 min (25 fine-tunes ~26 s each + 68 s prediction), far below the 30-35 min estimate
+  (the plain-STID timing scaled by the per-epoch ratio overestimated it). Fine-tune lr 2e-4 (base 2e-3 x 0.1).
+  Fine-tune pinball falls within each month (e.g. 2018-02: 4.33 -> 4.03); monthly test pinball 3.86-4.87.
+- **N8** (CPU) pushed: full scoring + per-day scores of ft_stid_seas_E1_s0.
+
 ## 2026-12-07 · S14 launched: monthly fine-tune of STID + seasonal inputs (seed 0)
 - User asked to use the remaining ~50 min of GPU quota. Measured S9 fine-tune times: plain STID 12 min, plain
   GWNet 51 min; seasonal STID trains ~2.6x slower per epoch -> ~30-35 min; seasonal GWNet ~50+ min (does not fit;

@@ -188,3 +188,6 @@ Analysis code written: `scripts/stitch_runs.py` (E3 yearly-retrain assembly), `s
 
 ### 2026-12-07 08:40 IST
 - Running: S14 (GPU, STID+seas monthly fine-tune, ~35-40 min; uses the last of this week's GPU quota).
+
+### 2026-12-07
+- Done: S14 (GPU 12 min; roughly 35 min of quota left this week). Running: N8 (CPU scoring).
