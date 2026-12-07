@@ -197,3 +197,6 @@ Analysis code written: `scripts/stitch_runs.py` (E3 yearly-retrain assembly), `s
 
 ### 2026-12-07 10:15 IST
 - Done: week-block bootstrap, holiday and hour-of-day analyses. Queued: S15 (GPU). Next: N9 after S15.
+
+### 2026-12-07 13:20 IST
+- S15 sat QUEUED ~4 h; user deleted it; re-pushed 13:18 (P100 request -> T4), QUEUED again at 13:21. If it stays queued: drop seeds 1-2 for this week.
