@@ -8,6 +8,7 @@ drawn days in every resample. Reported: observed difference A - B (negative = A 
 interval, and "significant" only when the interval excludes 0.
 
 Usage: python bootstrap_ci.py --in DIR [DIR ...] --out results/tables/bootstrap_ci.csv [--n 1000] [--seed 0]
+       [--block day|week]   (week: resample whole Monday-Sunday weeks, ~113 blocks)
 """
 from __future__ import annotations
 
@@ -83,14 +84,24 @@ def main() -> None:
     p.add_argument("--out", required=True)
     p.add_argument("--n", type=int, default=1000)
     p.add_argument("--seed", type=int, default=0)
+    p.add_argument("--block", choices=["day", "week"], default="day",
+                   help="resampling unit: single days, or whole Monday-Sunday weeks (keeps within-week correlation)")
     a = p.parse_args()
     g = load(a.inp)
     days = np.array(sorted(g.date.unique()))
     D = len(days)
     rng = np.random.default_rng(a.seed)
-    draws = rng.integers(0, D, size=(a.n, D))
-    W = np.zeros((a.n, D))                                            # how often each day is drawn
-    np.add.at(W, (np.repeat(np.arange(a.n), D), draws.ravel()), 1.0)
+    if a.block == "day":
+        block_of_day = np.arange(D)
+    else:                                                             # Monday-based calendar weeks
+        dd = pd.to_datetime(days)
+        monday = dd - pd.to_timedelta(dd.day_of_week, unit="D")
+        block_of_day = pd.factorize(monday)[0]
+    B = block_of_day.max() + 1
+    draws = rng.integers(0, B, size=(a.n, B))                         # B blocks drawn with replacement
+    Wb = np.zeros((a.n, B))                                           # how often each block is drawn
+    np.add.at(Wb, (np.repeat(np.arange(a.n), B), draws.ravel()), 1.0)
+    W = Wb[:, block_of_day]                                           # -> weight of each day
 
     def series(model, method, h, metric):
         x = g[(g.model == model) & (g.method == method) & (g.h == h)].set_index("date").reindex(days)
@@ -109,14 +120,14 @@ def main() -> None:
                      "minutes": h * 15, "value_a": va, "value_b": vb, "diff": va - vb,
                      "diff_pct": 100 * (va - vb) / vb, "ci95_lo": lo, "ci95_hi": hi,
                      "significant": bool(lo > 0 or hi < 0), "seeds_a": ka, "seeds_b": kb, "n_days": D,
-                     "n_resamples": a.n, "rng_seed": a.seed})
+                     "n_resamples": a.n, "rng_seed": a.seed, "block": a.block, "n_blocks": int(B)})
     out = pd.DataFrame(rows)
     Path(a.out).parent.mkdir(parents=True, exist_ok=True)
     out.to_csv(a.out, index=False, float_format="%.4f")
     with pd.option_context("display.width", 250, "display.max_rows", 200):
         print(out[["comparison", "model_a", "method_a", "model_b", "method_b", "metric", "minutes", "diff",
                    "diff_pct", "ci95_lo", "ci95_hi", "significant"]].round(3).to_string(index=False))
-    print(f"{D} days ({days[0]} .. {days[-1]}), {a.n} resamples, seed {a.seed}")
+    print(f"{D} days ({days[0]} .. {days[-1]}), {B} {a.block} blocks, {a.n} resamples, seed {a.seed}")
 
 
 if __name__ == "__main__":

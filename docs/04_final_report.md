@@ -134,6 +134,16 @@ seasonal inputs differ by less than their seed spread and are treated as tied. I
 variability only and ignore day-to-day correlation, so they are probably somewhat narrow
 (`results/tables/bootstrap_ci.csv`).
 
+Resampling whole weeks instead of days widens the intervals by about 14%; 69 of 77 comparisons stay significant
+(72 with days), and only the three borderline ones change (`results/tables/bootstrap_ci_week.csv`).
+
+**Holidays and time of day.** All models are 40–100% worse on the 29 test holidays (3 h), and calibrated
+intervals under-cover there (0.80–0.89). The holiday flags reduce the holiday error of STID by 30% but do not close
+the gap. Days just after a holiday ("echo" days) carry holiday traffic into the seasonal inputs and are a new weak
+spot. Monthly fine-tuning unlearns holidays (STID + seasonal: 38.8 vs 29.5 holiday MAE). Quantile tracking reaches
+90% on average but 0.87–0.88 at night for the best model, because it keeps one correction per sensor, not per
+hour (`results/figures/fig_hourly_coverage.png`).
+
 ### 4.3 Keeping the model up to date
 
 ![repair strategies](../results/figures/fig_repair_by_year.png)

@@ -1,0 +1,78 @@
+comparison,model_a,method_a,model_b,method_b,metric,h,minutes,value_a,value_b,diff,diff_pct,ci95_lo,ci95_hi,significant,seeds_a,seeds_b,n_days,n_resamples,rng_seed,block,n_blocks
+quantile tracking vs uncalibrated,gwnet,qt_node,gwnet,raw,interval score (90%),1,15,73.2369,73.8245,-0.5876,-0.7960,-0.6124,-0.5645,True,3,3,790,1000,0,week,113
+quantile tracking vs uncalibrated,gwnet,qt_node,gwnet,raw,interval score (90%),4,60,98.0849,100.8143,-2.7294,-2.7074,-2.8867,-2.5666,True,3,3,790,1000,0,week,113
+quantile tracking vs uncalibrated,gwnet,qt_node,gwnet,raw,interval score (90%),12,180,127.9186,138.9813,-11.0627,-7.9599,-11.8684,-10.2175,True,3,3,790,1000,0,week,113
+quantile tracking vs uncalibrated,stid,qt_node,stid,raw,interval score (90%),1,15,73.9132,74.5628,-0.6496,-0.8712,-0.6859,-0.6139,True,3,3,790,1000,0,week,113
+quantile tracking vs uncalibrated,stid,qt_node,stid,raw,interval score (90%),4,60,98.0317,100.5807,-2.5489,-2.5342,-2.7252,-2.3769,True,3,3,790,1000,0,week,113
+quantile tracking vs uncalibrated,stid,qt_node,stid,raw,interval score (90%),12,180,129.7560,138.8509,-9.0949,-6.5501,-9.9197,-8.2700,True,3,3,790,1000,0,week,113
+quantile tracking vs uncalibrated,gwnet_seas,qt_node,gwnet_seas,raw,interval score (90%),1,15,68.6557,69.0873,-0.4316,-0.6247,-0.4521,-0.4144,True,3,3,790,1000,0,week,113
+quantile tracking vs uncalibrated,gwnet_seas,qt_node,gwnet_seas,raw,interval score (90%),4,60,86.2778,86.8942,-0.6164,-0.7094,-0.6600,-0.5754,True,3,3,790,1000,0,week,113
+quantile tracking vs uncalibrated,gwnet_seas,qt_node,gwnet_seas,raw,interval score (90%),12,180,103.3913,104.6499,-1.2587,-1.2027,-1.5582,-0.9871,True,3,3,790,1000,0,week,113
+quantile tracking vs uncalibrated,stid_seas,qt_node,stid_seas,raw,interval score (90%),1,15,68.7237,69.1278,-0.4042,-0.5847,-0.4270,-0.3835,True,3,3,790,1000,0,week,113
+quantile tracking vs uncalibrated,stid_seas,qt_node,stid_seas,raw,interval score (90%),4,60,85.7163,86.3282,-0.6119,-0.7088,-0.6847,-0.5527,True,3,3,790,1000,0,week,113
+quantile tracking vs uncalibrated,stid_seas,qt_node,stid_seas,raw,interval score (90%),12,180,102.4803,103.8669,-1.3866,-1.3350,-1.7568,-1.0797,True,3,3,790,1000,0,week,113
+quantile tracking vs uncalibrated,lgbm_quantile,qt_node,lgbm_quantile,raw,interval score (90%),1,15,74.1545,74.6977,-0.5431,-0.7271,-0.5909,-0.4981,True,1,1,790,1000,0,week,113
+quantile tracking vs uncalibrated,lgbm_quantile,qt_node,lgbm_quantile,raw,interval score (90%),4,60,96.0413,97.3464,-1.3051,-1.3406,-1.5880,-1.0489,True,1,1,790,1000,0,week,113
+quantile tracking vs uncalibrated,lgbm_quantile,qt_node,lgbm_quantile,raw,interval score (90%),12,180,113.5249,115.8774,-2.3526,-2.0302,-3.0988,-1.6648,True,1,1,790,1000,0,week,113
+quantile tracking vs uncalibrated,gwnet_seas+lgbm,qt_node,gwnet_seas+lgbm,raw,interval score (90%),1,15,67.7902,68.1496,-0.3593,-0.5273,-0.3857,-0.3371,True,2,2,790,1000,0,week,113
+quantile tracking vs uncalibrated,gwnet_seas+lgbm,qt_node,gwnet_seas+lgbm,raw,interval score (90%),4,60,84.8374,85.2757,-0.4383,-0.5140,-0.4636,-0.4113,True,2,2,790,1000,0,week,113
+quantile tracking vs uncalibrated,gwnet_seas+lgbm,qt_node,gwnet_seas+lgbm,raw,interval score (90%),12,180,100.3293,101.2057,-0.8764,-0.8660,-1.0336,-0.7315,True,2,2,790,1000,0,week,113
+quantile tracking vs uncalibrated,stid_seas+lgbm,qt_node,stid_seas+lgbm,raw,interval score (90%),1,15,68.1172,68.5242,-0.4070,-0.5940,-0.4312,-0.3866,True,3,3,790,1000,0,week,113
+quantile tracking vs uncalibrated,stid_seas+lgbm,qt_node,stid_seas+lgbm,raw,interval score (90%),4,60,84.7889,85.4060,-0.6171,-0.7226,-0.6567,-0.5767,True,3,3,790,1000,0,week,113
+quantile tracking vs uncalibrated,stid_seas+lgbm,qt_node,stid_seas+lgbm,raw,interval score (90%),12,180,99.9250,101.2136,-1.2887,-1.2732,-1.4585,-1.1206,True,3,3,790,1000,0,week,113
+quantile tracking vs uncalibrated,gwnet_seas+stid_seas+lgbm,qt_node,gwnet_seas+stid_seas+lgbm,raw,interval score (90%),1,15,66.9862,67.4285,-0.4423,-0.6560,-0.4724,-0.4173,True,3,3,790,1000,0,week,113
+quantile tracking vs uncalibrated,gwnet_seas+stid_seas+lgbm,qt_node,gwnet_seas+stid_seas+lgbm,raw,interval score (90%),4,60,83.1967,83.7060,-0.5093,-0.6084,-0.5418,-0.4755,True,3,3,790,1000,0,week,113
+quantile tracking vs uncalibrated,gwnet_seas+stid_seas+lgbm,qt_node,gwnet_seas+stid_seas+lgbm,raw,interval score (90%),12,180,98.0747,99.0770,-1.0023,-1.0116,-1.1325,-0.8738,True,3,3,790,1000,0,week,113
+quantile tracking vs uncalibrated,seasonal_naive,qt_node,seasonal_naive,raw,interval score (90%),1,15,146.6385,193.3782,-46.7397,-24.1701,-56.9950,-37.3790,True,1,1,790,1000,0,week,113
+quantile tracking vs uncalibrated,seasonal_naive,qt_node,seasonal_naive,raw,interval score (90%),4,60,163.0890,193.3680,-30.2790,-15.6587,-39.6456,-21.7102,True,1,1,790,1000,0,week,113
+quantile tracking vs uncalibrated,seasonal_naive,qt_node,seasonal_naive,raw,interval score (90%),12,180,178.0893,193.3174,-15.2281,-7.8772,-20.8331,-10.4041,True,1,1,790,1000,0,week,113
+quantile tracking vs uncalibrated,stid_seas@ft,qt_node,stid_seas@ft,raw,interval score (90%),1,15,67.2804,67.4162,-0.1358,-0.2015,-0.1594,-0.1151,True,1,1,790,1000,0,week,113
+quantile tracking vs uncalibrated,stid_seas@ft,qt_node,stid_seas@ft,raw,interval score (90%),4,60,84.5815,84.8233,-0.2417,-0.2850,-0.3484,-0.1450,True,1,1,790,1000,0,week,113
+quantile tracking vs uncalibrated,stid_seas@ft,qt_node,stid_seas@ft,raw,interval score (90%),12,180,103.9215,104.7935,-0.8719,-0.8321,-1.3324,-0.4455,True,1,1,790,1000,0,week,113
+graph-pooled ACI vs per-sensor ACI,gwnet,graph_aci,gwnet,aci_node,interval score (90%),12,180,142.9977,143.7027,-0.7050,-0.4906,-1.3597,-0.0418,True,3,3,790,1000,0,week,113
+graph-pooled ACI vs per-sensor ACI,stid,graph_aci,stid,aci_node,interval score (90%),12,180,144.5903,145.1026,-0.5122,-0.3530,-1.1382,0.1506,False,3,3,790,1000,0,week,113
+graph-pooled ACI vs per-sensor ACI,gwnet_seas,graph_aci,gwnet_seas,aci_node,interval score (90%),12,180,122.3463,118.7823,3.5640,3.0004,2.0357,5.2756,True,3,3,790,1000,0,week,113
+graph-pooled ACI vs per-sensor ACI,stid_seas,graph_aci,stid_seas,aci_node,interval score (90%),12,180,115.9231,117.2484,-1.3253,-1.1304,-1.7314,-0.9682,True,3,3,790,1000,0,week,113
+graph-pooled ACI vs per-sensor ACI,lgbm_quantile,graph_aci,lgbm_quantile,aci_node,interval score (90%),12,180,126.8741,128.0967,-1.2227,-0.9545,-1.7227,-0.7979,True,1,1,790,1000,0,week,113
+graph-pooled ACI vs per-sensor ACI,gwnet_seas+lgbm,graph_aci,gwnet_seas+lgbm,aci_node,interval score (90%),12,180,114.1197,115.4179,-1.2982,-1.1248,-1.7376,-0.9258,True,2,2,790,1000,0,week,113
+graph-pooled ACI vs per-sensor ACI,stid_seas+lgbm,graph_aci,stid_seas+lgbm,aci_node,interval score (90%),12,180,113.6571,114.9334,-1.2764,-1.1105,-1.7059,-0.9288,True,3,3,790,1000,0,week,113
+graph-pooled ACI vs per-sensor ACI,gwnet_seas+stid_seas+lgbm,graph_aci,gwnet_seas+stid_seas+lgbm,aci_node,interval score (90%),12,180,113.6050,113.1547,0.4503,0.3980,-0.2190,1.1548,False,3,3,790,1000,0,week,113
+graph-pooled ACI vs per-sensor ACI,seasonal_naive,graph_aci,seasonal_naive,aci_node,interval score (90%),12,180,186.9361,187.5805,-0.6444,-0.3436,-0.9568,-0.3831,True,1,1,790,1000,0,week,113
+graph-pooled ACI vs per-sensor ACI,stid_seas@ft,graph_aci,stid_seas@ft,aci_node,interval score (90%),12,180,118.0403,119.3264,-1.2861,-1.0778,-1.7079,-0.9201,True,1,1,790,1000,0,week,113
+model vs model,stid_seas,raw,gwnet_seas,raw,MAE,12,180,16.5983,16.7502,-0.1519,-0.9070,-0.2909,-0.0166,True,3,3,790,1000,0,week,113
+model vs model,stid_seas,qt_node,gwnet_seas,qt_node,interval score (90%),12,180,102.4803,103.3913,-0.9109,-0.8811,-1.9296,0.0338,False,3,3,790,1000,0,week,113
+model vs model,stid_seas,raw,gwnet_seas,raw,interval score (90%),12,180,103.8669,104.6499,-0.7830,-0.7482,-1.9275,0.2749,False,3,3,790,1000,0,week,113
+model vs model,gwnet_seas+lgbm,raw,gwnet_seas,raw,MAE,12,180,16.2961,16.7502,-0.4541,-2.7107,-0.5557,-0.3403,True,2,3,790,1000,0,week,113
+model vs model,gwnet_seas+lgbm,qt_node,gwnet_seas,qt_node,interval score (90%),12,180,100.3293,103.3913,-3.0619,-2.9615,-3.8106,-2.2600,True,2,3,790,1000,0,week,113
+model vs model,gwnet_seas+lgbm,raw,gwnet_seas,raw,interval score (90%),12,180,101.2057,104.6499,-3.4442,-3.2912,-4.3558,-2.5333,True,2,3,790,1000,0,week,113
+model vs model,gwnet_seas,raw,lgbm_quantile,raw,MAE,12,180,16.7502,17.9269,-1.1768,-6.5642,-1.5881,-0.8248,True,3,1,790,1000,0,week,113
+model vs model,gwnet_seas,qt_node,lgbm_quantile,qt_node,interval score (90%),12,180,103.3913,113.5249,-10.1336,-8.9264,-13.7860,-7.2356,True,3,1,790,1000,0,week,113
+model vs model,gwnet_seas,raw,lgbm_quantile,raw,interval score (90%),12,180,104.6499,115.8774,-11.2275,-9.6891,-15.4016,-7.8024,True,3,1,790,1000,0,week,113
+model vs model,stid_seas+lgbm,raw,stid_seas,raw,MAE,12,180,16.2722,16.5983,-0.3261,-1.9645,-0.3993,-0.2416,True,3,3,790,1000,0,week,113
+model vs model,stid_seas+lgbm,qt_node,stid_seas,qt_node,interval score (90%),12,180,99.9250,102.4803,-2.5554,-2.4935,-3.1659,-2.0255,True,3,3,790,1000,0,week,113
+model vs model,stid_seas+lgbm,raw,stid_seas,raw,interval score (90%),12,180,101.2136,103.8669,-2.6533,-2.5545,-3.4510,-1.9782,True,3,3,790,1000,0,week,113
+model vs model,stid_seas+lgbm,raw,gwnet_seas+lgbm,raw,MAE,12,180,16.2722,16.2961,-0.0239,-0.1469,-0.1245,0.0755,False,3,2,790,1000,0,week,113
+model vs model,stid_seas+lgbm,qt_node,gwnet_seas+lgbm,qt_node,interval score (90%),12,180,99.9250,100.3293,-0.4044,-0.4030,-1.1711,0.3186,False,3,2,790,1000,0,week,113
+model vs model,stid_seas+lgbm,raw,gwnet_seas+lgbm,raw,interval score (90%),12,180,101.2136,101.2057,0.0079,0.0078,-0.8069,0.7758,False,3,2,790,1000,0,week,113
+model vs model,gwnet_seas+stid_seas+lgbm,raw,gwnet_seas+lgbm,raw,MAE,12,180,15.9727,16.2961,-0.3234,-1.9848,-0.4225,-0.2364,True,3,2,790,1000,0,week,113
+model vs model,gwnet_seas+stid_seas+lgbm,qt_node,gwnet_seas+lgbm,qt_node,interval score (90%),12,180,98.0747,100.3293,-2.2546,-2.2472,-2.9603,-1.6244,True,3,2,790,1000,0,week,113
+model vs model,gwnet_seas+stid_seas+lgbm,raw,gwnet_seas+lgbm,raw,interval score (90%),12,180,99.0770,101.2057,-2.1287,-2.1034,-2.8593,-1.4704,True,3,2,790,1000,0,week,113
+model vs model,gwnet_seas+stid_seas+lgbm,raw,stid_seas+lgbm,raw,MAE,12,180,15.9727,16.2722,-0.2995,-1.8406,-0.3465,-0.2563,True,3,3,790,1000,0,week,113
+model vs model,gwnet_seas+stid_seas+lgbm,qt_node,stid_seas+lgbm,qt_node,interval score (90%),12,180,98.0747,99.9250,-1.8503,-1.8517,-2.1038,-1.5971,True,3,3,790,1000,0,week,113
+model vs model,gwnet_seas+stid_seas+lgbm,raw,stid_seas+lgbm,raw,interval score (90%),12,180,99.0770,101.2136,-2.1367,-2.1110,-2.4378,-1.8424,True,3,3,790,1000,0,week,113
+monthly fine-tune vs never updated,stid_seas@ft,raw,stid_seas#s0,raw,MAE,1,15,11.5758,11.7446,-0.1688,-1.4370,-0.1994,-0.1346,True,1,1,790,1000,0,week,113
+monthly fine-tune vs never updated,stid_seas@ft,qt_node,stid_seas#s0,qt_node,interval score (90%),1,15,67.2804,68.5160,-1.2356,-1.8034,-1.4156,-1.0412,True,1,1,790,1000,0,week,113
+monthly fine-tune vs never updated,stid_seas@ft,raw,stid_seas#s0,raw,MAE,4,60,13.8907,14.1169,-0.2262,-1.6022,-0.3311,-0.1112,True,1,1,790,1000,0,week,113
+monthly fine-tune vs never updated,stid_seas@ft,qt_node,stid_seas#s0,qt_node,interval score (90%),4,60,84.5815,85.6018,-1.0203,-1.1919,-1.8043,-0.1010,True,1,1,790,1000,0,week,113
+monthly fine-tune vs never updated,stid_seas@ft,raw,stid_seas#s0,raw,MAE,12,180,16.2967,16.6116,-0.3149,-1.8955,-0.5535,-0.0422,True,1,1,790,1000,0,week,113
+monthly fine-tune vs never updated,stid_seas@ft,qt_node,stid_seas#s0,qt_node,interval score (90%),12,180,103.9215,102.4872,1.4343,1.3995,-1.5113,4.9947,False,1,1,790,1000,0,week,113
+split CQR vs quantile tracking,gwnet,split_node,gwnet,qt_node,interval score (90%),12,180,137.5044,127.9186,9.5858,7.4937,8.5944,10.6231,True,3,3,790,1000,0,week,113
+split CQR vs quantile tracking,stid,split_node,stid,qt_node,interval score (90%),12,180,139.8958,129.7560,10.1398,7.8145,9.1584,11.1450,True,3,3,790,1000,0,week,113
+split CQR vs quantile tracking,gwnet_seas,split_node,gwnet_seas,qt_node,interval score (90%),12,180,110.0315,103.3913,6.6403,6.4225,5.7488,7.6106,True,3,3,790,1000,0,week,113
+split CQR vs quantile tracking,stid_seas,split_node,stid_seas,qt_node,interval score (90%),12,180,109.2390,102.4803,6.7586,6.5951,5.9269,7.6537,True,3,3,790,1000,0,week,113
+split CQR vs quantile tracking,lgbm_quantile,split_node,lgbm_quantile,qt_node,interval score (90%),12,180,121.7519,113.5249,8.2270,7.2469,7.2544,9.1946,True,1,1,790,1000,0,week,113
+split CQR vs quantile tracking,gwnet_seas+lgbm,split_node,gwnet_seas+lgbm,qt_node,interval score (90%),12,180,107.1418,100.3293,6.8124,6.7901,5.9145,7.7816,True,2,2,790,1000,0,week,113
+split CQR vs quantile tracking,stid_seas+lgbm,split_node,stid_seas+lgbm,qt_node,interval score (90%),12,180,106.6328,99.9250,6.7078,6.7128,5.8617,7.6136,True,3,3,790,1000,0,week,113
+split CQR vs quantile tracking,gwnet_seas+stid_seas+lgbm,split_node,gwnet_seas+stid_seas+lgbm,qt_node,interval score (90%),12,180,104.5999,98.0747,6.5252,6.6533,5.6709,7.4505,True,3,3,790,1000,0,week,113
+split CQR vs quantile tracking,seasonal_naive,split_node,seasonal_naive,qt_node,interval score (90%),12,180,196.9307,178.0893,18.8414,10.5797,15.7506,22.2685,True,1,1,790,1000,0,week,113
+split CQR vs quantile tracking,stid_seas@ft,split_node,stid_seas@ft,qt_node,interval score (90%),12,180,110.8495,103.9215,6.9279,6.6665,6.0464,7.8629,True,1,1,790,1000,0,week,113

@@ -597,5 +597,30 @@
   "commands": [
    "cd {CODE}; (PYTHONDONTWRITEBYTECODE=1 {PY} -u scripts/score_conformal.py --data {DATA} --run {RUN:ft_stid_seas_E1_s0} --out {OUT}/scores/ft_stid_seas_E1_s0 > {OUT}/score_ft_stid_seas_E1_s0.log 2>&1) & p0=$!; (PYTHONDONTWRITEBYTECODE=1 {PY} -u scripts/score_daily.py --data {DATA} --run {RUN:ft_stid_seas_E1_s0} --out {OUT}/daily/ft_stid_seas_E1_s0 > {OUT}/daily_ft_stid_seas_E1_s0.log 2>&1) & p1=$!; wait $p0; r0=$?; wait $p1; r1=$?; exit $((r0+r1))"
   ]
+ },
+ "S15": {
+  "accelerator": "NvidiaTeslaP100",
+  "inputs": [],
+  "datasets": [
+   "trafficuq-reruns-s12",
+   "trafficuq-reruns-models"
+  ],
+  "estimate_h": 0.45,
+  "what": "monthly fine-tune of STID+seas E1 seeds 1 and 2 (one after the other on one GPU), same settings as S14; uses the last ~35 min of this week's GPU quota",
+  "jobs": [
+   "0|ft_stid_seas_E1_s1|--base-run {RUN:stid_seas_E1_s1} --epochs-per-month 5 --lr-factor 0.1 --max-months 27",
+   "0|ft_stid_seas_E1_s2|--base-run {RUN:stid_seas_E1_s2} --epochs-per-month 5 --lr-factor 0.1 --max-months 27"
+  ]
+ },
+ "N9": {
+  "cpu": true,
+  "inputs": [
+   "S15"
+  ],
+  "estimate_h": 0.9,
+  "what": "score the STID+seas monthly fine-tunes s1, s2 (S15): full scoring + per-day scores",
+  "commands": [
+   "cd {CODE}; (PYTHONDONTWRITEBYTECODE=1 {PY} -u scripts/score_conformal.py --data {DATA} --run {RUN:ft_stid_seas_E1_s1} --out {OUT}/scores/ft_stid_seas_E1_s1 > {OUT}/score_ft_stid_seas_E1_s1.log 2>&1) & p0=$!; (PYTHONDONTWRITEBYTECODE=1 {PY} -u scripts/score_conformal.py --data {DATA} --run {RUN:ft_stid_seas_E1_s2} --out {OUT}/scores/ft_stid_seas_E1_s2 > {OUT}/score_ft_stid_seas_E1_s2.log 2>&1) & p1=$!; (PYTHONDONTWRITEBYTECODE=1 {PY} -u scripts/score_daily.py --data {DATA} --run {RUN:ft_stid_seas_E1_s1} --out {OUT}/daily/ft_stid_seas_E1_s1 > {OUT}/daily_ft_stid_seas_E1_s1.log 2>&1) & p2=$!; (PYTHONDONTWRITEBYTECODE=1 {PY} -u scripts/score_daily.py --data {DATA} --run {RUN:ft_stid_seas_E1_s2} --out {OUT}/daily/ft_stid_seas_E1_s2 > {OUT}/daily_ft_stid_seas_E1_s2.log 2>&1) & p3=$!; wait $p0; r0=$?; wait $p1; r1=$?; wait $p2; r2=$?; wait $p3; r3=$?; exit $((r0+r1+r2+r3))"
+  ]
  }
 }

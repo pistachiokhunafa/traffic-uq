@@ -538,6 +538,57 @@ Caveats, so these aren't over-read:
   1 h and 3 h, combination vs GWNet + seas, GWNet + seas vs LightGBM, split CQR vs QT) are safe; borderline
   ones (STID graph pooling, STID + seas vs GWNet + seas) are not.
 
+**Robustness: whole weeks instead of single days.** Resampling single days ignores correlation between
+neighbouring days. Re-running the bootstrap with whole Monday–Sunday weeks as the unit (113 weeks,
+`results/tables/bootstrap_ci_week.csv`) makes the intervals typically 14% wider. 69 of 77 comparisons stay
+significant (72 with days). The three that drop out are exactly the borderline ones: graph-pooled ACI for STID
+and for the 3-model combination, and STID + seas vs GWNet + seas after QT. All main conclusions hold.
+
+### 5.9 Holidays and time of day
+
+**Holidays.** Test days split into 29 holiday days (the 13 flagged days a year), 49 "echo" days (a normal day
+whose yesterday or same weekday last week was a holiday, so the seasonal inputs carry holiday traffic into it)
+and 712 normal days. 3 h ahead (`results/tables/holiday_effect.csv`):
+
+| model | MAE normal / echo / holiday | 90% coverage after QT normal / echo / holiday |
+|---|---|---|
+| 3-model combination | 15.2 / 21.4 / 27.0 | 0.900 / 0.894 / 0.886 |
+| STID + seas | 15.7 / 22.1 / 29.5 | 0.901 / 0.891 / 0.864 |
+| GWNet + seas | 15.8 / 24.5 / 26.6 | 0.901 / 0.882 / 0.871 |
+| LightGBM | 16.6 / 25.6 / 37.7 | 0.902 / 0.869 / 0.873 |
+| GWNet (plain) | 21.5 / 23.4 / 29.4 | 0.901 / 0.898 / 0.859 |
+| STID (plain) | 21.1 / 23.3 / 42.3 | 0.902 / 0.910 / 0.813 |
+| STID + seas, monthly fine-tune | 15.0 / 21.5 / **38.8** | 0.903 / 0.897 / 0.796 |
+| seasonal-naive | 20.4 / 48.2 / 64.3 | 0.910 / 0.835 / 0.737 |
+
+- **Every model is much worse on holidays:** 3 h error up 40–100% vs normal days. Intervals under-cover there
+  (0.80–0.89 after QT), because an online method can't adapt within a single unusual day.
+- **The holiday flags help, but not enough:** on holidays STID + seas beats plain STID by 30% (42.3 → 29.5),
+  GWNet + seas beats GWNet by 10%. But holidays are still the weakest spot. With only ~13 holidays in the 2017
+  training year, the models see too few examples.
+- **"Echo" days are a side effect of the seasonal inputs:** the day after a holiday, or a week after it, the
+  inputs show holiday traffic. GWNet + seas is then *worse* than plain GWNet (24.5 vs 23.4), even though the
+  inputs also carry a flag saying "yesterday / last week was a holiday". The seasonal-naive baseline shows the
+  raw problem (48.2 vs 20.4). The combination softens it (21.4).
+- **Monthly fine-tuning forgets holidays:** the fine-tuned STID + seas is the best model on normal days (15.0),
+  but on holidays it's far worse than the never-updated one (38.8 vs 29.5), with 0.80 coverage. Each month's
+  fine-tune sees almost no holidays, so the model gradually unlearns them. This explains why fine-tuning didn't
+  improve the 3 h intervals (5.7b).
+
+**Time of day** (`results/figures/fig_hourly_coverage.png`, `results/tables/hourly_calibration.csv`; only runs
+whose test stops at Feb 2020: STID + seas, its combinations, the fine-tunes).
+
+![by hour](../results/figures/fig_hourly_coverage.png)
+
+- Interval width follows traffic (narrow at night, widest in the evening peak), as it should.
+- **Quantile tracking gets 90% on average, but not at every hour.** For the 3-model combination it covers
+  0.87–0.88 between 1 and 5 am and 0.90–0.91 in the day. It tracks one correction per sensor, not per hour, and
+  the uncalibrated combination over-covers at night (0.92), so the correction that is right for the day is too
+  tight for the night. For STID + seas the night dip is in the raw model too (0.86 at 4 am).
+- **Split CQR over-covers at night** (up to 0.94) and is closer to 0.90 in the day.
+- Easy next step: run quantile tracking separately for a few hour-of-day bands; the code is the same, the state
+  is just kept per band.
+
 ## 6. Things we tried / built that are not results
 
 - **Mixed precision (AMP):** 2.3× faster, the same accuracy. Used for all neural runs.
@@ -611,5 +662,7 @@ on GPU) and scored (N7d); it agrees with the other two seeds.
 - The road graph, fancier ACI variants and yearly retraining all helped less than that, or not at all.
 - **Open next steps:**
   - Monthly fine-tuning of GWNet + seas (STID + seas done: small gain, 5.7b), and more seeds.
+  - Quantile tracking per hour-of-day band (fixes the night under-coverage, 5.9).
+  - More holiday training data or a holiday-specific correction; fine-tuning that keeps old holidays (5.9).
   - Train GWNet + seas longer than 50 epochs.
   - Optionally cross-check our conformal code against MAPIE.

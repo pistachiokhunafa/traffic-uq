@@ -5,6 +5,20 @@ D = data steps, E1 forward decay, E2 COVID break, E3 repair strategies, E4 more 
 
 ---
 
+## 2026-12-07 · Week-block bootstrap, holidays, time of day (Mac, from result files); S15 queued
+- **Week blocks** (`bootstrap_ci.py --block week`, 113 Monday-Sunday weeks, 1,000 resamples, seed 0 ->
+  `tables/bootstrap_ci_week.csv`): CI width x1.14 (median) vs day blocks; 69/77 significant (72 with days); the 3
+  that drop are the borderline ones (graph ACI for STID and 3-model, STID+seas vs GWNet+seas after QT).
+- **Holidays** (`scripts/holiday_hour_analysis.py` -> `tables/holiday_effect.csv`): 29 holiday / 49 echo / 712
+  normal days. 3 h MAE normal / echo / holiday: 3-model 15.2 / 21.4 / 27.0; STID+seas 15.7 / 22.1 / 29.5; GWNet+seas
+  15.8 / 24.5 / 26.6; plain STID 21.1 / 23.3 / 42.3; STID+seas fine-tuned 15.0 / 21.5 / 38.8. QT coverage on
+  holidays 0.80-0.89. Seasonal inputs help on holidays (STID -30%) but hurt on echo days (GWNet+seas 24.5 vs
+  GWNet 23.4); fine-tuning forgets holidays.
+- **Time of day** (`tables/hourly_calibration.csv`, `figures/fig_hourly_coverage.png`; runs whose test stops at
+  Feb 2020 only — the other runs' hourly.csv covers their whole test period): QT on the 3-model combination
+  0.87-0.88 at 1-5 am, 0.90-0.91 by day (one correction per sensor, not per hour); split CQR up to 0.94 at night.
+- **S15** (GPU, STID+seas fine-tune s1/s2) pushed 09:20 IST, still QUEUED at 10:12. N9 (scoring) defined.
+
 ## 2026-12-07 · N8: monthly fine-tune of STID + seasonal inputs gives a small gain
 - **Ran:** N8 (CPU, 0.8 h, exit 0): full scoring + per-day scores of ft_stid_seas_E1_s0 (S14). Bootstrap now labels
   updated runs separately (`stid_seas@ft`) and pairs them with seed 0 of the never-updated model.
