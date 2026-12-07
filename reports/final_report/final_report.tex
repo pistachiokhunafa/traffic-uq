@@ -102,11 +102,8 @@ effect (about 25\% lower 3-hour error), that it removes most drift, and that it 
 been beating the GNN.
 \item Negative results, reported as such: graph convolution does not beat a graph-free model, and pooling
 calibration feedback over the road graph (our proposed graph-pooled ACI) gives at most about 1\%.
-\item Short derivations, adapted from standard arguments, that explain the ranking we observe: long-run
-per-sensor coverage of ACI and quantile tracking under $h$-step delayed feedback
-(Propositions~\ref{prop:aci}--\ref{prop:qt}), what graph pooling does and does not guarantee
-(Proposition~\ref{prop:gaci}), why ACI's intervals are wide (Remark~\ref{rem:width}), and why the interval score
-rewards exactly the right quantiles (Proposition~\ref{prop:is}).
+\item Short derivations (Appendix~\ref{app:derivations}) that explain the ranking: why online per-sensor methods
+stay honest under delay, and why quantile tracking gives narrower intervals than ACI.
 \end{enumerate}
 
 %=====================================================================
@@ -166,312 +163,95 @@ February 2020, before the March 2020 break.}
 \end{figure}
 
 %=====================================================================
-\section{Problem formulation and methods}\label{sec:methods}
+\section{Methods}\label{sec:methods}
 %=====================================================================
-\subsection{Problem formulation}
-Let $x_{i,t}$ be the flow at sensor $i \in \{1,\dots,N\}$ ($N = 716$) and 15-minute step $t$, and let
-$\mathcal{G} = (\mathcal{V}, \mathcal{E}, A)$ be the directed road graph with weighted adjacency $A \in
-\mathbb{R}_{\ge 0}^{N \times N}$. At forecast origin $t$ a model observes the history $\mathcal{F}_t$ (all flows up to
-$t$, calendar information, the graph) and outputs, for every sensor $i$ and horizon $h \in \{1,\dots,12\}$,
-quantile forecasts
-\begin{equation}
-\hat q_{i,t+h}(\tau) \approx F^{-1}_{i,t+h \mid \mathcal{F}_t}(\tau), \qquad
-\tau \in \mathcal{T} = \{0.05, 0.10, 0.25, 0.50, 0.75, 0.90, 0.95\},
-\end{equation}
-where $F_{i,t+h\mid\mathcal{F}_t}$ is the conditional distribution of $y = x_{i,t+h}$. The median
-$\hat q(0.5)$ is the point forecast and $[l, u] = [\hat q(\alpha/2), \hat q(1-\alpha/2)]$ the central
-$(1-\alpha)$ prediction interval; $\alpha = 0.1$ unless stated. The interval is \emph{calibrated} if
-$\Pr(y \in [l,u]) = 1-\alpha$. We report $h = 1, 2, 4, 12$ (15, 30, 60, 180 minutes).
-
-\subsection{Quantile regression}
-All learned models minimise the pinball (check) loss
+\subsection{Task}
+At each 15-minute forecast time $t$, for every sensor $i$ and horizon $h = 1,\dots,12$ (15 minutes to 3 hours),
+a model outputs seven quantiles $\hat q(\tau)$, $\tau \in \{0.05, 0.10, 0.25, 0.50, 0.75, 0.90, 0.95\}$, of the
+future flow $y$. The median is the point forecast; $[l, u] = [\hat q(0.05), \hat q(0.95)]$ is the 90\% interval.
+The interval is \emph{calibrated} (honest) if it contains $y$ 90\% of the time. All learned models minimise the
+pinball loss, whose minimiser is exactly the $\tau$-quantile (Appendix~\ref{app:derivations}):
 \begin{equation}\label{eq:pinball}
-\rho_\tau(r) = \max\{\tau r,\ (\tau-1) r\} = r\big(\tau - \one[r<0]\big), \qquad r = y - \hat q ,
+\rho_\tau(r) = \max\{\tau r,\ (\tau-1)r\}, \qquad r = y - \hat q(\tau).
 \end{equation}
-averaged over $\tau \in \mathcal{T}$, sensors, horizons and observed targets (missing targets are masked out).
-
-\begin{proposition}[Pinball loss elicits quantiles]\label{prop:pinball}
-Let $Y$ have a continuous distribution $F$ with density $f$. Then $L(q) = \mathbb{E}[\rho_\tau(Y-q)]$ is convex in
-$q$ and minimised at $q^\star = F^{-1}(\tau)$.
-\end{proposition}
-\begin{proof}
-Write $L(q) = \tau \int_q^\infty (y-q)\,dF(y) + (1-\tau) \int_{-\infty}^q (q-y)\,dF(y)$. By Leibniz's rule,
-\[
-L'(q) = -\tau\,\big(1-F(q)\big) + (1-\tau)\,F(q) = F(q) - \tau, \qquad L''(q) = f(q) \ge 0 .
-\]
-Hence $L$ is convex and $L'(q^\star) = 0$ exactly when $F(q^\star) = \tau$.
-\end{proof}
-The per-sample gradient $\partial \rho_\tau(y-q)/\partial q = \one[y<q] - \tau$ has a simple reading: a target
-above the forecast pushes it up with weight $\tau$, a target below pushes it down with weight $1-\tau$; the
-pushes balance when a fraction $\tau$ of targets lie below. This same gradient drives LightGBM's trees below.
-
-\paragraph{Non-crossing outputs.} For $|\mathcal{T}| = 7$ the network outputs a median $m$ and raw gaps
-$a_1,\dots,a_6$, and sets
-\begin{equation}\label{eq:noncross}
-\hat q(\tau_{k+1}) = \hat q(\tau_k) + \operatorname{softplus}(a_k), \qquad \operatorname{softplus}(a) = \log(1+e^{a}) > 0,
-\end{equation}
-above the median and symmetrically below it, so $\hat q(\tau_1) < \dots < \hat q(\tau_7)$ by construction.
 
 \subsection{Forecasting models}
-\paragraph{Seasonal-naive.} $\hat q_{i,t+h}(\tau) = x_{i,t+h-672} + \hat r_{i,\mathrm{hr}(t+h)}(\tau)$, where
-$672$ steps is one week and $\hat r_{i,\mathrm{hr}}(\tau)$ is the empirical $\tau$-quantile of the training
-residuals $x_{i,s} - x_{i,s-672}$ at sensor $i$ and hour of day $\mathrm{hr}$.
+\begin{itemize}
+\item \textbf{Seasonal-naive:} last week's flow at the target time, with quantiles of its training errors.
+\item \textbf{LightGBM-quantile} \cite{ke2017lightgbm}: gradient-boosted trees, one per horizon and quantile, with
+features for the last 3 hours, road-neighbour averages, yesterday and the last two weeks at the target time,
+calendar and sensor attributes.
+\item \textbf{Graph WaveNet (GWNet)} \cite{wu2019gwnet}: gated dilated temporal convolutions plus diffusion
+convolutions over the road graph and a learned graph. Input: the last 3 hours, time of day, day of week.
+\item \textbf{STID} \cite{shao2022stid}: the same input, but no graph; each sensor, time-of-day slot and weekday
+gets a learned embedding, followed by a small residual MLP.
+\end{itemize}
+Network outputs are constrained so the seven quantiles never cross. Equations and settings are in
+Appendices~\ref{app:models} and~\ref{app:settings}.
 
-\paragraph{LightGBM-quantile.} Gradient boosting \cite{ke2017lightgbm} fits $F_M(\mathbf{z}) = F_0 + \nu
-\sum_{m=1}^{M} f_m(\mathbf{z})$, where each regression tree $f_m$ is fitted to the negative gradient of the
-pinball loss, $g = \tau - \one[y < F_{m-1}(\mathbf{z})]$, and its leaf values are set to quantiles of the
-residuals in the leaf. One model is trained per $(h, \tau)$ on rows $(i,t)$ with features $\mathbf{z}_{i,t}$: the
-last 12 flows, neighbour averages $\sum_j \tilde A_{ij} x_{j,t-\ell}$ with $\tilde A$ the row-normalised
-adjacency, the flows $x_{i,t+h-96}$, $x_{i,t+h-672}$, $x_{i,t+h-1344}$, calendar and holiday indicators, and sensor
-attributes. Quantiles are sorted after prediction.
-
-\paragraph{Graph WaveNet.} Graph WaveNet \cite{wu2019gwnet} alternates gated temporal convolutions and graph
-convolutions. With input $\mathbf{H} \in \mathbb{R}^{C \times N \times T}$, a gated dilated causal convolution of
-kernel size $K=2$ and dilation $d$ computes
-\begin{equation}\label{eq:gate}
-\mathbf{H}' = \tanh\big(\mathbf{W}_f \star_d \mathbf{H}\big) \odot \sigma\big(\mathbf{W}_g \star_d \mathbf{H}\big),
-\qquad (\mathbf{W} \star_d \mathbf{H})_{t} = \mathbf{W}_1 \mathbf{H}_{t-d} + \mathbf{W}_2 \mathbf{H}_{t},
-\end{equation}
-where the $\tanh$ branch proposes a signal and the sigmoid branch gates how much of it passes. The graph
-convolution is a diffusion over the forward and backward transition matrices $P_f = D_{\mathrm{out}}^{-1} A$,
-$P_b = D_{\mathrm{in}}^{-1} A^\top$ and a learned adjacency
-$\tilde A_{\mathrm{adp}} = \operatorname{softmax}(\operatorname{ReLU}(E_1 E_2^\top))$ with node embeddings
-$E_1, E_2 \in \mathbb{R}^{N \times 10}$:
-\begin{equation}\label{eq:diffusion}
-\mathbf{Z} = \sum_{k=0}^{2} \Big( P_f^{k}\, \mathbf{H}' \mathbf{W}_{k,1} + P_b^{k}\, \mathbf{H}' \mathbf{W}_{k,2}
-+ \tilde A_{\mathrm{adp}}^{k}\, \mathbf{H}' \mathbf{W}_{k,3} \Big).
-\end{equation}
-Each layer adds a residual connection and sends a skip connection to the output head. With $L = 8$ temporal
-layers of kernel $K$ and dilations $(d_\ell) = (1,2,1,2,1,2,1,2)$, the receptive field is
-\begin{equation}\label{eq:rf}
-R = 1 + \sum_{\ell=1}^{L} (K-1)\, d_\ell = 1 + 4\,(1+2) = 13 \ \text{steps},
-\end{equation}
-so the 12 input steps (padded to 13) collapse to one output step that has seen the whole window. The output head
-maps the summed skips to $12 \times 7$ values per sensor, turned into ordered quantiles by \eqref{eq:noncross}.
-
-\paragraph{STID.} STID \cite{shao2022stid} uses no graph convolution. For sensor $i$ at time $t$ it concatenates a
-linear embedding of the recent window with learned identity embeddings,
-\begin{equation}\label{eq:stid}
-\mathbf{a}^{(0)} = \big[\, \mathbf{W}_{\mathrm{ts}} \mathbf{x}_{i,t-11:t};\ \mathbf{E}^{\mathrm{node}}_i;\
-\mathbf{E}^{\mathrm{tod}}_{\mathrm{tod}(t)};\ \mathbf{E}^{\mathrm{dow}}_{\mathrm{dow}(t)} \,\big] \in \mathbb{R}^{128},
-\qquad
-\mathbf{a}^{(\ell)} = \mathbf{a}^{(\ell-1)} + \mathbf{W}^{(\ell)}_2 \operatorname{ReLU}\big(\mathbf{W}^{(\ell)}_1
-\mathbf{a}^{(\ell-1)}\big),
-\end{equation}
-for three residual layers, followed by a linear map to $12 \times 7$ outputs. Spatial information enters only
-through the learned sensor embedding $\mathbf{E}^{\mathrm{node}}_i$.
-
-\paragraph{Seasonal inputs.} For each forecast step $t+k$, $k = 1,\dots,12$, input slot $k$ is augmented with
+\paragraph{Seasonal inputs (our change).} The original networks see only the last 3 hours, yet beyond 30 minutes
+the most informative signal is traffic at the \emph{target} time on previous days (Table~\ref{tab:gain}). For each
+forecast step $t+k$ we add
 \begin{equation}\label{eq:seasonal}
-\mathbf{s}_{i,t,k} = \Big( x_{i,\,t+k-96+j},\ x_{i,\,t+k-672+j} \Big)_{j=-2}^{2}
-\cup \text{missing flags} \cup \big(\mathrm{hol}(t{+}k), \mathrm{hol}(t{+}k{-}96), \mathrm{hol}(t{+}k{-}672)\big),
+x_{i,\,t+k-96+j} \ \ \text{(yesterday)}, \qquad x_{i,\,t+k-672+j} \ \ \text{(last week)}, \qquad j = -2,\dots,2,
 \end{equation}
-i.e.\ yesterday's and last week's flow within $\pm 30$ minutes of the target step, missing-value flags, and holiday
-indicators (US federal holidays plus the day after Thanksgiving, Christmas Eve and New Year's Eve); 19 channels
-in total.
+i.e.\ $\pm 30$ minutes around the target time, plus missing-value flags and holiday flags (19 input channels
+instead of 3). The newest value used is 82 steps before the forecast time, so there is no look-ahead. We call these
+models GWNet+seas and STID+seas.
 
-\begin{lemma}[No look-ahead]\label{lem:causal}
-Every flow in \eqref{eq:seasonal} is observed at the forecast origin $t$.
-\end{lemma}
-\begin{proof}
-The latest index used is $t + k - 96 + j \le t + 12 - 96 + 2 = t - 82 < t$; weekly indices are smaller still.
-Holiday indicators are calendar facts known in advance.
-\end{proof}
-All 19 channels were additionally verified against an independent recomputation from timestamps on 366 origins,
-including year ends, holidays and daylight-saving transitions.
+\paragraph{Combinations.} Quantile averaging $w\,\hat q_A(\tau) + (1-w)\,\hat q_B(\tau)$ with one weight per horizon
+chosen on validation. The \emph{3-model combination} averages GWNet+seas and STID+seas (about 50/50) and adds
+LightGBM with weight 0.1--0.2.
 
-\subsection{Forecast combination}
-Two forecasters $A, B$ are combined by quantile averaging,
-$\hat q(\tau) = w\,\hat q_A(\tau) + (1-w)\,\hat q_B(\tau)$, with one weight $w \in [0,1]$ per horizon chosen on the
-validation month. Averaging preserves the ordering of quantiles, and:
-
-\begin{proposition}[Combination never loses to the weighted average]\label{prop:combo}
-For every $y$, $\tau$ and $w \in [0,1]$,
-$\rho_\tau\big(y - w\hat q_A - (1-w)\hat q_B\big) \le w\,\rho_\tau(y-\hat q_A) + (1-w)\,\rho_\tau(y-\hat q_B)$.
-\end{proposition}
-\begin{proof}
-$\rho_\tau$ is convex (a maximum of two linear functions), and $y - w\hat q_A - (1-w)\hat q_B = w(y-\hat q_A) +
-(1-w)(y-\hat q_B)$; apply Jensen's inequality.
-\end{proof}
-The gain over the better component is large only when the components make different errors; with both models
-using the same seasonal information, we expect (and find) a small gain. The \emph{3-model combination} first
-averages the two seasonal-input networks ($w \approx 0.5$) and then adds LightGBM with weight $0.1$--$0.2$.
-
-\subsection{Evaluation: the interval score}
-For a central $(1-\alpha)$ interval the interval (Winkler) score \cite{gneiting2007} is
-\begin{equation}\label{eq:is}
-\IS_\alpha(l,u;y) = (u-l) + \tfrac{2}{\alpha}(l-y)\,\one[y<l] + \tfrac{2}{\alpha}(y-u)\,\one[y>u].
-\end{equation}
-
-\begin{proposition}[The interval score is two pinball losses]\label{prop:is}
-$\IS_\alpha(l,u;y) = \frac{2}{\alpha}\big[\rho_{\alpha/2}(y-l) + \rho_{1-\alpha/2}(y-u)\big]$. Consequently its
-expectation is minimised by $l = F^{-1}(\alpha/2)$ and $u = F^{-1}(1-\alpha/2)$.
-\end{proposition}
-\begin{proof}
-If $l \le y \le u$: $\rho_{\alpha/2}(y-l) + \rho_{1-\alpha/2}(y-u) = \frac{\alpha}{2}(y-l) + \frac{\alpha}{2}(u-y) =
-\frac{\alpha}{2}(u-l)$. If $y < l$: the sum is $(1-\frac{\alpha}{2})(l-y) + \frac{\alpha}{2}(u-y) =
-\frac{\alpha}{2}(u-l) + (l-y)$. If $y > u$: by symmetry it is $\frac{\alpha}{2}(u-l) + (y-u)$. Multiplying by
-$2/\alpha$ gives \eqref{eq:is} in all three cases. The minimisers follow from Proposition~\ref{prop:pinball}
-applied to each term separately.
-\end{proof}
-Proposition~\ref{prop:is} links training and evaluation: the score we report is (up to a factor) the training loss
-at the two interval levels, and it rewards an interval only for being \emph{both} narrow and honest. We also report
-MAE and RMSE of the median, coverage $\frac{1}{n}\sum \one[l \le y \le u]$, mean width, and CRPS approximated by
-the average pinball loss over $\mathcal{T}$ (a discretisation of $\mathrm{CRPS}(F,y) = 2\int_0^1
-\rho_\tau(y - F^{-1}(\tau))\,d\tau$).
-
-\subsection{Calibration under delayed feedback}
-All methods act on one horizon $h$ at a time and correct each sensor's interval. Define the conformity score
-\begin{equation}\label{eq:score}
-s = \max(l - y,\ y - u), \qquad \text{so that} \qquad y \in [l - c,\ u + c] \iff s \le c .
-\end{equation}
-A forecast issued at $t$ is verified at $t+h$, so at time $t$ the most recent observable miss indicator is
-\begin{equation}
-\mathrm{err}_{t-h} = \one\big[\, y_{t-h} \notin [\tilde l_{t-h}, \tilde u_{t-h}]\, \big],
-\end{equation}
-where $[\tilde l, \tilde u]$ is the corrected interval. All online updates below use $\mathrm{err}_{t-h}$, never
-$\mathrm{err}_t$.
-
-\paragraph{Split CQR.} With calibration scores $s_1,\dots,s_n$ (December of the training year) and
-$k = \lceil (n+1)(1-\alpha) \rceil$, set $c = s_{(k)}$ (the $k$-th smallest) and use $[l-c, u+c]$ for the whole
-test period, per sensor or with one $c$ for all sensors \cite{romano2019cqr}.
-
-\begin{proposition}[Split-conformal coverage {\cite{romano2019cqr}}]\label{prop:split}
-If $s_1,\dots,s_n,s_{n+1}$ are exchangeable, then
-\[ \Pr\big(y_{n+1} \in [\,l_{n+1}-c,\ u_{n+1}+c\,]\big) \ge 1-\alpha . \]
-\end{proposition}
-\begin{proof}
-By \eqref{eq:score} the event is $\{s_{n+1} \le s_{(k)}\}$. Under exchangeability (ties broken at random) the
-rank of $s_{n+1}$ among all $n+1$ scores is uniform on $\{1,\dots,n+1\}$, and $s_{n+1} \le s_{(k)}$ whenever this
-rank is at most $k$. Hence the probability is at least $k/(n+1) \ge 1-\alpha$.
-\end{proof}
-Traffic in 2019 is not exchangeable with December 2017, so this guarantee does not apply over a multi-year
-deployment; Section~\ref{sec:results} measures how much it fails.
-
-\paragraph{Adaptive conformal inference (ACI) with delay.} ACI \cite{gibbs2021aci} keeps a working level
-$\alpha_t$, uses $c_t = \hat Q_{s}(1-\alpha_t)$ (the empirical calibration-score quantile; $c_t = +\infty$ if
-$\alpha_t \le 0$, and the interval is empty if $\alpha_t \ge 1$), and updates
+\subsection{Calibration methods}
+Each method corrects the interval of each sensor and horizon. A correction $c$ widens the interval to
+$[l-c,\ u+c]$; the interval contains $y$ exactly when the score $s = \max(l-y,\ y-u)$ is at most $c$. A forecast
+for horizon $h$ can only be checked $h$ steps later, so every online method updates with the \emph{delayed} miss
+indicator $\mathrm{err}_{t-h} \in \{0,1\}$:
+\begin{itemize}
+\item \textbf{Split CQR} \cite{romano2019cqr}: a fixed $c$ = the 90\% quantile of the scores in December of the
+training year (globally or per sensor).
+\item \textbf{ACI} \cite{gibbs2021aci}: adjust the target level after each check,
 \begin{equation}\label{eq:aci}
-\alpha_{t+1} = \alpha_t + \gamma\,\big(\alpha - \mathrm{err}_{t-h}\big).
+\alpha_{t+1} = \alpha_t + \gamma\,(\alpha - \mathrm{err}_{t-h}),
 \end{equation}
-
-\begin{proposition}[Long-run coverage of ACI under $h$-step delay]\label{prop:aci}
-If $\alpha_1 \in [0,1]$ then $\alpha_t \in [-(h+1)\gamma,\ 1+(h+1)\gamma]$ for all $t$, and for every $T \ge 1$
-\[
-\Big| \frac{1}{T}\sum_{t=1}^{T} \mathrm{err}_t - \alpha \Big| \;\le\; \frac{1 + 2(h+1)\gamma}{\gamma\, T}.
-\]
-\end{proposition}
-\begin{proof}
-\emph{Boundedness.} Each step changes $\alpha_t$ by at most $\gamma$. Suppose $\alpha_s \le 0$; then the interval
-issued at $s$ is infinite and $\mathrm{err}_s = 0$, so the update that uses it (at time $s+h$) increases $\alpha$.
-While $\alpha_t \le 0$, the only decreasing updates use errors of intervals issued before $\alpha$ crossed $0$, and
-there are at most $h$ of them, in addition to the crossing step. Hence $\alpha_t \ge -(h+1)\gamma$. The upper bound
-is symmetric (intervals issued with $\alpha_s \ge 1$ are empty, so $\mathrm{err}_s = 1$).
-\emph{Telescoping.} Summing \eqref{eq:aci} from $t = h+1$ to $T+h$ gives
-$\alpha_{T+h+1} - \alpha_{h+1} = \gamma \sum_{t=1}^{T} (\alpha - \mathrm{err}_t)$. Dividing by $\gamma T$ and using
-$|\alpha_{T+h+1} - \alpha_{h+1}| \le 1 + 2(h+1)\gamma$ gives the bound.
-\end{proof}
-The guarantee holds for any sequence of data, exchangeable or not, and for each sensor separately when ACI is run
-per sensor. With delay the bound loosens only through the constant $(h+1)$: the controller reacts later, which is
-what we measure as the ``cost of delay''. (In scoring we clip intervals to $[0, \max_{\mathrm{train}}]$; an
-``infinite'' interval can then miss only a value above the training maximum, which is rare.)
-
-\begin{remark}[Why ACI intervals are wide]\label{rem:width}
-ACI moves along the \emph{level} axis, so the induced change in the correction is
-$\Delta c \approx \frac{dc}{d\alpha}\,\Delta\alpha = -\Delta\alpha / f_s(c_t)$, where $f_s$ is the density of
-calibration scores at $c_t$. After a miss, $\Delta\alpha = -\gamma(1-\alpha)$ and the interval widens by about
-$\gamma(1-\alpha)/f_s(c_t)$. Near the $90\%$ level the score density is in its tail, so $f_s$ is small and a single
-miss produces a large jump; when $\alpha_t$ approaches $0$ the correction jumps to the largest calibration score.
-Per-sensor ACI on a noisy series therefore oscillates between narrow and very wide intervals, and since the
-interval score is linear in width, the average score suffers even though coverage is exact.
-\end{remark}
-
-\paragraph{Quantile tracking (QT).} Quantile tracking \cite{angelopoulos2023pid} moves the correction itself:
+and use the calibration-score quantile at level $1-\alpha_t$ (globally or per sensor).
+\item \textbf{Quantile tracking (QT)} \cite{angelopoulos2023pid}: adjust the correction itself, with a step scaled to
+each sensor,
 \begin{equation}\label{eq:qt}
-c_{t+1} = c_t + \eta_i\,\big(\mathrm{err}_{t-h} - \alpha\big), \qquad [\tilde l_t, \tilde u_t] = [\,l_t - c_t,\ u_t + c_t\,],
+c_{t+1} = c_t + \eta_i\,(\mathrm{err}_{t-h} - \alpha).
 \end{equation}
-initialised at the per-sensor split-CQR value. The step is $\eta_i = \eta \cdot r_i$, where $r_i$ is the
-range between the 5th and 95th percentiles of sensor $i$'s calibration scores and $\eta$ is tuned on validation.
-
-\begin{proposition}[Long-run coverage of quantile tracking under delay]\label{prop:qt}
-Suppose scores are bounded, $|s_t| \le B$ (true here, since flows and forecasts lie in a bounded range). Then
-$|c_t| \le B + (h+1)\eta_i$ for all $t$, and
-\[
-\Big| \frac{1}{T}\sum_{t=1}^{T} \mathrm{err}_t - \alpha \Big| \;\le\; \frac{2B + 2(h+1)\eta_i}{\eta_i\, T}.
-\]
-\end{proposition}
-\begin{proof}
-If $c_s \ge B \ge s_s$ the interval covers, so $\mathrm{err}_s = 0$ and the corresponding update decreases $c$;
-if $c_s < -B \le s_s$ it misses, and the update increases $c$. As in Proposition~\ref{prop:aci}, at most $h+1$
-updates of size at most $\eta_i$ can push $c$ beyond $\pm B$, which gives the bound on $|c_t|$. Summing
-\eqref{eq:qt} gives $c_{T+h+1} - c_{h+1} = \eta_i \sum_{t=1}^{T} (\mathrm{err}_t - \alpha)$, and the result follows.
-\end{proof}
-QT therefore has the same per-sensor long-run guarantee as per-sensor ACI, but its steps are a fixed amount
-$\eta_i(1-\alpha)$ in flow units rather than the density-dependent jumps of Remark~\ref{rem:width}. This is the
-analytical reason we expect, and observe, QT to be both honest and narrow.
-
-\paragraph{Global versus per-sensor methods.} Running \eqref{eq:aci} with a single $\alpha_t$ driven by the
-network-average error gives Proposition~\ref{prop:aci} for the \emph{average} over sensors only; nothing prevents
-some sensors from staying far below target while others over-cover. Per-sensor ACI and QT give the guarantee for
-every sensor.
-
-\paragraph{Graph-pooled ACI (proposed).} Per-sensor ACI uses one noisy bit per step and sensor. We pool feedback
-over the road graph: with $\tilde A$ the row-normalised adjacency and $\overline{\mathrm{err}}_{t}$ the network
-average,
+\item \textbf{Graph-pooled ACI (ours):} per-sensor ACI whose feedback mixes the sensor's own miss with its road
+neighbours' and the network average,
 \begin{equation}\label{eq:gaci}
-e_{i,t} = (1-\lambda_n-\lambda_g)\,\mathrm{err}_{i,t} + \lambda_n \sum_{j} \tilde A_{ij}\,\mathrm{err}_{j,t} +
-\lambda_g\,\overline{\mathrm{err}}_{t}, \qquad
-\alpha_{i,t+1} = \alpha_{i,t} + \gamma\,(\alpha - e_{i,t-h}),
+e_{i} = (1-\lambda_n-\lambda_g)\,\mathrm{err}_i + \lambda_n \textstyle\sum_j \tilde A_{ij}\,\mathrm{err}_j + \lambda_g\,\overline{\mathrm{err}} .
 \end{equation}
-with $(\lambda_n, \lambda_g)$ tuned on validation; $\lambda_n = \lambda_g = 0$ is per-sensor ACI and $\lambda_g = 1$
-is global ACI.
+\item \textbf{DtACI} \cite{gibbs2022dtaci}: ACI with several learning rates, weighted by recent performance (our
+stand-in for CONTINA-style adaptivity \cite{yang2025contina}).
+\end{itemize}
+Step sizes and pooling weights are tuned on the validation month. To measure the cost of the delay, we also run
+per-sensor ACI with (impossible) immediate feedback.
 
-\begin{proposition}[What graph pooling guarantees]\label{prop:gaci}
-Let $\bar{\mathbf{e}}_T \in [0,1]^N$ be the time-averaged miss rates of the $N$ sensors over $T$ steps, and
-$M = (1-\lambda_n-\lambda_g) I + \lambda_n \tilde A + \lambda_g \tfrac{1}{N}\mathbf{1}\mathbf{1}^\top$. Then
-$\| M\bar{\mathbf{e}}_T - \alpha \mathbf{1} \|_\infty \le \frac{1+2(h+1)\gamma}{\gamma T}$. If moreover
-$\lambda_n + \lambda_g < \tfrac12$, then
-\[
-\| \bar{\mathbf{e}}_T - \alpha\mathbf{1} \|_\infty \;\le\; \frac{1}{1 - 2(\lambda_n + \lambda_g)} \cdot
-\frac{1+2(h+1)\gamma}{\gamma T}.
-\]
-\end{proposition}
-\begin{proof}
-For each sensor, Proposition~\ref{prop:aci} applied to the blended signal $e_{i,t}$ bounds
-$|\frac{1}{T}\sum_t e_{i,t} - \alpha|$, and $\frac{1}{T}\sum_t e_{i,t} = (M\bar{\mathbf{e}}_T)_i$. $M$ is
-row-stochastic, so $M\alpha\mathbf{1} = \alpha\mathbf{1}$ and $M(\bar{\mathbf{e}}_T - \alpha\mathbf{1}) =
-M\bar{\mathbf{e}}_T - \alpha\mathbf{1}$. Each row of $M$ has diagonal entry at least $1-\lambda_n-\lambda_g$ and
-off-diagonal sum at most $\lambda_n + \lambda_g$, so $M$ is strictly diagonally dominant when $\lambda_n + \lambda_g <
-\frac12$, and $\|M^{-1}\|_\infty \le 1/(1 - 2(\lambda_n+\lambda_g))$ (Varah's bound \cite{varah1975}). Multiply by $M^{-1}$.
-\end{proof}
-Pooling thus reduces the noise of each update but keeps a per-sensor guarantee only with a slower constant, and it
-does not change the mechanism of Remark~\ref{rem:width}. Both points anticipate the result in
-Section~\ref{sec:results}: at most about 1\% gain over per-sensor ACI, and slightly more under-served sensors.
+\paragraph{What theory predicts.} Appendix~\ref{app:derivations} shows, adapting standard arguments, that
+per-sensor ACI and QT both keep each sensor's long-run coverage at 90\% even under drift and delay, while global
+methods guarantee only the network average. The difference is in width: ACI moves along the level scale, and
+near the 90\% level a small change in level becomes a large jump in width, whereas QT moves the width directly in
+small steps. We therefore expect QT to be the most honest \emph{and} narrowest method, and graph pooling to change
+little.
 
-\paragraph{DtACI.} DtACI \cite{gibbs2022dtaci} runs \eqref{eq:aci} with eight learning rates
-$\gamma \in \{0.001, \dots, 0.128\}$ and combines them with exponentially weighted averaging of their pinball
-losses on the level scale. We use it as a stand-in for CONTINA-style adaptive learning rates
-\cite{yang2025contina}; it is not CONTINA's code.
-
-\paragraph{Immediate feedback (not deployable).} To measure the cost of delay we also run per-sensor ACI with
-$\mathrm{err}_t$ in place of $\mathrm{err}_{t-h}$.
-
-\subsection{Keeping models up to date}
-Besides never updating, we test \textbf{yearly retraining} (retrain on the previous year with the same
-January--October / November / December layout) and \textbf{monthly fine-tuning} (start from the 2017 model and
-fine-tune on the most recent months each month), for GWNet, STID and STID+seas (seed 0).
-
-\subsection{Statistical comparison}
-Differences are tested with a paired block bootstrap over the 790 test days, using Monday--Sunday calendar weeks
-as blocks (113 blocks). Let $S^A_d$ and $n_d$ be the summed metric and the number of scored forecasts of method $A$
-on day $d$. In each of $1000$ resamples we draw 113 weeks with replacement, giving day weights $w_d$, and compute
-\begin{equation}
-\Delta^\ast = \frac{\sum_d w_d S^A_d}{\sum_d w_d n_d} - \frac{\sum_d w_d S^B_d}{\sum_d w_d n_d}.
+\subsection{Updating, metrics and statistics}
+\begin{itemize}
+\item \textbf{Updating the model:} never updated, yearly retraining, or monthly fine-tuning on recent months.
+\item \textbf{Metrics:} MAE and RMSE of the median, CRPS (from the seven quantiles), coverage and width of the
+90\% interval, and our main metric, the \textbf{interval score}
+\begin{equation}\label{eq:is}
+\IS = (u-l) + \tfrac{2}{\alpha}(l-y)\,\one[y<l] + \tfrac{2}{\alpha}(y-u)\,\one[y>u], \qquad \alpha = 0.1,
 \end{equation}
-Both methods are evaluated on the same resampled weeks (paired). We report the 2.5\% and 97.5\% percentiles of
-$\Delta^\ast$, expressed relative to $B$'s observed value, and call a difference significant if the interval
-excludes 0. Whole weeks keep the strong within-day and within-week dependence of traffic errors (single-day blocks
-give the same conclusions with about 14\% narrower intervals). Neural models are averaged over seeds first.
+which charges the width plus a penalty for every miss (lower is better). Per-sensor fairness is the share of
+sensors whose yearly coverage is more than 5 points under target.
+\item \textbf{Statistics:} paired block bootstrap over test weeks (113 weeks, 1,000 resamples); a difference is
+significant if its 95\% interval excludes 0.
+\end{itemize}
 
 %=====================================================================
 \section{Experimental setup}\label{sec:setup}
@@ -487,10 +267,6 @@ combination (3 seeds).
 \item \textbf{Training.} Neural models minimise the average pinball loss with Adam, batch 64, gradient clipping at
 5 and mixed precision, for at most 50 epochs with early stopping (patience 10) on the validation pinball loss.
 GWNet and STID use the LargeST and published hyperparameters (Appendix~\ref{app:settings}); they were not tuned.
-\item \textbf{Metrics.} MAE and RMSE of the median, CRPS (approximated as in Section~\ref{sec:methods}), coverage
-and width of the 90\% interval, and the interval score \eqref{eq:is}, our main probabilistic metric. Per-sensor
-fairness is the share of sensors whose yearly coverage is more than 5 points under target.
-\item \textbf{Uncertainty.} Week-block paired bootstrap as described above; 77 pre-specified comparisons.
 \item \textbf{Compute.} All runs on Kaggle (NVIDIA T4 GPUs and CPU sessions), about 46 GPU hours in total. Mixed
 precision made GWNet 2.3$\times$ faster with unchanged accuracy.
 \end{itemize}
@@ -557,9 +333,9 @@ STID (21.97 $\to$ 16.60), and both now beat LightGBM at every horizon (GWNet+sea
 95\% CI $[-8.9, -4.6]\%$). The gain is far larger than the seed spread (standard deviation of the 3-hour MAE 0.10 for GWNet+seas and 0.27 for STID+seas, against 0.78 for GWNet).
 \item \textbf{STID+seas is the best single model}, slightly ahead of GWNet+seas in MAE (by 0.9\%, 95\% CI 0.1--1.7\%) and tied in interval score, at about 60\% of the training time and without a graph.
 \item \textbf{Combinations add 2--3\%.} The 3-model combination is the best forecaster, significantly better than
-either 2-model combination (3 h MAE $-2.0\%$ and $-1.8\%$). As Proposition~\ref{prop:combo} implies, the
-combination is never worse than the weighted average of its parts; the gain over the best part is small because
-the parts share the same seasonal information.
+either 2-model combination (3 h MAE $-2.0\%$ and $-1.8\%$). A combination is never worse than the weighted average of its parts
+(Appendix~\ref{app:derivations}); the gain over the best part is small because the parts share the same seasonal
+information.
 \end{itemize}
 
 \subsection{Calibration methods}
@@ -594,17 +370,16 @@ DtACI & 110.3 (0.878) & 114.6 (0.880) & 116.5 (0.881) & 124.3 (0.877) & 140.6 (0
 \item \textbf{Quantile tracking is best for every model and horizon}, with coverage 0.899--0.900 and the lowest
 interval score. Its gain over the uncalibrated model at 3 h is 8.0\% for GWNet and 6.6\% for STID, but only
 0.9--1.3\% for the seasonal-input models and combinations; all are significant
-(Table~\ref{tab:boot}). This matches Proposition~\ref{prop:qt}: per-sensor coverage is guaranteed, and the
-fixed-size steps in flow units keep intervals narrow. \emph{Better forecasters need less calibration}: the 3-model
+(Table~\ref{tab:boot}). As expected from theory, per-sensor coverage holds, and the small fixed steps keep the
+intervals narrow. \emph{Better forecasters need less calibration}: the 3-model
 combination already covers 90.9\% uncalibrated.
 \item \textbf{Split CQR over-covers and goes stale.} Calibrated once on December 2017, it gives 0.915--0.922
 coverage for the good models (intervals too wide) and is 6--8\% worse than quantile tracking for every model.
-December is not exchangeable with the following two years, so Proposition~\ref{prop:split} does not apply, and
-the fixed correction cannot follow the drift (Table~\ref{tab:drift}).
+Its coverage guarantee assumes the future looks like December 2017, which stops being true, and a fixed
+correction cannot follow the drift (Table~\ref{tab:drift}).
 \item \textbf{ACI-type methods pay for coverage with width.} Per-sensor ACI and graph-pooled ACI always reach
 about 0.90 coverage, but score worse than the uncalibrated model for every learned model (e.g.\ 118.8 vs 104.6
-for GWNet+seas), as Remark~\ref{rem:width} predicts: steps on the level scale become large jumps in width in the
-tail of the score distribution. DtACI under-covers at 3 h (0.865--0.881).
+for GWNet+seas), because near the 90\% level a small change in ACI's target level becomes a large jump in width. DtACI under-covers at 3 h (0.865--0.881).
 \item \textbf{Global ACI} matches quantile tracking on average for the strong models but does not fix individual
 sensors (Section~\ref{sec:sensors}): its guarantee holds only for the network average.
 \item \textbf{The feedback delay matters.} With (impossible) immediate feedback, per-sensor ACI would look 3--5\%
@@ -613,9 +388,8 @@ the delay overstate ACI.
 \item \textbf{Graph-pooled ACI} improves per-sensor ACI by 0.3--1.1\% for six of the nine models (all significant),
 is not significant for STID and the 3-model combination, and is 3.0\% \emph{worse} for GWNet+seas. It
 remains far behind quantile tracking. The hypothesis that sharing calibration feedback over the road graph helps
-is \textbf{not supported} in any practically meaningful way. This is consistent with
-Proposition~\ref{prop:gaci}: pooling smooths the feedback but leaves the width mechanism of Remark~\ref{rem:width}
-unchanged and weakens the per-sensor guarantee by a constant factor.
+is \textbf{not supported} in any practically meaningful way. Pooling smooths the feedback but does not change why ACI's
+intervals are wide, and it slightly weakens the per-sensor guarantee (Appendix~\ref{app:derivations}).
 \end{enumerate}
 
 \begin{table}[!htbp]
@@ -777,9 +551,8 @@ forecasters adds a further 2--3\%.
 \paragraph{What does not.} On this data the road graph adds little: graph convolution does not beat learned
 sensor embeddings, LightGBM gives graph features 0.1\% of its gain, and graph-pooled calibration feedback helps
 ACI by at most about 1\%. ACI-type methods are designed for worst-case guarantees under arbitrary shift; on
-traffic, where the drift is slow, the jumps of the working level $\alpha_t$ translate into large jumps in width
-(Remark~\ref{rem:width}), while quantile tracking obtains the same per-sensor guarantee
-(Proposition~\ref{prop:qt}) with small, fixed steps. A one-off split-conformal correction is the wrong tool for a multi-year deployment.
+traffic, where the drift is slow, the jumps of the working level $\alpha_t$ translate into large jumps in width,
+while quantile tracking obtains the same per-sensor guarantee with small, fixed steps. A one-off split-conformal correction is the wrong tool for a multi-year deployment.
 
 \paragraph{A practical recipe.} For a forecaster that must run for years with little maintenance: (1) include
 yesterday's and last week's traffic around the target time and holiday flags; (2) optionally combine with a tree
@@ -839,6 +612,186 @@ tracking 164.7 for GWNet E4 vs 177.5 for E2).
 \item In the E1 extension, GWNet+seas kept its raw 3-hour coverage at 0.866--0.883 through 2020--2021, against
 0.738--0.784 for plain GWNet.
 \end{itemize}
+
+%=====================================================================
+\section{Model details}\label{app:models}
+%=====================================================================
+\paragraph{Non-crossing outputs.} For $|\mathcal{T}| = 7$ the network outputs a median $m$ and raw gaps
+$a_1,\dots,a_6$, and sets
+\begin{equation}\label{eq:noncross}
+\hat q(\tau_{k+1}) = \hat q(\tau_k) + \operatorname{softplus}(a_k), \qquad \operatorname{softplus}(a) = \log(1+e^{a}) > 0,
+\end{equation}
+above the median and symmetrically below it, so $\hat q(\tau_1) < \dots < \hat q(\tau_7)$ by construction.
+
+\paragraph{LightGBM-quantile.} Gradient boosting \cite{ke2017lightgbm} fits $F_M(\mathbf{z}) = F_0 + \nu
+\sum_{m=1}^{M} f_m(\mathbf{z})$, where each regression tree $f_m$ is fitted to the negative gradient of the
+pinball loss, $g = \tau - \one[y < F_{m-1}(\mathbf{z})]$, and its leaf values are set to quantiles of the
+residuals in the leaf. One model is trained per $(h, \tau)$ on rows $(i,t)$ with features $\mathbf{z}_{i,t}$: the
+last 12 flows, neighbour averages $\sum_j \tilde A_{ij} x_{j,t-\ell}$ with $\tilde A$ the row-normalised
+adjacency, the flows $x_{i,t+h-96}$, $x_{i,t+h-672}$, $x_{i,t+h-1344}$, calendar and holiday indicators, and sensor
+attributes. Quantiles are sorted after prediction.
+
+\paragraph{Graph WaveNet.} Graph WaveNet \cite{wu2019gwnet} alternates gated temporal convolutions and graph
+convolutions. With input $\mathbf{H} \in \mathbb{R}^{C \times N \times T}$, a gated dilated causal convolution of
+kernel size $K=2$ and dilation $d$ computes
+\begin{equation}\label{eq:gate}
+\mathbf{H}' = \tanh\big(\mathbf{W}_f \star_d \mathbf{H}\big) \odot \sigma\big(\mathbf{W}_g \star_d \mathbf{H}\big),
+\qquad (\mathbf{W} \star_d \mathbf{H})_{t} = \mathbf{W}_1 \mathbf{H}_{t-d} + \mathbf{W}_2 \mathbf{H}_{t},
+\end{equation}
+where the $\tanh$ branch proposes a signal and the sigmoid branch gates how much of it passes. The graph
+convolution is a diffusion over the forward and backward transition matrices $P_f = D_{\mathrm{out}}^{-1} A$,
+$P_b = D_{\mathrm{in}}^{-1} A^\top$ and a learned adjacency
+$\tilde A_{\mathrm{adp}} = \operatorname{softmax}(\operatorname{ReLU}(E_1 E_2^\top))$ with node embeddings
+$E_1, E_2 \in \mathbb{R}^{N \times 10}$:
+\begin{equation}\label{eq:diffusion}
+\mathbf{Z} = \sum_{k=0}^{2} \Big( P_f^{k}\, \mathbf{H}' \mathbf{W}_{k,1} + P_b^{k}\, \mathbf{H}' \mathbf{W}_{k,2}
++ \tilde A_{\mathrm{adp}}^{k}\, \mathbf{H}' \mathbf{W}_{k,3} \Big).
+\end{equation}
+Each layer adds a residual connection and sends a skip connection to the output head. With $L = 8$ temporal
+layers of kernel $K$ and dilations $(d_\ell) = (1,2,1,2,1,2,1,2)$, the receptive field is
+\begin{equation}\label{eq:rf}
+R = 1 + \sum_{\ell=1}^{L} (K-1)\, d_\ell = 1 + 4\,(1+2) = 13 \ \text{steps},
+\end{equation}
+so the 12 input steps (padded to 13) collapse to one output step that has seen the whole window. The output head
+maps the summed skips to $12 \times 7$ values per sensor, turned into ordered quantiles by \eqref{eq:noncross}.
+
+\paragraph{STID.} STID \cite{shao2022stid} uses no graph convolution. For sensor $i$ at time $t$ it concatenates a
+linear embedding of the recent window with learned identity embeddings,
+\begin{equation}\label{eq:stid}
+\mathbf{a}^{(0)} = \big[\, \mathbf{W}_{\mathrm{ts}} \mathbf{x}_{i,t-11:t};\ \mathbf{E}^{\mathrm{node}}_i;\
+\mathbf{E}^{\mathrm{tod}}_{\mathrm{tod}(t)};\ \mathbf{E}^{\mathrm{dow}}_{\mathrm{dow}(t)} \,\big] \in \mathbb{R}^{128},
+\qquad
+\mathbf{a}^{(\ell)} = \mathbf{a}^{(\ell-1)} + \mathbf{W}^{(\ell)}_2 \operatorname{ReLU}\big(\mathbf{W}^{(\ell)}_1
+\mathbf{a}^{(\ell-1)}\big),
+\end{equation}
+for three residual layers, followed by a linear map to $12 \times 7$ outputs. Spatial information enters only
+through the learned sensor embedding $\mathbf{E}^{\mathrm{node}}_i$.
+
+
+%=====================================================================
+\section{Derivations}\label{app:derivations}
+%=====================================================================
+These results adapt standard arguments \cite{romano2019cqr,gibbs2021aci,angelopoulos2023pid,gneiting2007} to our
+setting (delayed feedback, per-sensor steps, graph pooling). Notation follows Section~\ref{sec:methods}.
+
+\subsection{Losses and scores}
+\begin{proposition}[Pinball loss elicits quantiles]\label{prop:pinball}
+Let $Y$ have a continuous distribution $F$ with density $f$. Then $L(q) = \mathbb{E}[\rho_\tau(Y-q)]$ is convex in
+$q$ and minimised at $q^\star = F^{-1}(\tau)$.
+\end{proposition}
+\begin{proof}
+Write $L(q) = \tau \int_q^\infty (y-q)\,dF(y) + (1-\tau) \int_{-\infty}^q (q-y)\,dF(y)$. By Leibniz's rule,
+\[
+L'(q) = -\tau\,\big(1-F(q)\big) + (1-\tau)\,F(q) = F(q) - \tau, \qquad L''(q) = f(q) \ge 0 .
+\]
+Hence $L$ is convex and $L'(q^\star) = 0$ exactly when $F(q^\star) = \tau$.
+\end{proof}
+
+\begin{proposition}[The interval score is two pinball losses]\label{prop:is}
+$\IS_\alpha(l,u;y) = \frac{2}{\alpha}\big[\rho_{\alpha/2}(y-l) + \rho_{1-\alpha/2}(y-u)\big]$. Consequently its
+expectation is minimised by $l = F^{-1}(\alpha/2)$ and $u = F^{-1}(1-\alpha/2)$.
+\end{proposition}
+\begin{proof}
+If $l \le y \le u$: $\rho_{\alpha/2}(y-l) + \rho_{1-\alpha/2}(y-u) = \frac{\alpha}{2}(y-l) + \frac{\alpha}{2}(u-y) =
+\frac{\alpha}{2}(u-l)$. If $y < l$: the sum is $(1-\frac{\alpha}{2})(l-y) + \frac{\alpha}{2}(u-y) =
+\frac{\alpha}{2}(u-l) + (l-y)$. If $y > u$: by symmetry it is $\frac{\alpha}{2}(u-l) + (y-u)$. Multiplying by
+$2/\alpha$ gives \eqref{eq:is} in all three cases. The minimisers follow from Proposition~\ref{prop:pinball}
+applied to each term separately.
+\end{proof}
+
+\begin{proposition}[Combination never loses to the weighted average]\label{prop:combo}
+For every $y$, $\tau$ and $w \in [0,1]$,
+$\rho_\tau\big(y - w\hat q_A - (1-w)\hat q_B\big) \le w\,\rho_\tau(y-\hat q_A) + (1-w)\,\rho_\tau(y-\hat q_B)$.
+\end{proposition}
+\begin{proof}
+$\rho_\tau$ is convex (a maximum of two linear functions), and $y - w\hat q_A - (1-w)\hat q_B = w(y-\hat q_A) +
+(1-w)(y-\hat q_B)$; apply Jensen's inequality.
+\end{proof}
+
+\subsection{Calibration under delayed feedback}
+Recall the conformity score and its key property:
+\begin{equation}\label{eq:score}
+s = \max(l - y,\ y - u), \qquad y \in [l - c,\ u + c] \iff s \le c .
+\end{equation}
+\begin{proposition}[Split-conformal coverage {\cite{romano2019cqr}}]\label{prop:split}
+If $s_1,\dots,s_n,s_{n+1}$ are exchangeable, then
+\[ \Pr\big(y_{n+1} \in [\,l_{n+1}-c,\ u_{n+1}+c\,]\big) \ge 1-\alpha . \]
+\end{proposition}
+\begin{proof}
+By \eqref{eq:score} the event is $\{s_{n+1} \le s_{(k)}\}$. Under exchangeability (ties broken at random) the
+rank of $s_{n+1}$ among all $n+1$ scores is uniform on $\{1,\dots,n+1\}$, and $s_{n+1} \le s_{(k)}$ whenever this
+rank is at most $k$. Hence the probability is at least $k/(n+1) \ge 1-\alpha$.
+\end{proof}
+
+\begin{proposition}[Long-run coverage of ACI under $h$-step delay]\label{prop:aci}
+If $\alpha_1 \in [0,1]$ then $\alpha_t \in [-(h+1)\gamma,\ 1+(h+1)\gamma]$ for all $t$, and for every $T \ge 1$
+\[
+\Big| \frac{1}{T}\sum_{t=1}^{T} \mathrm{err}_t - \alpha \Big| \;\le\; \frac{1 + 2(h+1)\gamma}{\gamma\, T}.
+\]
+\end{proposition}
+\begin{proof}
+\emph{Boundedness.} Each step changes $\alpha_t$ by at most $\gamma$. Suppose $\alpha_s \le 0$; then the interval
+issued at $s$ is infinite and $\mathrm{err}_s = 0$, so the update that uses it (at time $s+h$) increases $\alpha$.
+While $\alpha_t \le 0$, the only decreasing updates use errors of intervals issued before $\alpha$ crossed $0$, and
+there are at most $h$ of them, in addition to the crossing step. Hence $\alpha_t \ge -(h+1)\gamma$. The upper bound
+is symmetric (intervals issued with $\alpha_s \ge 1$ are empty, so $\mathrm{err}_s = 1$).
+\emph{Telescoping.} Summing \eqref{eq:aci} from $t = h+1$ to $T+h$ gives
+$\alpha_{T+h+1} - \alpha_{h+1} = \gamma \sum_{t=1}^{T} (\alpha - \mathrm{err}_t)$. Dividing by $\gamma T$ and using
+$|\alpha_{T+h+1} - \alpha_{h+1}| \le 1 + 2(h+1)\gamma$ gives the bound.
+\end{proof}
+The guarantee holds for any sequence of data, exchangeable or not, and for each sensor separately when ACI is run
+per sensor. With delay the bound loosens only through the constant $(h+1)$: the controller reacts later, which is
+what we measure as the ``cost of delay''. (In scoring we clip intervals to $[0, \max_{\mathrm{train}}]$; an
+``infinite'' interval can then miss only a value above the training maximum, which is rare.)
+
+
+\begin{remark}[Why ACI intervals are wide]\label{rem:width}
+ACI moves along the \emph{level} axis, so the induced change in the correction is
+$\Delta c \approx \frac{dc}{d\alpha}\,\Delta\alpha = -\Delta\alpha / f_s(c_t)$, where $f_s$ is the density of
+calibration scores at $c_t$. After a miss, $\Delta\alpha = -\gamma(1-\alpha)$ and the interval widens by about
+$\gamma(1-\alpha)/f_s(c_t)$. Near the $90\%$ level the score density is in its tail, so $f_s$ is small and a single
+miss produces a large jump; when $\alpha_t$ approaches $0$ the correction jumps to the largest calibration score.
+Per-sensor ACI on a noisy series therefore oscillates between narrow and very wide intervals, and since the
+interval score is linear in width, the average score suffers even though coverage is exact.
+\end{remark}
+
+\begin{proposition}[Long-run coverage of quantile tracking under delay]\label{prop:qt}
+Suppose scores are bounded, $|s_t| \le B$ (true here, since flows and forecasts lie in a bounded range). Then
+$|c_t| \le B + (h+1)\eta_i$ for all $t$, and
+\[
+\Big| \frac{1}{T}\sum_{t=1}^{T} \mathrm{err}_t - \alpha \Big| \;\le\; \frac{2B + 2(h+1)\eta_i}{\eta_i\, T}.
+\]
+\end{proposition}
+\begin{proof}
+If $c_s \ge B \ge s_s$ the interval covers, so $\mathrm{err}_s = 0$ and the corresponding update decreases $c$;
+if $c_s < -B \le s_s$ it misses, and the update increases $c$. As in Proposition~\ref{prop:aci}, at most $h+1$
+updates of size at most $\eta_i$ can push $c$ beyond $\pm B$, which gives the bound on $|c_t|$. Summing
+\eqref{eq:qt} gives $c_{T+h+1} - c_{h+1} = \eta_i \sum_{t=1}^{T} (\mathrm{err}_t - \alpha)$, and the result follows.
+\end{proof}
+
+\paragraph{Global versus per-sensor methods.} Running \eqref{eq:aci} with a single $\alpha_t$ driven by the
+network-average error gives Proposition~\ref{prop:aci} for the \emph{average} over sensors only; nothing prevents
+some sensors from staying far below target while others over-cover. Per-sensor ACI and QT give the guarantee for
+every sensor.
+
+\begin{proposition}[What graph pooling guarantees]\label{prop:gaci}
+Let $\bar{\mathbf{e}}_T \in [0,1]^N$ be the time-averaged miss rates of the $N$ sensors over $T$ steps, and
+$M = (1-\lambda_n-\lambda_g) I + \lambda_n \tilde A + \lambda_g \tfrac{1}{N}\mathbf{1}\mathbf{1}^\top$. Then
+$\| M\bar{\mathbf{e}}_T - \alpha \mathbf{1} \|_\infty \le \frac{1+2(h+1)\gamma}{\gamma T}$. If moreover
+$\lambda_n + \lambda_g < \tfrac12$, then
+\[
+\| \bar{\mathbf{e}}_T - \alpha\mathbf{1} \|_\infty \;\le\; \frac{1}{1 - 2(\lambda_n + \lambda_g)} \cdot
+\frac{1+2(h+1)\gamma}{\gamma T}.
+\]
+\end{proposition}
+\begin{proof}
+For each sensor, Proposition~\ref{prop:aci} applied to the blended signal $e_{i,t}$ bounds
+$|\frac{1}{T}\sum_t e_{i,t} - \alpha|$, and $\frac{1}{T}\sum_t e_{i,t} = (M\bar{\mathbf{e}}_T)_i$. $M$ is
+row-stochastic, so $M\alpha\mathbf{1} = \alpha\mathbf{1}$ and $M(\bar{\mathbf{e}}_T - \alpha\mathbf{1}) =
+M\bar{\mathbf{e}}_T - \alpha\mathbf{1}$. Each row of $M$ has diagonal entry at least $1-\lambda_n-\lambda_g$ and
+off-diagonal sum at most $\lambda_n + \lambda_g$, so $M$ is strictly diagonally dominant when $\lambda_n + \lambda_g <
+\frac12$, and $\|M^{-1}\|_\infty \le 1/(1 - 2(\lambda_n+\lambda_g))$ (Varah's bound \cite{varah1975}). Multiply by $M^{-1}$.
+\end{proof}
 
 \section{Settings}\label{app:settings}
 \begin{center}\small
