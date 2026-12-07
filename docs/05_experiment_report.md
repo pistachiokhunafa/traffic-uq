@@ -31,7 +31,8 @@
   - Retraining once a year fixes part of it; **fine-tuning every month fixes more** (GWNet 3 h error 18.6–18.9
     every year, vs 21.4–21.6 with yearly retraining).
   - The seasonal-input models barely drift (GWNet + seas 16.5 → 17.0 → 16.9) and still beat every updated plain
-    model.
+    model. Fine-tuning them monthly too (STID + seas, seed 0) gives only a small extra gain: 3 h error −1.9%
+    (16.61 → 16.30), interval score unchanged at 3 h (5.7b).
 - **Everything planned is scored**, all neural models with 3 seeds.
 
 ---
@@ -435,9 +436,45 @@ monthly fine-tune **18.7 / 18.5**. Interval score with QT: 131.6 / 131.1 → 124
   0.84 for the never-updated GWNet by 2019.
 - **Calibration and updating add up:** QT on top of fine-tuning is better than either alone.
 - **But the seasonal-input models, never updated, are still better than any updated plain model** (3 h error
-  16.2–17.0 vs 18.3–18.9 for fine-tuning). Better inputs beat more retraining. We did not fine-tune the
-  seasonal-input models; that combination is untested.
+  16.2–17.0 vs 18.3–18.9 for fine-tuning). Better inputs beat more retraining. Fine-tuning the seasonal-input
+  models too is covered in 5.7b.
 - The STID yearly retrain for Jan–Feb 2020 uses a model trained on 2019.
+
+### 5.7b Monthly fine-tuning of a seasonal-input model (STID + seas, seed 0)
+
+Same procedure as above: start from the 2017 model, 25 monthly fine-tunes (5 epochs, learning rate × 0.1). It
+took **12 minutes** on one T4 (S14). Compared with the same seed never updated; bootstrap 95% intervals as in 5.8.
+
+| | 15 min | 1 h | 3 h |
+|---|---|---|---|
+| MAE, never updated | 11.74 | 14.12 | 16.61 |
+| MAE, **monthly fine-tune** | **11.58** | **13.89** | **16.30** |
+| difference (95% CI) | −1.4% [−0.20, −0.14] sig. | −1.6% [−0.32, −0.12] sig. | −1.9% [−0.54, −0.05] sig. |
+| interval score after QT, never updated | 68.5 | 85.6 | 102.5 |
+| interval score after QT, **monthly fine-tune** | **67.3** | **84.6** | 103.9 |
+| difference (95% CI) | −1.8% [−1.39, −1.06] sig. | −1.2% [−1.74, −0.17] sig. | **+1.4%** [−1.46, +4.76] n.s. |
+
+By year, 3 h:
+
+| | 2018 | 2019 | Jan–Feb 2020 |
+|---|---|---|---|
+| MAE never updated / fine-tuned | 16.2 / 16.1 | 17.0 / 16.6 | 16.6 / 15.8 |
+| QT score never updated / fine-tuned | 99.6 / 102.1 | 105.1 / 106.1 | 104.6 / 102.1 |
+| raw 90% coverage never updated / fine-tuned | 0.894 / 0.884 | 0.884 / 0.883 | 0.889 / 0.889 |
+| sensors > 5 pts under target, raw | 5.1% / **1.6%** | 10.6% / **2.9%** | |
+
+What it shows:
+- **Fine-tuning still helps the point forecast**, significantly at every horizon, and more as time goes on
+  (2020: −5%). But the gain is ~2%, vs 16–18% for the plain models: the seasonal inputs already absorb most of
+  the drift.
+- **Intervals at 3 h don't improve:** after QT they are slightly worse (not significant), mainly because 2018
+  got worse (fine-tuning on single months seems to make the 3 h intervals a bit noisier early on). At 15 min and
+  1 h they improve (−1.2 to −1.8%, significant).
+- **Per-sensor fairness improves a lot before calibration:** badly under-covered sensors drop from 5–11% to
+  2–3%. After QT both are under 1%, so it doesn't matter once calibrated.
+- One seed only; GWNet + seas fine-tuning needs ~50 min of GPU and waits for the quota reset (Sat 12 Dec).
+- Takeaway: with good inputs and quantile tracking, monthly fine-tuning is a cheap but small extra (~2% on
+  MAE), not a must.
 
 ### 5.8 Are the differences real? Day-block bootstrap
 
@@ -573,6 +610,6 @@ on GPU) and scored (N7d); it agrees with the other two seeds.
 - If a plain model has to be used, **fine-tune it every month**; that beats yearly retraining clearly.
 - The road graph, fancier ACI variants and yearly retraining all helped less than that, or not at all.
 - **Open next steps:**
-  - Monthly fine-tuning of the seasonal-input models.
+  - Monthly fine-tuning of GWNet + seas (STID + seas done: small gain, 5.7b), and more seeds.
   - Train GWNet + seas longer than 50 epochs.
   - Optionally cross-check our conformal code against MAPIE.

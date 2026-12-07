@@ -191,3 +191,6 @@ Analysis code written: `scripts/stitch_runs.py` (E3 yearly-retrain assembly), `s
 
 ### 2026-12-07
 - Done: S14 (GPU 12 min; roughly 35 min of quota left this week). Running: N8 (CPU scoring).
+
+### 2026-12-07
+- Done: N8. Nothing running on Kaggle. GPU ~35 min left this week. Next (after Sat 12 Dec): GWNet+seas fine-tune.

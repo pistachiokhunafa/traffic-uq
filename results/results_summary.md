@@ -54,6 +54,9 @@ E3 yearly retrain (GWNet seed 0, T1): see EXPERIMENT_LOG (2019 MAE h=12 23.9 -> 
 **Best forecaster (2026-12-07, M4):** GWNet+seas & STID+seas & LightGBM, 3 seeds: MAE h=1/4/12 11.54 / 13.76 / 15.97;
 Winkler QT 67.0 / 83.2 / 98.1 (raw 99.1, cov 0.909). STID+seas & LightGBM (M3): 11.69 / 14.05 / 16.27; QT 68.1 / 84.8 / 99.9.
 
+**STID+seas monthly fine-tune (2026-12-07, S14/N8, seed 0):** MAE h=1/4/12 11.58 / 13.89 / 16.30 (never updated
+11.74 / 14.12 / 16.61, all sig.); Winkler QT 67.3 / 84.6 / 103.9 (never 68.5 / 85.6 / 102.5; 3 h n.s.).
+
 **Bootstrap 95% CIs (2026-12-06, `tables/bootstrap_ci.csv`):** QT beats raw for all models and horizons (21/21
 significant); graph-pooled ACI vs per-sensor ACI −0.3 to −1.1% for 6 models (significant), +3.0% for GWNet+seas
 (significant, worse); combination − GWNet+seas at 3 h: QT −3.06 [−3.67, −2.41]; STID+seas vs GWNet+seas within

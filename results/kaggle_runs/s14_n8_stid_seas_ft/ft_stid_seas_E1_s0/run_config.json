@@ -1,0 +1,38 @@
+{
+  "model": "stid",
+  "split": "E1",
+  "seed": 0,
+  "strategy": "monthly_finetune",
+  "base_run": "/tmp/reruns/stid_seas_E1_s0",
+  "base_code_commit": "3f0aada006ba6f796094f636a762aa630f61316f",
+  "code_commit": "6ad635e73d5acab8279fbf8f5dad83435b73a244",
+  "epochs_per_month": 5,
+  "lr": 0.0002,
+  "lr_factor": 0.1,
+  "bs": 64,
+  "amp": true,
+  "save_horizons": "1,2,4,12",
+  "quantiles": [
+    0.05,
+    0.1,
+    0.25,
+    0.5,
+    0.75,
+    0.9,
+    0.95
+  ],
+  "scaler": [
+    251.94508009649454,
+    182.39009257367968
+  ],
+  "device_name": "Tesla T4",
+  "cuda_visible_devices": "0",
+  "ignored_args": [
+    "epochs=50",
+    "patience=10",
+    "pred_parts=val,calib,test"
+  ],
+  "nhid": 32,
+  "dropout": 0.15,
+  "inputs": "seasonal"
+}

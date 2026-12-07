@@ -1,0 +1,25 @@
+{
+ "session": "N8",
+ "code_commit": "6ad635e73d5acab8279fbf8f5dad83435b73a244",
+ "system": {
+  "code_commit": "6ad635e73d5acab8279fbf8f5dad83435b73a244",
+  "data": "/kaggle/input/datasets/vishalkumar5459/trafficuq-sd-data",
+  "data_copy_s": 3.0,
+  "python": "3.13.18",
+  "torch": "2.11.0+cpu",
+  "cpu_count": 4,
+  "ram_gb": 33.7,
+  "disk_working_free_gb": 20.9,
+  "disk_tmp_free_gb": 2697.8,
+  "gpus": [],
+  "gpu_mem_gb": []
+ },
+ "steps": [
+  {
+   "cmd": "cd /tmp/trafficuq; (PYTHONDONTWRITEBYTECODE=1 /usr/bin/python3 -u scripts/score_conformal.py --data /tmp/sd-data --run /kaggle/input/notebooks/vishalkumar5459/trafficuq-gpu-s14/runs/ft_stid_seas_E1_s0 --out /kaggle/working/scores/ft_stid_seas_E1_s0 > /kaggle/working/score_ft_stid_seas_E1_s0.log 2>&1) & p0=$!; (PYTHONDONTWRITEBYTECODE=1 /usr/bin/python3 -u scripts/score_daily.py --data /tmp/sd-data --run /kaggle/input/notebooks/vishalkumar5459/trafficuq-gpu-s14/runs/ft_stid_seas_E1_s0 --out /kaggle/working/daily/ft_stid_seas_E1_s0 > /kaggle/working/daily_ft_stid_seas_E1_s0.log 2>&1) & p1=$!; wait $p0; r0=$?; wait $p1; r1=$?; exit $((r0+r1))",
+   "returncode": 0,
+   "seconds": 2921.7
+  }
+ ],
+ "session_s": 2923.3
+}

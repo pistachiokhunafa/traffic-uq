@@ -5,6 +5,16 @@ D = data steps, E1 forward decay, E2 COVID break, E3 repair strategies, E4 more 
 
 ---
 
+## 2026-12-07 · N8: monthly fine-tune of STID + seasonal inputs gives a small gain
+- **Ran:** N8 (CPU, 0.8 h, exit 0): full scoring + per-day scores of ft_stid_seas_E1_s0 (S14). Bootstrap now labels
+  updated runs separately (`stid_seas@ft`) and pairs them with seed 0 of the never-updated model.
+- **Fine-tuned vs never updated (seed 0):** MAE h=1/4/12 11.58 / 13.89 / 16.30 vs 11.74 / 14.12 / 16.61 (−1.4 /
+  −1.6 / −1.9%, all significant); Winkler after QT 67.3 / 84.6 / 103.9 vs 68.5 / 85.6 / 102.5 (−1.8%, −1.2%
+  significant; +1.4% at 3 h, n.s. [−1.46, +4.76]). By year, 3 h MAE 16.1 / 16.6 / 15.8 vs 16.2 / 17.0 / 16.6;
+  QT score 102.1 / 106.1 / 102.1 vs 99.6 / 105.1 / 104.6. Raw under-covered sensors 1.6% / 2.9% vs 5.1% / 10.6%.
+- **Lesson:** with seasonal inputs most drift is already absorbed; fine-tuning adds ~2% on MAE (vs 16-18% for
+  plain models) and nothing for 3 h intervals after QT. Reports 04/05 updated (05: new 5.7b).
+
 ## 2026-12-07 · S14 done (STID+seas monthly fine-tune, 12 min GPU); N8 scoring launched
 - **S14** (T4): COMPLETE, 12.2 min (25 fine-tunes ~26 s each + 68 s prediction), far below the 30-35 min estimate
   (the plain-STID timing scaled by the per-epoch ratio overestimated it). Fine-tune lr 2e-4 (base 2e-3 x 0.1).

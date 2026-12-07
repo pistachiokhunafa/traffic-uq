@@ -25,3 +25,4 @@ date,exp,model,train,calib,test,conformal,seed,where,MAE,RMSE,CRPS,cov80,width80
 2026-12-06,T2b,STID-quantile monthly fine-tune,rolling,monthly,2018-01..2020-02,quantile tracking,0,Kaggle CPU,18.48,,,,,0.90,,132,"h=12 only; Winkler 114.4 (never 131.1, yearly retrain 125.4 / MAE 21.08)"
 2026-12-07,M3,STID+seas & LightGBM (quantile avg),2017-01..10,2017-12,2018-01..2020-02,quantile tracking,0-2,Kaggle CPU,16.27,27.79,9.81,,,0.899,,48,"h=12 only; Winkler 99.9; raw cov90 0.904"
 2026-12-07,M4,GWNet+seas & STID+seas & LightGBM (quantile avg),2017-01..10,2017-12,2018-01..2020-02,quantile tracking,0-2,Kaggle CPU,15.97,27.36,9.61,,,0.899,,55,"h=12 only; Winkler 98.1; raw cov90 0.909; best overall"
+2026-12-07,S14/N8,STID-quantile + seasonal inputs monthly fine-tune,rolling,monthly,2018-01..2020-02,quantile tracking,0,Kaggle T4 + CPU,16.30,,,,,0.899,,12,"h=12 only; Winkler 103.9 (never updated seed 0: MAE 16.61, Winkler 102.5)"

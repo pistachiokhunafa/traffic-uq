@@ -1,0 +1,480 @@
+{
+ "session": "S14",
+ "code_commit": "6ad635e73d5acab8279fbf8f5dad83435b73a244",
+ "system": {
+  "code_commit": "6ad635e73d5acab8279fbf8f5dad83435b73a244",
+  "data": "/kaggle/input/datasets/vishalkumar5459/trafficuq-sd-data",
+  "data_copy_s": 2.0,
+  "python": "3.13.16",
+  "torch": "2.11.0+cu130",
+  "cpu_count": 4,
+  "ram_gb": 33.7,
+  "disk_working_free_gb": 20.9,
+  "disk_tmp_free_gb": 2697.8,
+  "gpus": [
+   "Tesla T4",
+   "Tesla T4"
+  ],
+  "gpu_mem_gb": [
+   15.6,
+   15.6
+  ]
+ },
+ "jobs": [
+  "0|ft_stid_seas_E1_s0|--base-run /tmp/reruns/stid_seas_E1_s0 --epochs-per-month 5 --lr-factor 0.1 --max-months 27"
+ ],
+ "common": "--data /tmp/sd-data --amp --epochs 50 --patience 10 --pred-parts val,calib,test --save-horizons 1,2,4,12",
+ "session_s": 734.4,
+ "returncode": 0,
+ "runs": {
+  "ft_stid_seas_E1_s0": {
+   "model": "stid",
+   "split": "E1",
+   "seed": 0,
+   "strategy": "monthly_finetune",
+   "base_run": "/tmp/reruns/stid_seas_E1_s0",
+   "base_code_commit": "3f0aada006ba6f796094f636a762aa630f61316f",
+   "code_commit": "6ad635e73d5acab8279fbf8f5dad83435b73a244",
+   "epochs_per_month": 5,
+   "lr": 0.0002,
+   "lr_factor": 0.1,
+   "bs": 64,
+   "amp": true,
+   "save_horizons": "1,2,4,12",
+   "quantiles": [
+    0.05,
+    0.1,
+    0.25,
+    0.5,
+    0.75,
+    0.9,
+    0.95
+   ],
+   "scaler": [
+    251.94508009649454,
+    182.39009257367968
+   ],
+   "device_name": "Tesla T4",
+   "cuda_visible_devices": "0",
+   "ignored_args": [
+    "epochs=50",
+    "patience=10",
+    "pred_parts=val,calib,test"
+   ],
+   "nhid": 32,
+   "dropout": 0.15,
+   "inputs": "seasonal",
+   "months": 27,
+   "finetunes": 25,
+   "finetune_s": 655.6,
+   "predict_s": 68.0,
+   "total_s": 728.7,
+   "log": [
+    {
+     "month": "2017-12",
+     "n_pred": 1,
+     "n_ft": 0,
+     "ft_s": 0.0,
+     "test_pinball_month": 22.5619,
+     "pred_s": 0.48
+    },
+    {
+     "month": "2018-01",
+     "n_pred": 2976,
+     "n_ft": 0,
+     "ft_s": 0.0,
+     "test_pinball_month": 4.4239,
+     "pred_s": 2.62
+    },
+    {
+     "month": "2018-02",
+     "n_pred": 2688,
+     "n_ft": 2965,
+     "ft_pinball_by_epoch": [
+      4.3308,
+      4.1778,
+      4.1149,
+      4.0668,
+      4.0334
+     ],
+     "ft_s": 30.98,
+     "test_pinball_month": 4.2558,
+     "pred_s": 2.37
+    },
+    {
+     "month": "2018-03",
+     "n_pred": 2976,
+     "n_ft": 2677,
+     "ft_pinball_by_epoch": [
+      4.2739,
+      4.2212,
+      4.1864,
+      4.1612,
+      4.1417
+     ],
+     "ft_s": 23.67,
+     "test_pinball_month": 4.2565,
+     "pred_s": 2.7
+    },
+    {
+     "month": "2018-04",
+     "n_pred": 2880,
+     "n_ft": 2965,
+     "ft_pinball_by_epoch": [
+      4.2464,
+      4.1669,
+      4.141,
+      4.1193,
+      4.1021
+     ],
+     "ft_s": 27.2,
+     "test_pinball_month": 3.8642,
+     "pred_s": 2.58
+    },
+    {
+     "month": "2018-05",
+     "n_pred": 2976,
+     "n_ft": 2869,
+     "ft_pinball_by_epoch": [
+      3.8516,
+      3.8015,
+      3.7793,
+      3.7562,
+      3.7388
+     ],
+     "ft_s": 25.4,
+     "test_pinball_month": 4.2227,
+     "pred_s": 2.63
+    },
+    {
+     "month": "2018-06",
+     "n_pred": 2880,
+     "n_ft": 2965,
+     "ft_pinball_by_epoch": [
+      4.1587,
+      4.0008,
+      3.9431,
+      3.9086,
+      3.8899
+     ],
+     "ft_s": 26.52,
+     "test_pinball_month": 4.3118,
+     "pred_s": 2.56
+    },
+    {
+     "month": "2018-07",
+     "n_pred": 2976,
+     "n_ft": 2869,
+     "ft_pinball_by_epoch": [
+      4.3307,
+      4.268,
+      4.2357,
+      4.2213,
+      4.2068
+     ],
+     "ft_s": 25.57,
+     "test_pinball_month": 4.6758,
+     "pred_s": 2.66
+    },
+    {
+     "month": "2018-08",
+     "n_pred": 2976,
+     "n_ft": 2965,
+     "ft_pinball_by_epoch": [
+      4.5943,
+      4.4201,
+      4.3379,
+      4.2896,
+      4.2616
+     ],
+     "ft_s": 26.73,
+     "test_pinball_month": 3.9279,
+     "pred_s": 2.65
+    },
+    {
+     "month": "2018-09",
+     "n_pred": 2880,
+     "n_ft": 2965,
+     "ft_pinball_by_epoch": [
+      3.9237,
+      3.8741,
+      3.8493,
+      3.8365,
+      3.8194
+     ],
+     "ft_s": 26.61,
+     "test_pinball_month": 4.4708,
+     "pred_s": 2.61
+    },
+    {
+     "month": "2018-10",
+     "n_pred": 2976,
+     "n_ft": 2869,
+     "ft_pinball_by_epoch": [
+      4.3685,
+      4.1849,
+      4.1253,
+      4.1013,
+      4.0734
+     ],
+     "ft_s": 25.44,
+     "test_pinball_month": 4.1969,
+     "pred_s": 2.64
+    },
+    {
+     "month": "2018-11",
+     "n_pred": 2880,
+     "n_ft": 2965,
+     "ft_pinball_by_epoch": [
+      4.0982,
+      3.987,
+      3.9661,
+      3.9419,
+      3.9265
+     ],
+     "ft_s": 26.62,
+     "test_pinball_month": 4.748,
+     "pred_s": 2.56
+    },
+    {
+     "month": "2018-12",
+     "n_pred": 2976,
+     "n_ft": 2869,
+     "ft_pinball_by_epoch": [
+      4.5863,
+      4.3795,
+      4.2968,
+      4.2385,
+      4.2064
+     ],
+     "ft_s": 25.44,
+     "test_pinball_month": 4.5524,
+     "pred_s": 2.64
+    },
+    {
+     "month": "2019-01",
+     "n_pred": 2976,
+     "n_ft": 2965,
+     "ft_pinball_by_epoch": [
+      4.3804,
+      4.2428,
+      4.1799,
+      4.1354,
+      4.1003
+     ],
+     "ft_s": 26.65,
+     "test_pinball_month": 4.5517,
+     "pred_s": 2.65
+    },
+    {
+     "month": "2019-02",
+     "n_pred": 2688,
+     "n_ft": 2965,
+     "ft_pinball_by_epoch": [
+      4.3397,
+      4.1651,
+      4.0973,
+      4.062,
+      4.0342
+     ],
+     "ft_s": 26.62,
+     "test_pinball_month": 4.6853,
+     "pred_s": 2.39
+    },
+    {
+     "month": "2019-03",
+     "n_pred": 2976,
+     "n_ft": 2677,
+     "ft_pinball_by_epoch": [
+      4.658,
+      4.5369,
+      4.4868,
+      4.4415,
+      4.4052
+     ],
+     "ft_s": 23.74,
+     "test_pinball_month": 4.3455,
+     "pred_s": 2.65
+    },
+    {
+     "month": "2019-04",
+     "n_pred": 2880,
+     "n_ft": 2965,
+     "ft_pinball_by_epoch": [
+      4.3082,
+      4.226,
+      4.1917,
+      4.1745,
+      4.1563
+     ],
+     "ft_s": 26.62,
+     "test_pinball_month": 4.0132,
+     "pred_s": 2.56
+    },
+    {
+     "month": "2019-05",
+     "n_pred": 2976,
+     "n_ft": 2869,
+     "ft_pinball_by_epoch": [
+      4.0454,
+      3.989,
+      3.9639,
+      3.9412,
+      3.9338
+     ],
+     "ft_s": 25.49,
+     "test_pinball_month": 4.5152,
+     "pred_s": 2.65
+    },
+    {
+     "month": "2019-06",
+     "n_pred": 2880,
+     "n_ft": 2965,
+     "ft_pinball_by_epoch": [
+      4.4184,
+      4.2104,
+      4.1235,
+      4.086,
+      4.0657
+     ],
+     "ft_s": 26.62,
+     "test_pinball_month": 4.2606,
+     "pred_s": 2.56
+    },
+    {
+     "month": "2019-07",
+     "n_pred": 2976,
+     "n_ft": 2869,
+     "ft_pinball_by_epoch": [
+      4.2445,
+      4.1747,
+      4.1484,
+      4.1281,
+      4.1154
+     ],
+     "ft_s": 25.5,
+     "test_pinball_month": 4.5725,
+     "pred_s": 2.65
+    },
+    {
+     "month": "2019-08",
+     "n_pred": 2976,
+     "n_ft": 2965,
+     "ft_pinball_by_epoch": [
+      4.481,
+      4.2981,
+      4.1991,
+      4.1514,
+      4.1203
+     ],
+     "ft_s": 26.62,
+     "test_pinball_month": 3.9917,
+     "pred_s": 2.64
+    },
+    {
+     "month": "2019-09",
+     "n_pred": 2880,
+     "n_ft": 2965,
+     "ft_pinball_by_epoch": [
+      3.9788,
+      3.9238,
+      3.9031,
+      3.8842,
+      3.8759
+     ],
+     "ft_s": 26.63,
+     "test_pinball_month": 4.5267,
+     "pred_s": 2.56
+    },
+    {
+     "month": "2019-10",
+     "n_pred": 2976,
+     "n_ft": 2869,
+     "ft_pinball_by_epoch": [
+      4.3787,
+      4.1493,
+      4.0616,
+      4.0359,
+      4.015
+     ],
+     "ft_s": 25.43,
+     "test_pinball_month": 4.1236,
+     "pred_s": 2.66
+    },
+    {
+     "month": "2019-11",
+     "n_pred": 2880,
+     "n_ft": 2965,
+     "ft_pinball_by_epoch": [
+      3.992,
+      3.8998,
+      3.8731,
+      3.854,
+      3.8418
+     ],
+     "ft_s": 26.69,
+     "test_pinball_month": 4.8659,
+     "pred_s": 2.58
+    },
+    {
+     "month": "2019-12",
+     "n_pred": 2976,
+     "n_ft": 2869,
+     "ft_pinball_by_epoch": [
+      4.7,
+      4.4902,
+      4.4344,
+      4.3851,
+      4.3584
+     ],
+     "ft_s": 25.54,
+     "test_pinball_month": 4.8635,
+     "pred_s": 2.65
+    },
+    {
+     "month": "2020-01",
+     "n_pred": 2976,
+     "n_ft": 2965,
+     "ft_pinball_by_epoch": [
+      4.6538,
+      4.4866,
+      4.4194,
+      4.3704,
+      4.3342
+     ],
+     "ft_s": 26.66,
+     "test_pinball_month": 4.312,
+     "pred_s": 2.65
+    },
+    {
+     "month": "2020-02",
+     "n_pred": 2784,
+     "n_ft": 2965,
+     "ft_pinball_by_epoch": [
+      4.1199,
+      3.9677,
+      3.9215,
+      3.8946,
+      3.8706
+     ],
+     "ft_s": 26.63,
+     "test_pinball_month": 4.1573,
+     "pred_s": 2.48
+    }
+   ]
+  }
+ },
+ "files_gb": {
+  "ft_stid_seas_E1_s0/log.jsonl": 0.0,
+  "ft_stid_seas_E1_s0/origins_test.npy": 0.001,
+  "ft_stid_seas_E1_s0/pred_calib.npy": 0.119,
+  "ft_stid_seas_E1_s0/stdout.log": 0.0,
+  "ft_stid_seas_E1_s0/origins_calib.npy": 0.0,
+  "ft_stid_seas_E1_s0/config.json": 0.0,
+  "ft_stid_seas_E1_s0/summary.json": 0.0,
+  "ft_stid_seas_E1_s0/pred_test.npy": 3.041,
+  "ft_stid_seas_E1_s0/last.pt": 0.001,
+  "ft_stid_seas_E1_s0/origins_val.npy": 0.0,
+  "ft_stid_seas_E1_s0/pred_val.npy": 0.115
+ }
+}

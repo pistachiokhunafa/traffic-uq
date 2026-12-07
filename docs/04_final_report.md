@@ -149,7 +149,7 @@ GWNet seed 0, 3 h ahead:
 | interval score (quantile tracking), yearly retrain | 124.2 | 124.9 | 116.7 |
 | interval score (quantile tracking), monthly fine-tune | 111.6 | 113.1 | 113.4 |
 
-Monthly fine-tuning beats yearly retraining clearly (STID likewise: 3 h MAE 18.5 vs 21.1 over the test period), but never-updated seasonal-input models remain better than any updated plain model.
+Monthly fine-tuning beats yearly retraining clearly (STID likewise: 3 h MAE 18.5 vs 21.1 over the test period), but never-updated seasonal-input models remain better than any updated plain model. Fine-tuning STID + seasonal inputs monthly as well (seed 0) gives a small, significant point-forecast gain (3 h MAE 16.61 → 16.30, −1.9%; bootstrap 95% CI [−0.54, −0.05]) and better intervals at 15 min and 1 h (−1.2 to −1.8%), but no improvement in the 3 h interval score after quantile tracking (+1.4%, not significant).
 
 ## 5. COVID appendix (tests on March 2020 – 2021)
 
