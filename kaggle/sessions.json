@@ -586,5 +586,16 @@
   "jobs": [
    "0|ft_stid_seas_E1_s0|--base-run {RUN:stid_seas_E1_s0} --epochs-per-month 5 --lr-factor 0.1 --max-months 27"
   ]
+ },
+ "N8": {
+  "cpu": true,
+  "inputs": [
+   "S14"
+  ],
+  "estimate_h": 0.7,
+  "what": "score the STID+seas monthly fine-tune (S14): full scoring + per-day scores for the bootstrap",
+  "commands": [
+   "cd {CODE}; (PYTHONDONTWRITEBYTECODE=1 {PY} -u scripts/score_conformal.py --data {DATA} --run {RUN:ft_stid_seas_E1_s0} --out {OUT}/scores/ft_stid_seas_E1_s0 > {OUT}/score_ft_stid_seas_E1_s0.log 2>&1) & p0=$!; (PYTHONDONTWRITEBYTECODE=1 {PY} -u scripts/score_daily.py --data {DATA} --run {RUN:ft_stid_seas_E1_s0} --out {OUT}/daily/ft_stid_seas_E1_s0 > {OUT}/daily_ft_stid_seas_E1_s0.log 2>&1) & p1=$!; wait $p0; r0=$?; wait $p1; r1=$?; exit $((r0+r1))"
+  ]
  }
 }

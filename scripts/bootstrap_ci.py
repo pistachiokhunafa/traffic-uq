@@ -19,12 +19,17 @@ import numpy as np
 import pandas as pd
 
 MODELS = ["gwnet", "stid", "gwnet_seas", "stid_seas", "lgbm_quantile", "gwnet_seas+lgbm", "stid_seas+lgbm",
-          "gwnet_seas+stid_seas+lgbm", "seasonal_naive"]
+          "gwnet_seas+stid_seas+lgbm", "seasonal_naive", "stid_seas@ft", "gwnet_seas@ft"]
+
+
+STRATEGY_TAG = {"monthly_finetune": "@ft", "yearly_retrain": "@yr"}
 
 
 def label(cfg: dict) -> str:
+    """model name; '_seas' for seasonal inputs; '@ft' / '@yr' for updated runs (never pooled with the base model)"""
     m = cfg["model"]
-    return f"{m}_seas" if cfg.get("inputs") == "seasonal" else m
+    m = f"{m}_seas" if cfg.get("inputs") == "seasonal" else m
+    return m + STRATEGY_TAG.get(cfg.get("strategy", "none"), "")
 
 
 def load(dirs: list[str]) -> pd.DataFrame:
@@ -36,6 +41,9 @@ def load(dirs: list[str]) -> pd.DataFrame:
             df["model"], df["seed"] = label(s["run_config"]), s["run_config"].get("seed", 0)
             parts.append(df)
     df = pd.concat(parts, ignore_index=True)
+    s0 = df[df.seed == 0].copy()                                      # "<model>#s0": seed 0 alone, for pairing
+    s0["model"] = s0.model + "#s0"                                    # an updated seed-0 run with its own base
+    df = pd.concat([df, s0], ignore_index=True)
     # seed average of the daily sums (n is the same in every seed: identical targets)
     g = df.groupby(["model", "method", "h", "date"], as_index=False)[
         ["n", "ae_sum", "winkler_sum", "cov_sum", "width_sum"]].mean()
@@ -58,6 +66,12 @@ def comparisons(models: set[str]) -> list[tuple]:
             c.append(("model vs model", (a, "raw"), (b, "raw"), "ae", 12))
             c.append(("model vs model", (a, "qt_node"), (b, "qt_node"), "winkler", 12))
             c.append(("model vs model", (a, "raw"), (b, "raw"), "winkler", 12))
+    for upd in ("stid_seas@ft", "gwnet_seas@ft"):                      # update vs the same seed never updated
+        base = upd.split("@")[0] + "#s0"
+        if upd in models and base in models:
+            for h in (1, 4, 12):
+                c.append(("monthly fine-tune vs never updated", (upd, "raw"), (base, "raw"), "ae", h))
+                c.append(("monthly fine-tune vs never updated", (upd, "qt_node"), (base, "qt_node"), "winkler", h))
     for m in [x for x in MODELS if x in models]:
         c.append(("split CQR vs quantile tracking", (m, "split_node"), (m, "qt_node"), "winkler", 12))
     return c
