@@ -104,7 +104,7 @@ traffic-uq/
    python -I scripts/build_sd_dataset.py data/raw/largest data/processed/sd
    ```
    `data/` is git-ignored.
-2. **Tests.** `pytest tests/`
+2. **Environment and tests.** `pip install -r requirements.txt`, then `pytest tests/`
 3. **Runs.** All experiments ran on Kaggle (T4 GPUs and CPU sessions, about 46 GPU hours). `kaggle/kaggle_tool.py`
    uploads the data and code as private datasets and pushes the session notebooks listed in `kaggle/sessions.json`;
    each run records the git commit it used. Single runs can also be started directly, e.g.
@@ -118,12 +118,12 @@ traffic-uq/
    ```
 5. **Paper.** `cd reports/paper && latexmk -pdf paper.tex`
 
-## Data, credits and licence
+## Licence, data and credits
 
-- Data: [LargeST](https://github.com/liuxu77/LargeST) (Liu et al., NeurIPS 2023), **CC BY-NC 4.0**. The data are not
-  redistributed here.
-- Reused code: Graph WaveNet (MIT), STID via BasicTS (Apache-2.0), LightGBM (MIT). Details and licence headers in
-  [`CREDITS.md`](CREDITS.md).
+- **Code:** [MIT License](LICENSE), © 2026 Vishal Kumar. Files adapted from other projects keep their own licences
+  (Graph WaveNet: MIT; STID via BasicTS: Apache-2.0), stated in their headers and in [`CREDITS.md`](CREDITS.md).
+- **Data:** [LargeST](https://github.com/liuxu77/LargeST) (Liu et al., NeurIPS 2023), **CC BY-NC 4.0**. The data are
+  not redistributed here; download them with `scripts/download_largest.sh`.
 - Implementation and writing were assisted by an AI coding assistant (Claude, Anthropic).
 
 ## Citation
@@ -134,6 +134,7 @@ traffic-uq/
                  Probabilistic Traffic Forecasting on LargeST San Diego},
   author      = {Kumar, Vishal},
   institution = {Indian Institute of Technology Delhi},
-  year        = {2026}
+  year        = {2026},
+  url         = {https://github.com/pistachiokhunafa/traffic-uq}
 }
 ```

@@ -31,6 +31,10 @@ outputs/
 *.pt
 *.pth
 *.ckpt
+*.safetensors
+*.lgb
+*.joblib
+*.pkl
 
 # LaTeX build files (reports only; Kaggle run logs elsewhere are kept)
 reports/**/*.aux
@@ -44,3 +48,4 @@ reports/**/*.fdb_latexmk
 # Secrets
 .env
 kaggle.json
+access_token
