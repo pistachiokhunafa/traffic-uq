@@ -26,9 +26,10 @@ Date: 2026-12-04. These settle the blockers in section 6 of `01_research_and_pla
 - MacBook Air, Apple M2 (base, 8 cores: 4 performance + 4 efficiency), **8 GB RAM**, no CUDA
   (PyTorch MPS available).
 - Everything lives on a Samsung T7 Shield SSD at `/Volumes/T7 Shield/traffic-uq/`:
-  - `start-the-up/`: this repo
+  - `traffic-uq/`: this repo (github.com/pistachiokhunafa/traffic-uq; until 2026-12-07 it was the `traffic-uq/`
+    folder of the `start-the-up` repo, branch `claude/jolly-euler-5o566y`)
   - `.venv/`: Python 3.11 virtual environment (uv-managed; the interpreter is under `.uv-python/`)
-  - `start-the-up/traffic-uq/data/`: raw and processed data (git-ignored)
+  - `traffic-uq/data/`: raw and processed data (git-ignored)
 - The SSD is **ExFAT**: no symlinks, and macOS writes `._*` metadata files (git-ignored).
 - 8 GB RAM is the main constraint versus the 15 GB cloud container assumed in the plan:
   data is loaded per year as float32, and the 716 × 35,040 × years arrays are memory-mapped

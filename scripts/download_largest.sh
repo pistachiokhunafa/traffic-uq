@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Download LargeST (Kaggle: liuxu77/largest, CC BY-NC 4.0) into data/raw/largest.
 # Needs a Kaggle API token in ~/.kaggle/ and the `kaggle` CLI (from the project venv).
-# Usage: scripts/download_largest.sh [KAGGLE_BIN]   e.g. ../../.venv/bin/kaggle
+# Usage: scripts/download_largest.sh [KAGGLE_BIN]   e.g. ../.venv/bin/kaggle
 set -euo pipefail
 KAGGLE="${1:-kaggle}"
 HERE="$(cd "$(dirname "$0")/.." && pwd)"

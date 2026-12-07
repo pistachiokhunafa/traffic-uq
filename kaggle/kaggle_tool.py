@@ -21,8 +21,8 @@ import time
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-PROJ = HERE.parent                                   # traffic-uq/
-REPO = PROJ.parent                                   # start-the-up/
+PROJ = HERE.parent                                   # the repository root (traffic-uq/)
+REPO = PROJ
 SSD = REPO.parent                                    # /Volumes/T7 Shield/traffic-uq
 KAGGLE = str(SSD / ".venv" / "bin" / "kaggle")
 USER = "vishalkumar5459"
@@ -77,7 +77,7 @@ def git(*a: str) -> str:
 
 
 def cmd_code() -> None:
-    dirty = git("status", "--porcelain", "--", "traffic-uq/src", "traffic-uq/scripts", "traffic-uq/tests")
+    dirty = git("status", "--porcelain", "--", "src", "scripts", "tests")
     if dirty:
         sys.exit(f"commit code first; uncommitted changes:\n{dirty}")
     commit = git("rev-parse", "HEAD")

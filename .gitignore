@@ -1,0 +1,46 @@
+# macOS / ExFAT metadata
+._*
+.DS_Store
+.Spotlight-V100
+.Trashes
+.fseventsd
+
+# Python and environments
+__pycache__/
+*.pyc
+.venv/
+venv/
+.uv-python/
+.uv-cache/
+.ipynb_checkpoints/
+.pytest_cache/
+
+# Data: raw and processed never go to GitHub
+data/
+*.h5
+*.hdf5
+*.npz
+*.npy
+*.parquet
+*.feather
+*.zip
+
+# Model checkpoints and large run outputs
+checkpoints/
+outputs/
+*.pt
+*.pth
+*.ckpt
+
+# LaTeX build files (reports only; Kaggle run logs elsewhere are kept)
+reports/**/*.aux
+reports/**/*.log
+reports/**/*.out
+reports/**/*.toc
+reports/**/*.synctex.gz
+reports/**/*.fls
+reports/**/*.fdb_latexmk
+
+# Secrets
+.env
+kaggle.json
