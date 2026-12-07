@@ -1,0 +1,622 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,bm}
+\usepackage{booktabs,array,tabularx,multirow}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+\usepackage{needspace}
+\graphicspath{{../../results/figures/}}
+
+\definecolor{navy}{HTML}{1D3557}
+\newcommand{\yhat}{\hat{y}}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\IS}{\mathrm{IS}}
+\setlist{itemsep=2pt,topsep=3pt}
+
+\title{\color{navy}\textbf{Do Traffic Forecast Intervals Stay Honest?}\\[4pt]
+\Large A Multi-Year Study of Calibrated Probabilistic Forecasting\\ on LargeST San Diego}
+\author{Traffic-UQ project}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent
+Traffic forecasts are increasingly expected to come with prediction intervals, but an interval is only useful if
+its stated confidence is honest, and a deployed forecaster must stay honest for years while traffic changes.
+We study this on the San Diego subset of the LargeST benchmark (716 freeway sensors). Models are trained on 2017
+and then used untouched for 26 months (January 2018 -- February 2020), forecasting 15 minutes to 3 hours ahead
+with seven quantiles. We compare a seasonal-naive baseline, quantile LightGBM, Graph WaveNet and STID, with and
+without seasonal inputs (yesterday's and last week's traffic around each forecast time, plus holiday flags), and
+seven calibration methods that all respect the delay before a forecast can be checked. Three findings stand out.
+(i) Seasonal inputs give the largest gain: they cut the 3-hour error of Graph WaveNet by 24\% and of STID by
+25\%, after which both beat LightGBM, and they almost remove drift over the test period. (ii) Online quantile
+tracking is the best calibration method for every model and horizon (90\% coverage, narrowest intervals, under
+1\% of sensors badly served); ACI-type methods reach 90\% coverage but score worse than no calibration, and a
+fixed split-conformal correction goes stale. (iii) The road graph adds little: graph convolution does not beat
+STID's sensor embeddings, and our graph-pooled variant of ACI improves per-sensor ACI by at most about 1\%. The
+best forecaster, a combination of both seasonal-input networks with LightGBM, reaches a 3-hour MAE of 15.97 and a
+90\% interval score of 98.1. All differences we report as findings hold under a week-block bootstrap.
+\end{abstract}
+
+\setcounter{tocdepth}{1}\tableofcontents
+\newpage
+
+%=====================================================================
+\section{Introduction}
+%=====================================================================
+Short-term traffic forecasting is one of the most studied applications of spatio-temporal deep learning, and
+graph neural networks (GNNs) are now the standard model family on public sensor benchmarks
+\cite{wu2019gwnet,liu2023largest}. Most of this work reports point accuracy on a test split drawn from the same
+period as training. Two things that matter in deployment are less studied:
+\begin{itemize}
+\item \textbf{Uncertainty.} An operator planning incident response or signal timing needs to know how bad
+traffic could get, not only the most likely value. Probabilistic forecasters output quantiles or prediction
+intervals, and conformal methods can correct them \cite{romano2019cqr,wu2023quantraffic}. But an interval is only
+useful if it is \emph{calibrated}: a 90\% interval should contain the truth about 90\% of the time.
+\item \textbf{Time.} A model trained once is used for months or years. Traffic changes slowly (new demand,
+sensor outages) and sometimes abruptly. Several studies show that forecast accuracy degrades on later years
+\cite{stood2024,spatialshift2024}, but they measure only point error.
+\end{itemize}
+We ask whether calibrated probabilistic traffic forecasts \emph{stay} calibrated over a multi-year deployment,
+and what keeps them so. We use LargeST \cite{liu2023largest}, whose five-year span makes this possible, and the
+San Diego subset (716 sensors). We pose three questions:
+\begin{description}[leftmargin=1.2em]
+\item[Q1] Does a forecaster trained and calibrated on 2017 stay calibrated through 2018--2020? How does this
+differ by horizon, by sensor, by time of day and on holidays?
+\item[Q2] Which repair keeps intervals honest at the lowest cost in width: a one-off conformal correction, online
+conformal methods (with realistic delayed feedback), monthly fine-tuning, or yearly retraining?
+\item[Q3] Does the road graph help, for point forecasts and for calibration, once compared fairly with
+non-graph models?
+\end{description}
+
+\paragraph{Contributions.}
+\begin{enumerate}
+\item A multi-year evaluation of probabilistic forecasters on LargeST San Diego: train on 2017, test untouched on
+26 months, with seven calibration methods that respect the delay between a forecast and its verification, and
+analyses by year, sensor, hour of day and holiday, with week-block bootstrap intervals. We did not find a prior
+study of interval calibration across LargeST's years (see Section~\ref{sec:related} and the limitations).
+\item Evidence that online quantile tracking \cite{angelopoulos2023pid} is the most reliable repair, that
+ACI-type methods \cite{gibbs2021aci,gibbs2022dtaci} pay for their coverage with much wider intervals, and that
+ignoring the feedback delay overstates ACI by 3--5\%.
+\item A simple input change for neural forecasters: giving them yesterday's and last week's traffic around each
+forecast step plus holiday flags. Periodic inputs are not new \cite{guo2019astgcn}; our point is the size of the
+effect (about 25\% lower 3-hour error), that it removes most drift, and that it explains why a tree model had
+been beating the GNN.
+\item Negative results, reported as such: graph convolution does not beat a graph-free model, and pooling
+calibration feedback over the road graph (our proposed graph-pooled ACI) gives at most about 1\%.
+\end{enumerate}
+
+%=====================================================================
+\section{Related work}\label{sec:related}
+%=====================================================================
+\paragraph{Traffic forecasting benchmarks and models.} LargeST \cite{liu2023largest} provides five years
+(2017--2021) of flow from 8,600 California sensors with a road-network adjacency, and benchmarks twelve models,
+including Graph WaveNet \cite{wu2019gwnet}, on 2019 data. Graph WaveNet combines gated dilated temporal
+convolutions with diffusion graph convolutions over the road graph and a learned adjacency. STID
+\cite{shao2022stid} replaces graph convolution with learned sensor, time-of-day and day-of-week embeddings, and
+SimST \cite{liu2023simst} also questions whether GNNs are needed. Periodic inputs (recent, daily and weekly
+segments) were used by ASTGCN \cite{guo2019astgcn}. Gradient-boosted trees \cite{ke2017lightgbm} are a strong
+tabular baseline.
+
+\paragraph{Probabilistic traffic forecasting.} Quantile versions of spatio-temporal GNNs, deep ensembles
+\cite{mallick2024ensemble}, combined aleatoric/epistemic approaches such as DeepSTUQ \cite{qian2022deepstuq}, and
+conformal wrappers such as QuanTraffic \cite{wu2023quantraffic} produce intervals, usually evaluated on a test
+split from the same period as training.
+
+\paragraph{Conformal prediction under drift.} Split conformalized quantile regression (CQR) \cite{romano2019cqr}
+guarantees coverage when data are exchangeable. Adaptive conformal inference (ACI) \cite{gibbs2021aci} adjusts
+the target level online and keeps long-run coverage under arbitrary shift; DtACI \cite{gibbs2022dtaci} adapts its
+learning rate. Conformal PID control \cite{angelopoulos2023pid} tracks the interval correction directly
+(``quantile tracking''). For traffic, CONTINA \cite{yang2025contina} applies adaptive conformal prediction per
+region with a dynamic learning rate, and SCALE \cite{guo2026scale} handles non-exchangeability in graph-structured
+time series. Our graph-pooled ACI is closest in spirit to these two.
+
+\paragraph{Temporal shift in traffic.} ST-OOD \cite{stood2024} and work on spatial shift over years
+\cite{spatialshift2024} show that accuracy drops on later years; LargeST suggests its 2020--2021 data as a test of
+distribution shift. These studies measure point accuracy only.
+
+\paragraph{Gap.} We did not find a study that tracks interval \emph{calibration} of traffic forecasters month by
+month over several years on LargeST, with delayed feedback, per-sensor analysis and a comparison of repair
+strategies. This statement is based on abstracts and summaries for most papers; Section~\ref{sec:limits} lists
+the full-text checks still to do.
+
+%=====================================================================
+\section{Data}
+%=====================================================================
+\begin{itemize}
+\item \textbf{Source.} LargeST San Diego (PeMS District 11): 716 mainline freeway sensors, 5-minute flow
+aggregated to 15-minute steps by averaging, as in LargeST (unit: vehicles per 5 minutes). Our 2019 data equals
+LargeST's own processing exactly.
+\item \textbf{Road graph.} LargeST's weighted, directed adjacency: 17,319 links, about 24 neighbours per sensor.
+\item \textbf{Missing data.} 1.4--2.7\% per year in 2017--2019, mostly whole sensors switching off. Missing targets
+are excluded from losses and scores; missing inputs are set to 0 after scaling, with a missing flag.
+\item \textbf{Period.} Main results use January 2017 -- February 2020. March 2020 -- 2021 (lockdown and recovery,
+mean flow $-48\%$ in April 2020) is a different regime; it is reported separately in Appendix~\ref{app:covid}.
+Because every method uses only data from before each forecast, dropping these months afterwards is exact.
+\end{itemize}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.85\linewidth]{d1_monthly_mean_flow.png}
+\caption{Monthly mean flow on the 633 sensors with under 5\% missing data in every year. The main study ends in
+February 2020, before the March 2020 break.}
+\end{figure}
+
+%=====================================================================
+\section{Methods}
+%=====================================================================
+\subsection{Task and notation}
+At forecast time $t$, for every sensor $i$ and horizon $h \in \{1,\dots,12\}$ (15 minutes to 3 hours), a model
+outputs seven quantiles $\yhat_{\tau}$, $\tau \in \{0.05, 0.10, 0.25, 0.50, 0.75, 0.90, 0.95\}$. The median
+$\yhat_{0.5}$ is the point forecast; $[\yhat_{0.05}, \yhat_{0.95}]$ is the 90\% interval and
+$[\yhat_{0.10}, \yhat_{0.90}]$ the 80\% interval. We report $h = 1, 2, 4, 12$ (15, 30, 60, 180 minutes).
+
+\subsection{Forecasting models}
+\begin{itemize}
+\item \textbf{Seasonal-naive:} the flow one week (672 steps) earlier; quantiles from the training residuals per
+sensor and hour of day.
+\item \textbf{LightGBM-quantile} \cite{ke2017lightgbm}: one model per horizon and quantile, trained on (time,
+sensor) rows with features: last 3 hours, adjacency-weighted neighbour averages, flow at the target time
+yesterday and 1 and 2 weeks earlier, calendar and holiday, sensor attributes. One seed.
+\item \textbf{Graph WaveNet (GWNet)} \cite{wu2019gwnet} and \textbf{STID} \cite{shao2022stid}: input is the last
+12 steps with time of day and day of week; LargeST / published hyperparameters, not tuned here. Three seeds each.
+\item \textbf{GWNet / STID + seasonal inputs (``+seas''):} described next. Three seeds each.
+\end{itemize}
+
+\paragraph{Quantile loss and ordered outputs.} Neural models minimise the average pinball loss over the seven
+quantiles,
+\[
+\rho_\tau(u) = \max\big(\tau u, (\tau - 1)u\big), \qquad u = y - \yhat_\tau ,
+\]
+skipping missing targets. To keep quantiles ordered, the output layer predicts the median and positive gaps,
+$\yhat_{\tau_{k+1}} = \yhat_{\tau_k} + \log(1 + e^{a_k})$ (and symmetrically below the median). Training uses
+Adam, mixed precision, at most 50 epochs and early stopping on the validation pinball loss (patience 10).
+
+\paragraph{Seasonal inputs.} The original neural models see only the last 3 hours. LightGBM's feature importance
+(Table~\ref{tab:gain}) suggested that, beyond 30 minutes, the most useful information is the traffic at the
+\emph{target} time on previous days. For each forecast step $t+k$ we therefore add, at input slot $k$:
+\begin{itemize}
+\item yesterday's flow at $t+k-96+j$ and last week's at $t+k-672+j$, for $j \in \{-2,\dots,2\}$ ($\pm30$ minutes);
+\item missing-value flags for the recent, yesterday and last-week values;
+\item holiday flags for the target day and the two reference days (US federal holidays plus the day after
+Thanksgiving, Christmas Eve and New Year's Eve).
+\end{itemize}
+This gives 19 input channels instead of 3. The newest value used is at $t+12-96+2 = t-82$, so there is no
+look-ahead. All channels were checked against an independent recomputation from timestamps on 366 forecast
+times, including year ends, holidays and daylight-saving days.
+
+\begin{table}[h]
+\centering\small
+\caption{Share of LightGBM's total split gain by feature group (train 2017).}\label{tab:gain}
+\begin{tabular}{lcccc}
+\toprule
+feature group & 15 min & 30 min & 1 h & 3 h \\
+\midrule
+recent flow (last 3 h) & 78.9\% & 45.6\% & 7.1\% & 1.8\% \\
+yesterday / 1 and 2 weeks ago at target time & 13.7\% & 45.6\% & 83.4\% & 89.3\% \\
+calendar & 2.9\% & 3.7\% & 3.9\% & 3.4\% \\
+sensor attributes & 4.4\% & 4.9\% & 5.6\% & 5.3\% \\
+graph neighbour averages & 0.1\% & 0.1\% & 0.1\% & 0.2\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Combinations.} Quantile averaging, $\yhat_\tau = w\,\yhat^{A}_\tau + (1-w)\,\yhat^{B}_\tau$, with one
+weight per horizon chosen on the validation month. ``GWNet+seas \& LGBM'' and ``STID+seas \& LGBM'' combine one
+network with LightGBM (network weight 0.6--0.8). The \textbf{3-model combination} first averages the two
+seasonal-input networks (about 50/50) and then adds LightGBM with weight 0.1--0.2.
+
+\subsection{Calibration methods with delayed feedback}
+All methods correct the 90\% interval $[l_t, u_t]$ of each sensor and horizon separately. The calibration score
+of a forecast is $s = \max(l - y,\ y - u)$: the distance by which the truth fell outside (negative if inside). A
+forecast made at $t$ for horizon $h$ is verified only at $t+h$, so every online update at time $t$ uses the
+miss indicator $\mathrm{err}_{t-h} = \one[y_{t-h} \notin [l_{t-h}, u_{t-h}]]$.
+\begin{itemize}
+\item \textbf{Uncalibrated (raw):} the model's own interval.
+\item \textbf{Split CQR} \cite{romano2019cqr}: widen both ends by the $\lceil (n+1)(1-\alpha)\rceil$-th smallest
+score from the December calibration month, once for all sensors (global) or per sensor.
+\item \textbf{ACI} \cite{gibbs2021aci}: keep a working level $\alpha_t$, use the calibration-score quantile at
+$1-\alpha_t$, and update $\alpha_{t+1} = \alpha_t + \gamma(\alpha - \mathrm{err}_{t-h})$; global or per sensor.
+\item \textbf{Graph-pooled ACI (ours):} per-sensor ACI whose feedback mixes the sensor's own miss with its road
+neighbours' and the network average,
+$e_i = (1-\lambda_n-\lambda_g)\,\mathrm{err}_i + \lambda_n \sum_j P_{ij}\,\mathrm{err}_j + \lambda_g\,\overline{\mathrm{err}}$,
+with $P$ the row-normalised adjacency and $(\lambda_n, \lambda_g)$ tuned on validation.
+\item \textbf{DtACI} \cite{gibbs2022dtaci}: per-sensor ACI with eight learning rates combined by exponential
+weights; our stand-in for CONTINA-style adaptive learning rates \cite{yang2025contina} (not CONTINA's code).
+\item \textbf{Quantile tracking (QT)} \cite{angelopoulos2023pid}: track the correction directly,
+$c_{t+1} = c_t + \eta_i(\mathrm{err}_{t-h} - \alpha)$, interval $[l_t - c_t,\ u_t + c_t]$, initialised at the
+per-sensor split-CQR value, with step $\eta_i$ proportional to the spread of sensor $i$'s calibration scores.
+\end{itemize}
+Step sizes and pooling weights are tuned on the validation month only. Intervals are clipped to
+$[0, \text{the sensor's training maximum}]$. We also ran ACI with immediate feedback ($\mathrm{err}_t$), which is
+not deployable, to measure the cost of the delay.
+
+\subsection{Keeping models up to date}
+Besides never updating, we test \textbf{yearly retraining} (retrain on the previous year with the same
+January--October / November / December layout) and \textbf{monthly fine-tuning} (start from the 2017 model and
+fine-tune on recent months each month), for GWNet, STID (seed 0) and STID+seas (seed 0).
+
+%=====================================================================
+\section{Experimental setup}
+%=====================================================================
+\begin{itemize}
+\item \textbf{Split (E1):} train January--October 2017; validation November 2017 (early stopping, all tuning);
+calibration December 2017; test January 2018 -- February 2020 (790 days). No tuning touches the test period.
+\item \textbf{Metrics.} MAE and RMSE of the median; CRPS approximated by the average pinball loss over the seven
+quantiles; coverage and mean width of the 90\% interval; and the \textbf{interval (Winkler) score}
+\[
+\IS = (u - l) + \tfrac{2}{\alpha}(l - y)\one[y < l] + \tfrac{2}{\alpha}(y - u)\one[y > u], \qquad \alpha = 0.1,
+\]
+which rewards narrow intervals and penalises misses (lower is better). Per-sensor fairness is the share of
+sensors whose yearly coverage is more than 5 points under target.
+\item \textbf{Uncertainty.} Paired bootstrap over test weeks (113 blocks, 1,000 resamples): both methods of a
+comparison are evaluated on the same resampled weeks; a difference is called significant if its 95\% interval
+excludes 0. A day-block version gives the same conclusions with about 14\% narrower intervals. Neural models are
+averaged over seeds first.
+\item \textbf{Compute.} All runs on Kaggle (NVIDIA T4 GPUs and CPU sessions), about 46 GPU hours in total. Mixed
+precision made GWNet 2.3$\times$ faster with unchanged accuracy.
+\end{itemize}
+
+%=====================================================================
+\section{Results}
+%=====================================================================
+\subsection{Point accuracy and the effect of seasonal inputs}
+
+\begin{table}[h]
+\centering\small
+\caption{Median-forecast error on the test period (mean over seeds). MAE in vehicles per 5 minutes.}\label{tab:mae}
+\begin{tabular}{lcccc|cc}
+\toprule
+model & \multicolumn{4}{c|}{MAE} & RMSE & CRPS \\
+ & 15 min & 30 min & 1 h & 3 h & 3 h & 3 h \\
+\midrule
+Seasonal-naive & 23.69 & 23.69 & 23.69 & 23.69 & 45.1 & 15.90 \\
+LightGBM & 12.57 & 14.22 & 15.82 & 17.93 & 31.5 & 10.97 \\
+GWNet & 12.68 & 14.43 & 16.65 & 21.89 & 35.2 & 13.31 \\
+STID & 12.77 & 14.45 & 16.56 & 21.97 & 36.1 & 13.34 \\
+GWNet + seas & 11.86 & 13.05 & 14.29 & 16.75 & 28.6 & 10.13 \\
+STID + seas & 11.80 & 12.90 & 14.17 & 16.60 & 28.1 & 10.03 \\
+GWNet + seas \& LGBM & 11.66 & 12.89 & 14.07 & 16.30 & 28.0 & 9.82 \\
+STID + seas \& LGBM & 11.69 & 12.82 & 14.05 & 16.27 & 27.8 & 9.81 \\
+\textbf{3-model combination} & \textbf{11.54} & \textbf{12.63} & \textbf{13.76} & \textbf{15.97} & \textbf{27.4} & \textbf{9.61} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\linewidth]{fig_models_by_horizon.png}
+\caption{Median error (left) and 90\% interval score after quantile tracking (right) by horizon.}
+\end{figure}
+
+\begin{itemize}
+\item \textbf{GWNet and STID are tied} without seasonal inputs (3-hour MAE 21.89 vs 21.97): graph convolution
+gives no gain over STID's sensor embeddings, consistent with LightGBM's 0.1\% gain share for graph features.
+\item \textbf{LightGBM beats both from 30 minutes on} (3 h: 17.93 vs 21.9), because it sees the target time on
+previous days.
+\item \textbf{Seasonal inputs reverse this:} 3-hour MAE falls by 24\% for GWNet (21.89 $\to$ 16.75) and 25\% for
+STID (21.97 $\to$ 16.60), and both now beat LightGBM at every horizon (GWNet+seas vs LightGBM at 3 h: $-6.6\%$,
+95\% CI $[-8.9, -4.6]\%$). The gain is far larger than the seed spread (standard deviation of the 3-hour MAE 0.10 for GWNet+seas and 0.27 for STID+seas, against 0.78 for GWNet).
+\item \textbf{STID+seas is the best single model}, slightly ahead of GWNet+seas in MAE ($-0.9\%$, CI
+$[-1.7,-0.1]\%$) and tied in interval score, at about 60\% of the training time and without a graph.
+\item \textbf{Combinations add 2--3\%.} The 3-model combination is the best forecaster, significantly better than
+either 2-model combination (3 h MAE $-2.0\%$ and $-1.8\%$).
+\end{itemize}
+
+\subsection{Calibration methods}
+
+\begin{table}[h]
+\centering\small
+\caption{90\% interval score at 3 hours (lower is better); coverage in brackets where it is not 0.90.}\label{tab:methods}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lccccccc}
+\toprule
+method & 3-model comb. & STID+seas & GWNet+seas & LightGBM & GWNet & STID & Seas.-naive \\
+\midrule
+uncalibrated & 99.1 (0.909) & 103.9 (0.889) & 104.6 (0.886) & 115.9 (0.881) & 139.0 (0.859) & 138.9 (0.877) & 193.3 (0.879) \\
+split CQR, global & 99.2 (0.916) & 104.2 (0.919) & 104.8 (0.916) & 116.3 (0.922) & 137.0 & 138.1 & 193.6 (0.924) \\
+split CQR, per sensor & 104.6 (0.915) & 109.2 (0.919) & 110.0 (0.916) & 121.8 (0.920) & 137.5 & 139.9 & 196.9 (0.922) \\
+ACI, global & 98.8 & 103.5 & 104.2 & 115.6 & 136.5 & 138.0 & 182.3 \\
+ACI, per sensor & 113.2 & 117.2 & 118.8 & 128.1 & 143.7 & 145.1 & 187.6 \\
+graph-pooled ACI & 113.6 & 115.9 & 122.3 & 126.9 & 143.0 & 144.6 & 186.9 \\
+DtACI & 110.3 (0.878) & 114.6 (0.880) & 116.5 (0.881) & 124.3 (0.877) & 140.6 (0.879) & 141.6 (0.878) & 183.2 (0.865) \\
+\textbf{quantile tracking} & \textbf{98.1} & \textbf{102.5} & \textbf{103.4} & \textbf{113.5} & \textbf{127.9} & \textbf{129.8} & \textbf{178.1} \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.8\linewidth]{fig_methods_h12.png}
+\caption{Interval score at 3 hours for each calibration method and model.}
+\end{figure}
+
+\begin{enumerate}
+\item \textbf{Quantile tracking is best for every model and horizon}, with coverage 0.899--0.900 and the lowest
+interval score. Its gain over the uncalibrated model at 3 h is 8.0\% for GWNet and 6.6\% for STID, but only
+0.9--1.3\% for the seasonal-input models and combinations; all are significant
+(Table~\ref{tab:boot}). \emph{Better forecasters need less calibration}: the 3-model combination already covers
+90.9\% uncalibrated.
+\item \textbf{Split CQR over-covers and goes stale.} Calibrated once on December 2017, it gives 0.915--0.922
+coverage for the good models (intervals too wide) and is 6--8\% worse than quantile tracking for every model.
+\item \textbf{ACI-type methods pay for coverage with width.} Per-sensor ACI and graph-pooled ACI always reach
+about 0.90 coverage, but score worse than the uncalibrated model for every learned model (e.g.\ 118.8 vs 104.6
+for GWNet+seas). DtACI under-covers at 3 h (0.865--0.881).
+\item \textbf{Global ACI} matches quantile tracking on average for the strong models but does not fix individual
+sensors (Section~\ref{sec:sensors}).
+\item \textbf{The feedback delay matters.} With (impossible) immediate feedback, per-sensor ACI would look 3--5\%
+better at 3 hours (GWNet 137.0 vs 143.7; LightGBM 123.5 vs 128.1; 8\% for seasonal-naive). Evaluations that ignore
+the delay overstate ACI.
+\item \textbf{Graph-pooled ACI} improves per-sensor ACI by 0.3--1.1\% for six of the nine models (all significant),
+is not significant for STID and the 3-model combination, and is 3.0\% \emph{worse} for GWNet+seas. It
+remains far behind quantile tracking. The hypothesis that sharing calibration feedback over the road graph helps
+is \textbf{not supported} in any practically meaningful way.
+\end{enumerate}
+
+\begin{table}[h]
+\centering\small
+\caption{Selected paired comparisons at 3 hours, week-block bootstrap (113 weeks, 1,000 resamples). IS = 90\%
+interval score. Difference = $(A-B)/B$; negative means $A$ is better.}\label{tab:boot}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{llcccc}
+\toprule
+$A$ & $B$ & metric & difference & 95\% CI & significant \\
+\midrule
+QT, GWNet & raw, GWNet & IS & $-8.0\%$ & $[-8.5, -7.4]$ & yes \\
+QT, STID+seas & raw, STID+seas & IS & $-1.3\%$ & $[-1.7, -1.0]$ & yes \\
+QT, 3-model comb. & raw, 3-model comb. & IS & $-1.0\%$ & $[-1.1, -0.9]$ & yes \\
+split CQR, GWNet+seas & QT, GWNet+seas & IS & $+6.4\%$ & $[+5.6, +7.4]$ & yes \\
+graph-pooled ACI, GWNet & ACI, GWNet & IS & $-0.5\%$ & $[-0.9, -0.0]$ & yes \\
+graph-pooled ACI, STID & ACI, STID & IS & $-0.4\%$ & $[-0.8, +0.1]$ & no \\
+graph-pooled ACI, GWNet+seas & ACI, GWNet+seas & IS & $+3.0\%$ & $[+1.7, +4.4]$ & yes (worse) \\
+GWNet+seas & LightGBM & MAE & $-6.6\%$ & $[-8.9, -4.6]$ & yes \\
+GWNet+seas & LightGBM & IS (QT) & $-8.9\%$ & $[-12.1, -6.4]$ & yes \\
+STID+seas & GWNet+seas & MAE & $-0.9\%$ & $[-1.7, -0.1]$ & yes \\
+STID+seas & GWNet+seas & IS (QT) & $-0.9\%$ & $[-1.9, +0.0]$ & no \\
+STID+seas \& LGBM & GWNet+seas \& LGBM & IS (QT) & $-0.4\%$ & $[-1.2, +0.3]$ & no \\
+3-model comb. & GWNet+seas \& LGBM & MAE & $-2.0\%$ & $[-2.6, -1.5]$ & yes \\
+3-model comb. & STID+seas \& LGBM & IS (QT) & $-1.9\%$ & $[-2.1, -1.6]$ & yes \\
+STID+seas, monthly fine-tune & STID+seas, never updated & MAE & $-1.9\%$ & $[-3.3, -0.3]$ & yes \\
+STID+seas, monthly fine-tune & STID+seas, never updated & IS (QT) & $+1.4\%$ & $[-1.5, +4.9]$ & no \\
+\bottomrule
+\end{tabular}}
+\end{table}
+Across all 77 pre-specified comparisons, 69 are significant with week blocks (72 with day blocks); only three
+borderline ones change between the two.
+
+\subsection{Are individual sensors served fairly?}\label{sec:sensors}
+\begin{table}[h]
+\centering\small
+\caption{Share of sensors whose 90\% coverage at 3 hours is more than 5 points under target, 2018 / 2019.}\label{tab:sensors}
+\begin{tabular}{lcccc}
+\toprule
+model & uncalibrated & split CQR (sensor) & ACI (global) & quantile tracking \\
+\midrule
+GWNet & 20.2\% / 37.4\% & 5.8\% / 14.5\% & 12.5\% / 15.5\% & 0.3\% / 0.4\% \\
+STID & 11.7\% / 22.3\% & 6.3\% / 13.6\% & 10.3\% / 14.8\% & 0.3\% / 0.4\% \\
+LightGBM & 6.2\% / 12.6\% & 2.8\% / 4.2\% & 4.2\% / 7.7\% & 0.3\% / 0.4\% \\
+GWNet + seas & 7.6\% / 12.6\% & 1.2\% / 2.4\% & 4.2\% / 6.1\% & 0.3\% / 0.6\% \\
+STID + seas & 5.4\% / 10.8\% & 1.5\% / 3.6\% & 4.9\% / 7.2\% & 0.3\% / 0.4\% \\
+3-model combination & 1.7\% / 5.0\% & 1.5\% / 3.6\% & 3.2\% / 5.8\% & 0.3\% / 0.4\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+The uncalibrated GWNet under-serves more than a third of sensors by 2019. Seasonal inputs and combination reduce
+this, but only per-sensor online methods fix nearly every sensor; quantile tracking does so while also having the
+best average score.
+
+\subsection{Drift over time}
+\begin{table}[h]
+\centering\small
+\caption{3-hour results by test year for models never updated after 2017 (mean over seeds).}\label{tab:drift}
+\begin{tabular}{lccc|ccc}
+\toprule
+ & \multicolumn{3}{c|}{MAE} & \multicolumn{3}{c}{interval score, quantile tracking} \\
+model & 2018 & 2019 & Jan--Feb 2020 & 2018 & 2019 & Jan--Feb 2020 \\
+\midrule
+GWNet & 20.6 & 23.0 & 23.2 & 120.8 & 133.8 & 135.7 \\
+STID & 20.8 & 22.8 & 23.8 & 123.3 & 134.5 & 140.4 \\
+LightGBM & 17.5 & 18.2 & 18.9 & 111.6 & 114.4 & 120.3 \\
+GWNet + seas & 16.5 & 17.0 & 16.9 & 101.2 & 105.2 & 105.9 \\
+STID + seas & 16.2 & 17.0 & 16.7 & 99.6 & 105.0 & 105.0 \\
+3-model combination & 15.6 & 16.3 & 16.1 & 96.0 & 99.9 & 100.0 \\
+\bottomrule
+\end{tabular}
+\end{table}
+Plain neural models lose 11--14\% in MAE over two years and their raw 3-hour coverage falls from 0.874 to 0.845
+(GWNet). Models with seasonal inputs hardly drift, because their inputs follow whatever traffic did yesterday and
+last week. Figure~\ref{fig:monthly} shows the same at the monthly level: the uncalibrated model and split CQR drift
+below target, the online methods stay on it.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.8\linewidth]{coverage_monthly_gwnet_E1.png}
+\caption{Monthly 90\% coverage of GWNet at 1 hour, by calibration method.}\label{fig:monthly}
+\end{figure}
+
+\subsection{Keeping the model up to date}
+\begin{table}[h]
+\centering\small
+\caption{Update strategies, 3 hours ahead, seed 0.}\label{tab:repair}
+\begin{tabular}{llccc}
+\toprule
+model & strategy & 2018 & 2019 & Jan--Feb 2020 \\
+\midrule
+\multicolumn{5}{l}{\emph{MAE}}\\
+GWNet & never updated & 21.4 & 23.9 & 24.3 \\
+GWNet & yearly retrain & 21.4 & 21.6 & 19.4 \\
+GWNet & monthly fine-tune & 18.6 & 18.9 & 18.6 \\
+STID + seas & never updated & 16.2 & 17.0 & 16.6 \\
+STID + seas & monthly fine-tune & 16.1 & 16.6 & 15.8 \\
+\midrule
+\multicolumn{5}{l}{\emph{interval score, quantile tracking}}\\
+GWNet & never updated & 124.2 & 137.8 & 139.2 \\
+GWNet & yearly retrain & 124.2 & 124.9 & 116.7 \\
+GWNet & monthly fine-tune & 111.6 & 113.1 & 113.4 \\
+STID + seas & never updated & 99.6 & 105.1 & 104.6 \\
+STID + seas & monthly fine-tune & 102.1 & 106.1 & 102.1 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\linewidth]{fig_repair_by_year.png}
+\caption{Repair strategies for GWNet against GWNet+seas never updated, by test year.}
+\end{figure}
+
+\begin{itemize}
+\item For plain GWNet, \textbf{monthly fine-tuning beats yearly retraining}, and both remove most of the drift;
+updating and calibration add up.
+\item \textbf{Better inputs beat more updating:} GWNet+seas trained once on 2017 (MAE 16.5--17.0) is better than
+plain GWNet with any update strategy (18.6--21.6).
+\item For STID+seas, monthly fine-tuning gives a small significant MAE gain ($-1.9\%$) but no significant change in
+the 3-hour interval score, and it ``unlearns'' holidays (Section~\ref{sec:holiday}).
+\end{itemize}
+
+\subsection{Robustness checks}
+\begin{itemize}
+\item \textbf{80\% intervals} give the same ranking: quantile tracking is best for every model (3 h interval score
+77.4 for the 3-model combination, 103.1 for GWNet) and per-sensor ACI is worse than quantile tracking by 13--18\%.
+\item \textbf{Stable sensors only} (under 5\% missing every year): same ranking, slightly lower scores (e.g.\
+the 3-model combination 97.3 vs 98.1 with quantile tracking).
+\end{itemize}
+
+\subsection{Holidays and time of day}\label{sec:holiday}
+\begin{itemize}
+\item On the 29 test holidays, 3-hour MAE is 37--127\% higher than on normal days (GWNet 29.4 vs 21.5;
+STID+seas 29.5 vs 15.7; LightGBM 37.7 vs 16.6), and calibrated intervals under-cover (quantile tracking 0.81--0.89).
+The holiday flags reduce STID's holiday error by 30\% (42.3 $\to$ 29.5) but do not close the gap.
+\item Days just after a holiday carry holiday traffic into the seasonal inputs and are a new, smaller weak spot.
+\item Monthly fine-tuning of STID+seas raises its holiday MAE from 29.5 to 38.8: recent months rarely contain
+holidays.
+\item Quantile tracking keeps one correction per sensor, not per hour, so the best models reach 90\% on average
+but about 0.87 in the early-morning hours (Figure~\ref{fig:hourly}).
+\end{itemize}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.9\linewidth]{fig_hourly_coverage.png}
+\caption{Coverage and width of the 90\% interval by hour of day, 3 hours ahead.}\label{fig:hourly}
+\end{figure}
+
+%=====================================================================
+\section{Discussion}
+%=====================================================================
+\paragraph{What helps.} The single most effective change is to give neural forecasters the right inputs. Beyond
+30 minutes, traffic at the target time on previous days is far more informative than the last 3 hours, and a
+model that sees it is more accurate, better calibrated before any correction, and almost free of drift. Online
+quantile tracking then delivers honest intervals for essentially every sensor at a small cost. Combining
+forecasters adds a further 2--3\%.
+
+\paragraph{What does not.} On this data the road graph adds little: graph convolution does not beat learned
+sensor embeddings, LightGBM gives graph features 0.1\% of its gain, and graph-pooled calibration feedback helps
+ACI by at most about 1\%. ACI-type methods are designed for worst-case guarantees under arbitrary shift; on
+traffic, where the drift is slow, the jumps of the working level $\alpha_t$ produce much wider intervals than a
+directly tracked correction. A one-off split-conformal correction is the wrong tool for a multi-year deployment.
+
+\paragraph{A practical recipe.} For a forecaster that must run for years with little maintenance: (1) include
+yesterday's and last week's traffic around the target time and holiday flags; (2) optionally combine with a tree
+model; (3) wrap the intervals in per-sensor quantile tracking with delayed feedback; (4) monitor holidays and
+night hours, where coverage is weakest; (5) if updating, fine-tune monthly rather than retrain yearly, but keep
+holiday examples in the fine-tuning data.
+
+%=====================================================================
+\section{Limitations}\label{sec:limits}
+%=====================================================================
+\begin{itemize}
+\item One region (San Diego, 716 sensors) and one data source; results may differ on denser urban networks.
+\item LightGBM has one seed; GWNet+seas stopped at the 50-epoch cap while still improving, so it may be slightly
+under-trained; neural hyperparameters were not tuned.
+\item CRPS from seven quantiles is an approximation; the 90\% interval score is the main probabilistic metric.
+\item Holiday flags cover 13 days a year; events, school holidays and weather are not modelled.
+\item Our comparison is not on LargeST's standard protocol (2019, 60/20/20 split, missing values filled with 0), so
+our errors are not directly comparable with the LargeST leaderboard.
+\item The literature review relied mainly on abstracts. Before any novelty claim, the full texts of SCALE
+\cite{guo2026scale}, CONTINA \cite{yang2025contina} and ST-OOD \cite{stood2024} must be checked. DtACI is our
+approximation of CONTINA-style adaptivity, not CONTINA's code.
+\item The bootstrap covers variability over test weeks, not over training data or hyperparameters (seeds are
+averaged, and their spread is reported separately).
+\end{itemize}
+
+%=====================================================================
+\section{Conclusion}
+%=====================================================================
+Over 26 months of deployment on LargeST San Diego, uncalibrated neural traffic forecasters became over-confident,
+especially at long horizons and for individual sensors. Feeding them yesterday's and last week's traffic removed
+most of the error and most of the drift, and per-sensor quantile tracking with delayed feedback made the
+intervals honest for almost every sensor at the lowest cost. The road graph, ACI-type calibration and our
+graph-pooled variant contributed little. Simple, well-chosen inputs and a simple online correction mattered more
+than model complexity.
+
+\paragraph{Acknowledgements.} Implementation, analysis and writing were assisted by an AI coding assistant
+(Claude, Anthropic). All experiments were run and checked in the project repository.
+
+\paragraph{Code and data.} Code, logs and result tables are in the project repository (\texttt{traffic-uq/}).
+LargeST data (CC BY-NC 4.0) are not redistributed. Reused code: LargeST (MIT), Graph WaveNet (MIT), STID via
+BasicTS (Apache-2.0), LightGBM (MIT); see \texttt{CREDITS.md}.
+
+\appendix
+%=====================================================================
+\section{COVID period (March 2020 -- 2021)}\label{app:covid}
+%=====================================================================
+Models trained on 2019 (E2) or on 2017--2019 (E4) and tested on 2020--2021; E1 models tested on the full
+2018--2021 period. Seasonal-input models were not trained for E2/E4.
+\begin{itemize}
+\item The lockdown broke the uncalibrated neural models: GWNet E2's 90\% interval covered 71.6\% at 3 hours in
+2020, and 97\% of sensors were more than 5 points under target.
+\item Split CQR calibrated on December 2019 left 85--89\% of sensors under target for the neural models in 2020
+(44--61\% in 2021). Quantile tracking restored coverage for essentially all sensors (under 1\%).
+\item LightGBM, which sees last week's traffic, was far more robust: 3-hour MAE 17.0 vs 29.7 for GWNet trained on
+2017--2019 (E4). More history helped the neural models only slightly (3-hour interval score after quantile
+tracking 164.7 for GWNet E4 vs 177.5 for E2).
+\item In the E1 extension, GWNet+seas kept its raw 3-hour coverage at 0.866--0.883 through 2020--2021, against
+0.738--0.784 for plain GWNet.
+\end{itemize}
+
+\section{Settings}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{lX}
+\toprule
+GWNet & LargeST San Diego settings: 32 residual/dilation channels, 256 skip, 512 end channels; kernel 2;
+4 blocks $\times$ 2 layers; graph order 2 with forward, backward and learned adjacency (embedding size 10);
+dropout 0.3; Adam, learning rate $10^{-3}$, weight decay $10^{-4}$ \\
+STID & embedding size 32, 3 residual MLP layers, dropout 0.15; Adam, learning rate $2\times10^{-3}$, weight
+decay $10^{-4}$ \\
+Both networks & batch 64, gradient clipping 5, mixed precision, at most 50 epochs, early-stopping patience 10,
+seeds 0--2 \\
+LightGBM & quantile objective, learning rate 0.08, 127 leaves, at least 200 rows per leaf, 80\% row and feature
+sampling, L2 penalty 1.0, up to 600 rounds with early stopping (30), up to 4 million sampled training rows \\
+Calibration & ACI learning rate, quantile-tracking step and graph-pooling weights tuned on November 2017 \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{thebibliography}{99}\small
+\bibitem{liu2023largest} X.~Liu et al. LargeST: A benchmark dataset for large-scale traffic forecasting. NeurIPS Datasets and Benchmarks, 2023. arXiv:2306.08259.
+\bibitem{wu2019gwnet} Z.~Wu, S.~Pan, G.~Long, J.~Jiang, C.~Zhang. Graph WaveNet for deep spatial-temporal graph modeling. IJCAI, 2019.
+\bibitem{shao2022stid} Z.~Shao et al. Spatial-temporal identity: A simple yet effective baseline for multivariate time series forecasting. CIKM, 2022.
+\bibitem{liu2023simst} X.~Liu et al. Do we really need graph neural networks for traffic forecasting? arXiv:2301.12603, 2023.
+\bibitem{guo2019astgcn} S.~Guo, Y.~Lin, N.~Feng, C.~Song, H.~Wan. Attention based spatial-temporal graph convolutional networks for traffic flow forecasting. AAAI, 2019.
+\bibitem{ke2017lightgbm} G.~Ke et al. LightGBM: A highly efficient gradient boosting decision tree. NeurIPS, 2017.
+\bibitem{mallick2024ensemble} T.~Mallick, J.~Macfarlane, P.~Balaprakash. Uncertainty quantification for traffic forecasting using deep-ensemble-based spatiotemporal graph neural networks. IEEE T-ITS 25(8), 2024.
+\bibitem{qian2022deepstuq} W.~Qian et al. Uncertainty quantification for traffic forecasting: A unified approach. arXiv:2208.05875, 2022.
+\bibitem{wu2023quantraffic} W.~Wu et al. Adaptive modeling of uncertainties for traffic forecasting. arXiv:2303.09273, 2023.
+\bibitem{romano2019cqr} Y.~Romano, E.~Patterson, E.~Cand\`es. Conformalized quantile regression. NeurIPS, 2019.
+\bibitem{gibbs2021aci} I.~Gibbs, E.~Cand\`es. Adaptive conformal inference under distribution shift. NeurIPS, 2021.
+\bibitem{gibbs2022dtaci} I.~Gibbs, E.~Cand\`es. Conformal inference for online prediction with arbitrary distribution shifts. arXiv:2208.08401, 2022.
+\bibitem{angelopoulos2023pid} A.~Angelopoulos, E.~Cand\`es, R.~Tibshirani. Conformal PID control for time series prediction. NeurIPS, 2023.
+\bibitem{yang2025contina} C.~Yang, X.~Huang, S.~Qiu, Y.~Cheng. CONTINA: Confidence interval for traffic demand prediction with coverage guarantee. arXiv:2504.13961, 2025.
+\bibitem{guo2026scale} R.~Guo et al. Delving into non-exchangeability for conformal prediction in graph-structured multivariate time series. ICML, 2026. arXiv:2605.04957.
+\bibitem{stood2024} Evaluating the generalization ability of spatiotemporal model in urban scenario. arXiv:2410.04740, 2024.
+\bibitem{spatialshift2024} Robust traffic forecasting against spatial shift over years. arXiv:2410.00373, 2024.
+\end{thebibliography}
+
+\end{document}
