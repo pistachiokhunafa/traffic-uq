@@ -573,5 +573,18 @@
    "cd {CODE}; (PYTHONDONTWRITEBYTECODE=1 {PY} -u scripts/score_daily.py --data {DATA} --run {TMP}/comb_gwseas_stidseas_lgbm_E1_s0 --out {OUT}/daily/comb_gwseas_stidseas_lgbm_E1_s0 > {OUT}/daily_comb_gwseas_stidseas_lgbm_E1_s0.log 2>&1) & p0=$!; (PYTHONDONTWRITEBYTECODE=1 {PY} -u scripts/score_daily.py --data {DATA} --run {TMP}/comb_gwseas_stidseas_lgbm_E1_s1 --out {OUT}/daily/comb_gwseas_stidseas_lgbm_E1_s1 > {OUT}/daily_comb_gwseas_stidseas_lgbm_E1_s1.log 2>&1) & p1=$!; (PYTHONDONTWRITEBYTECODE=1 {PY} -u scripts/score_daily.py --data {DATA} --run {TMP}/comb_gwseas_stidseas_lgbm_E1_s2 --out {OUT}/daily/comb_gwseas_stidseas_lgbm_E1_s2 > {OUT}/daily_comb_gwseas_stidseas_lgbm_E1_s2.log 2>&1) & p2=$!; wait $p0; r0=$?; wait $p1; r1=$?; wait $p2; r2=$?; exit $((r0+r1+r2))",
    "mkdir -p {OUT}/runs; for r in comb_gwseas_stidseas_lgbm_E1_s0 comb_gwseas_stidseas_lgbm_E1_s1 comb_gwseas_stidseas_lgbm_E1_s2; do mkdir -p {OUT}/runs/$r; cp {TMP}/$r/*.json {OUT}/runs/$r/; done"
   ]
+ },
+ "S14": {
+  "accelerator": "NvidiaTeslaP100",
+  "inputs": [],
+  "datasets": [
+   "trafficuq-reruns-s12",
+   "trafficuq-reruns-models"
+  ],
+  "estimate_h": 0.6,
+  "what": "monthly fine-tune of STID+seas E1 s0 (base from re-uploaded S12 outputs), 27 issue months Dec 2017 - Feb 2020; GWNet+seas fine-tune does not fit the remaining ~50 min of GPU quota (after Sat 12 Dec)",
+  "jobs": [
+   "0|ft_stid_seas_E1_s0|--base-run {RUN:stid_seas_E1_s0} --epochs-per-month 5 --lr-factor 0.1 --max-months 27"
+  ]
  }
 }

@@ -185,3 +185,6 @@ Analysis code written: `scripts/stitch_runs.py` (E3 yearly-retrain assembly), `s
 
 ### 2026-12-07 08:45 IST
 - Done: M3, M4 (best forecaster = 3-model combination). Nothing running on Kaggle.
+
+### 2026-12-07 08:40 IST
+- Running: S14 (GPU, STID+seas monthly fine-tune, ~35-40 min; uses the last of this week's GPU quota).

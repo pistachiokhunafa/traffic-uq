@@ -5,6 +5,14 @@ D = data steps, E1 forward decay, E2 COVID break, E3 repair strategies, E4 more 
 
 ---
 
+## 2026-12-07 · S14 launched: monthly fine-tune of STID + seasonal inputs (seed 0)
+- User asked to use the remaining ~50 min of GPU quota. Measured S9 fine-tune times: plain STID 12 min, plain
+  GWNet 51 min; seasonal STID trains ~2.6x slower per epoch -> ~30-35 min; seasonal GWNet ~50+ min (does not fit;
+  after the quota reset Sat 12 Dec).
+- Downloaded stid_seas_E1_s0 best.pt from S12 and uploaded it as private dataset `trafficuq-reruns-models`.
+- **S14** (GPU, P100 request -> T4, 08:38 IST): `finetune_nn.py --base-run stid_seas_E1_s0 --epochs-per-month 5
+  --lr-factor 0.1 --max-months 27` (same settings as the plain fine-tunes). Next: CPU scoring + per-day scores.
+
 ## 2026-12-07 · M3, M4: 3-model combination is the best forecaster
 - **Ran:** M3 (CPU, 0.8 h) and M4 (CPU, 0.9 h), all steps exit 0. Weights on validation: STID+seas & LGBM 0.7–0.8
   STID; GWNet+seas vs STID+seas ~0.5 (0.3–0.4 GWNet at h=12), then 0.8–0.9 networks vs LightGBM.
