@@ -124,7 +124,6 @@ traffic-uq/
   (Graph WaveNet: MIT; STID via BasicTS: Apache-2.0), stated in their headers and in [`CREDITS.md`](CREDITS.md).
 - **Data:** [LargeST](https://github.com/liuxu77/LargeST) (Liu et al., NeurIPS 2023), **CC BY-NC 4.0**. The data are
   not redistributed here; download them with `scripts/download_largest.sh`.
-- Implementation and writing were assisted by an AI coding assistant (Claude, Anthropic).
 
 ## Citation
 
